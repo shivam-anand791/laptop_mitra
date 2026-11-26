@@ -17,6 +17,7 @@ import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import {
   useProduct,
+  useCart,
   useAddToCart,
   useAddToWishlist,
   useWishlist,
@@ -100,6 +101,8 @@ export default function ProductDetailScreen() {
   const { isAuthenticated, user } = useAuth();
 
   const { data: product, isLoading } = useProduct(productId);
+  const { data: cartData } = useCart();
+  const cartBadgeCount = cartData?.itemCount ?? cartData?.items?.length ?? 0;
   const { data: supportConfig } = useSupportConfig();
   const addToCart = useAddToCart();
   const { retryCartSync } = useCartSyncState();
@@ -394,9 +397,13 @@ export default function ProductDetailScreen() {
             accessibilityLabel="Cart"
           >
             <Ionicons name="cart-outline" size={22} color={colors.navy} />
-            <View style={styles.headerCartBadge}>
-              <Text style={styles.headerCartBadgeText}>2</Text>
-            </View>
+            {cartBadgeCount > 0 && (
+              <View style={styles.headerCartBadge}>
+                <Text style={styles.headerCartBadgeText}>
+                  {cartBadgeCount > 9 ? '9+' : cartBadgeCount}
+                </Text>
+              </View>
+            )}
           </TouchableOpacity>
         </View>
       </View>
@@ -660,7 +667,7 @@ export default function ProductDetailScreen() {
               <View style={styles.accordionBody}>
                 <Text style={styles.accordionText}>
                   Every certified laptop undergoes our rigorous 32-point hardware bench-testing, battery
-                  calibration (>80% health), thermal stress-testing, and certified sanitization. Backed
+                  calibration ({'>'}80% health), thermal stress-testing, and certified sanitization. Backed
                   by our 6-month comprehensive doorstep warranty with pan-India coverage.
                 </Text>
               </View>
