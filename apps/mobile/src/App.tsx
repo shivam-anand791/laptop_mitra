@@ -2,6 +2,22 @@ import { useEffect, useState, useCallback } from 'react';
 import { Platform } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import {
+  useFonts,
+  Fraunces_700Bold,
+  Fraunces_400Regular,
+  Fraunces_400Regular_Italic,
+} from '@expo-google-fonts/fraunces';
+import {
+  InstrumentSans_400Regular,
+  InstrumentSans_500Medium,
+  InstrumentSans_600SemiBold,
+  InstrumentSans_700Bold,
+} from '@expo-google-fonts/instrument-sans';
+import {
+  JetBrainsMono_400Regular,
+  JetBrainsMono_500Medium,
+} from '@expo-google-fonts/jetbrains-mono';
 import RootNavigator from './navigation/RootNavigator';
 import { QueryProvider } from './providers/QueryProvider';
 import { AuthProvider } from './providers/AuthProvider';
@@ -17,6 +33,18 @@ import { getMissingFirebaseEnvVars } from './firebase/firebase';
 import { API_BASE_URL } from './config';
 
 export default function App() {
+  const [fontsLoaded] = useFonts({
+    Fraunces_700Bold,
+    Fraunces_400Regular,
+    Fraunces_400Regular_Italic,
+    InstrumentSans_400Regular,
+    InstrumentSans_500Medium,
+    InstrumentSans_600SemiBold,
+    InstrumentSans_700Bold,
+    JetBrainsMono_400Regular,
+    JetBrainsMono_500Medium,
+  });
+
   const missingFirebaseVars = getMissingFirebaseEnvVars();
   const [serverReachable, setServerReachable] = useState<boolean | null>(
     process.env.NODE_ENV === 'test' ? true : null,
@@ -95,6 +123,10 @@ export default function App() {
       }
     };
   }, []);
+
+  if (!fontsLoaded && process.env.NODE_ENV !== 'test') {
+    return null;
+  }
 
   if (missingFirebaseVars.length > 0) {
     return <FirebaseConfigErrorScreen missingVars={missingFirebaseVars} />;

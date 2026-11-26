@@ -1,3 +1,9 @@
+/**
+ * "The Certified Bench" Design Tokens for LaptopMitra Mobile
+ * Warm paper canvas (#F4F1EA), ink typography (#111110), vermilion signal (#FF4B1F),
+ * quiet teal verified (#0F766E), strict 4pt spacing, and authentic condition grade stamps.
+ */
+
 import {
   colors as sharedColors,
   spacing as sharedSpacing,
@@ -8,81 +14,149 @@ import {
   motion as sharedMotion,
 } from '@laptopmitra/tokens';
 
+export const benchTokens = {
+  // Primitives
+  paperCanvas: '#F4F1EA',
+  paperSurface: '#FDFCF8',
+  paperElevated: '#FFFFFF',
+  paperSubtle: '#EDE9DF',
+  inkPrimary: '#111110',
+  inkSecondary: '#1C1B18',
+  inkElevated: '#252420',
+  inkSubtle: '#0D0D0C',
+  greyDark: '#3D3B35',
+  greyMuted: '#7A7669',
+  greyLight: '#B0ADA3',
+  greyHairline: '#E8E4DC',
+  greyBorder: '#D6D2C8',
+  greyBorderDark: '#2D2B27',
+  vermilion: '#FF4B1F',
+  vermilionHover: '#E83E14',
+  vermilionSubtle: '#FFF0EC',
+  vermilionBorder: '#FFBFAE',
+  tealDefault: '#0F766E',
+  tealSubtle: '#CCFBF1',
+  tealBorder: '#99F6E4',
+  tealDark: '#14B8A6',
+  amberDefault: '#D97706',
+  amberSubtle: '#FFFBEB',
+  greenDefault: '#16A34A',
+  greenSubtle: '#F0FDF4',
+  redDefault: '#DC2626',
+  redSubtle: '#FEF2F2',
+  violetDefault: '#6D28D9',
+  violetSubtle: '#EDE9FE',
+} as const;
+
 export const colors = {
-  // Brand — Restrained blue #2563EB & Tech Navy
-  primary: sharedColors.brand.primary,
-  primaryHover: sharedColors.brand.primaryHover,
-  primaryActive: sharedColors.brand.primaryActive,
-  primaryLight: sharedColors.brand.primaryLight,
-  primaryBorder: sharedColors.brand.primaryBorder,
+  // Brand — Vermilion Signal (#FF4B1F) replaces old blue
+  primary: benchTokens.vermilion,
+  primaryHover: benchTokens.vermilionHover,
+  primaryActive: '#D33812',
+  primaryLight: benchTokens.vermilionSubtle,
+  primaryBorder: benchTokens.vermilionBorder,
 
-  navy: sharedColors.brand.navy,
-  navyHover: sharedColors.brand.navyHover,
-  navyLight: sharedColors.brand.navyLight,
+  // Technical Navy / Ink
+  navy: benchTokens.inkPrimary,
+  navyHover: benchTokens.inkSecondary,
+  navyLight: benchTokens.paperSubtle,
 
-  // Canvas & Surfaces — Warm Cream & Warm Cards (Cream & Off-White Identity)
-  pageBg: sharedColors.canvas.pageBg,
-  cardBg: sharedColors.canvas.cardBg,
-  cardBorder: sharedColors.border.default,
-  cardBorderLight: sharedColors.border.subtle,
-  creamDarker: sharedColors.canvas.surfaceElevated,
-  surfaceElevated: sharedColors.canvas.surfaceElevated,
-  surfaceSubtle: sharedColors.canvas.surfaceSubtle,
-  pureWhite: sharedColors.canvas.pureWhite,
+  // Canvas & Surfaces — Warm Paper & Workshop Surfaces
+  pageBg: benchTokens.paperCanvas,
+  cardBg: benchTokens.paperSurface,
+  cardBorder: benchTokens.greyBorder,
+  cardBorderLight: benchTokens.greyHairline,
+  creamDarker: benchTokens.paperSubtle,
+  surfaceElevated: benchTokens.paperElevated,
+  surfaceSubtle: benchTokens.paperSubtle,
+  pureWhite: '#FFFFFF',
 
-  // Text Hierarchy — Primary #111827
-  textPrimary: sharedColors.text.primary,
-  textSecondary: sharedColors.text.secondary,
-  textMuted: sharedColors.text.muted,
-  textWhite: sharedColors.text.inverse,
-  textNavy: sharedColors.text.navy,
+  // Text Hierarchy — Ink Primary (#111110)
+  textPrimary: benchTokens.inkPrimary,
+  textSecondary: benchTokens.greyDark,
+  textMuted: benchTokens.greyMuted,
+  textWhite: benchTokens.paperSurface,
+  textNavy: benchTokens.inkPrimary,
+  textInverse: benchTokens.paperSurface,
+
+  // Verified & Inspection (Quiet Teal)
+  verified: benchTokens.tealDefault,
+  verifiedSubtle: benchTokens.tealSubtle,
+  verifiedBorder: benchTokens.tealBorder,
+
+  // Condition Grades
+  gradeAplus: benchTokens.vermilion,
+  gradeA: benchTokens.amberDefault,
+  gradeB: benchTokens.greyMuted,
+  gradeAplusBg: benchTokens.vermilionSubtle,
+  gradeABg: benchTokens.amberSubtle,
+  gradeBBg: benchTokens.paperCanvas,
+
+  // Referral Tiers
+  tierBasic: benchTokens.greyMuted,
+  tierGold: benchTokens.amberDefault,
+  tierPlatinum: benchTokens.violetDefault,
 
   // Interactive States
   states: sharedColors.states,
 
-  // Semantic Status & Feedback
-  green: sharedColors.semantic.success.main,
-  greenText: sharedColors.semantic.success.text,
-  greenLight: sharedColors.semantic.success.bg,
-  greenBorder: sharedColors.semantic.success.border,
+  // Semantic Status
+  green: benchTokens.greenDefault,
+  greenText: benchTokens.greenDefault,
+  greenLight: benchTokens.greenSubtle,
+  greenBorder: '#86EFAC',
 
-  orange: sharedColors.semantic.warning.main,
-  orangeText: sharedColors.semantic.warning.text,
-  orangeLight: sharedColors.semantic.warning.bg,
-  orangeBorder: sharedColors.semantic.warning.border,
+  orange: benchTokens.amberDefault,
+  orangeText: benchTokens.amberDefault,
+  orangeLight: benchTokens.amberSubtle,
+  orangeBorder: '#FDE68A',
 
-  danger: sharedColors.semantic.error.main,
-  dangerText: sharedColors.semantic.error.text,
-  dangerLight: sharedColors.semantic.error.bg,
-  dangerBorder: sharedColors.semantic.error.border,
+  danger: benchTokens.redDefault,
+  dangerText: benchTokens.redDefault,
+  dangerLight: benchTokens.redSubtle,
+  dangerBorder: '#FCA5A5',
 
-  info: sharedColors.semantic.info.main,
-  infoText: sharedColors.semantic.info.text,
-  infoLight: sharedColors.semantic.info.bg,
-  infoBorder: sharedColors.semantic.info.border,
+  info: benchTokens.tealDefault,
+  infoText: benchTokens.tealDefault,
+  infoLight: benchTokens.tealSubtle,
+  infoBorder: benchTokens.tealBorder,
 } as const;
 
 export const spacing = {
-  none: sharedSpacing.none,
-  xxs: sharedSpacing.xxs,
-  xs: sharedSpacing.xs,
-  sm: sharedSpacing.sm,
-  md: sharedSpacing.md,
-  lg: sharedSpacing.base, // 16
-  xl: sharedSpacing.lg,   // 20
-  xxl: sharedSpacing.xl,  // 24
-  xxxl: sharedSpacing['2xl'], // 32
+  none: 0,
+  xxs: 2,
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 20,
+  xxl: 24,
+  xxxl: 32,
+  huge: 48,
+  massive: 64,
 } as const;
 
 export const radius = {
-  none: sharedRadius.none,
-  xs: sharedRadius.xs,
-  sm: sharedRadius.sm,
-  md: sharedRadius.md,
-  lg: sharedRadius.lg,
-  xl: sharedRadius.xl,
-  xxl: sharedRadius['2xl'],
-  full: sharedRadius.full,
+  none: 0,
+  xs: 2,
+  sm: 4,
+  md: 6,
+  lg: 12,
+  xl: 16,
+  xxl: 24,
+  full: 9999,
+} as const;
+
+export const fontFamilies = {
+  frauncesBold: 'Fraunces_700Bold',
+  frauncesRegular: 'Fraunces_400Regular',
+  frauncesItalic: 'Fraunces_400Regular_Italic',
+  instrumentSansBold: 'InstrumentSans_700Bold',
+  instrumentSansSemiBold: 'InstrumentSans_600SemiBold',
+  instrumentSansMedium: 'InstrumentSans_500Medium',
+  instrumentSansRegular: 'InstrumentSans_400Regular',
+  jetbrainsMonoBold: 'JetBrainsMono_500Medium',
+  jetbrainsMonoRegular: 'JetBrainsMono_400Regular',
 } as const;
 
 export const shadows = {
@@ -95,54 +169,77 @@ export const shadows = {
   cardHover: mobileShadows.cardHover,
 } as const;
 
-export const motion = {
-  durations: sharedMotion.durations,
-  durationsMs: sharedMotion.durationsMs,
-  easings: sharedMotion.easings,
-  bezier: sharedMotion.bezier,
-} as const;
-
 export const typography = {
-  h1: {
+  displayLg: {
+    fontFamily: fontFamilies.frauncesBold,
+    fontSize: 28,
+    lineHeight: 34,
+    color: colors.textPrimary,
+  },
+  displayMd: {
+    fontFamily: fontFamilies.frauncesBold,
     fontSize: 22,
-    fontWeight: '800' as const,
     lineHeight: 28,
-    color: colors.navy,
+    color: colors.textPrimary,
+  },
+  displayItalic: {
+    fontFamily: fontFamilies.frauncesItalic,
+    fontSize: 20,
+    lineHeight: 26,
+    color: colors.textSecondary,
+  },
+  h1: {
+    fontFamily: fontFamilies.instrumentSansBold,
+    fontSize: 20,
+    lineHeight: 26,
+    color: colors.textPrimary,
   },
   h2: {
-    fontSize: 18,
-    fontWeight: '700' as const,
-    lineHeight: 24,
-    color: colors.navy,
+    fontFamily: fontFamilies.instrumentSansSemiBold,
+    fontSize: 17,
+    lineHeight: 22,
+    color: colors.textPrimary,
   },
   h3: {
+    fontFamily: fontFamilies.instrumentSansSemiBold,
     fontSize: 15,
-    fontWeight: '700' as const,
     lineHeight: 20,
     color: colors.textPrimary,
   },
   body: {
+    fontFamily: fontFamilies.instrumentSansRegular,
     fontSize: 13,
-    fontWeight: '400' as const,
     lineHeight: 18,
     color: colors.textSecondary,
   },
   bodyBold: {
+    fontFamily: fontFamilies.instrumentSansSemiBold,
     fontSize: 13,
-    fontWeight: '600' as const,
     lineHeight: 18,
     color: colors.textPrimary,
   },
   caption: {
+    fontFamily: fontFamilies.instrumentSansRegular,
     fontSize: 11,
-    fontWeight: '500' as const,
+    lineHeight: 15,
+    color: colors.textMuted,
+  },
+  monoPrice: {
+    fontFamily: fontFamilies.jetbrainsMonoBold,
+    fontSize: 18,
+    lineHeight: 24,
+    color: colors.textPrimary,
+  },
+  monoSpec: {
+    fontFamily: fontFamilies.jetbrainsMonoRegular,
+    fontSize: 11,
     lineHeight: 15,
     color: colors.textSecondary,
   },
   badge: {
+    fontFamily: fontFamilies.jetbrainsMonoBold,
     fontSize: 10,
-    fontWeight: '700' as const,
-    letterSpacing: 0.4,
+    letterSpacing: 0.5,
   },
 } as const;
 
