@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -7,12 +7,21 @@ import {
   StyleSheet,
   SafeAreaView,
   StatusBar,
+  Animated,
 } from 'react-native';
+import {
+  benchSpringConfigs,
+  animatePressIn,
+  animatePressOut,
+  animateStampImprint,
+  animateBadgeBounce,
+  mobileMotionDurations,
+} from '../../theme/motion';
 
 /**
  * DEV-ONLY IN-APP DESIGN SYSTEM GALLERY SCREEN
  * Concept: "The Certified Bench"
- * Visual source of truth for LaptopMitra Mobile
+ * Visual & Motion source of truth for LaptopMitra Mobile
  */
 
 // 1. Certified Bench Design Tokens
@@ -74,10 +83,34 @@ export const DesignSystemGalleryScreen: React.FC = () => {
   const [isDark, setIsDark] = useState(false);
   const theme = isDark ? BENCH_DARK : BENCH_LIGHT;
 
+  // Motion Demo Animated Values
+  const tapScale = useRef(new Animated.Value(1)).current;
+  const stampScale = useRef(new Animated.Value(1)).current;
+  const stampOpacity = useRef(new Animated.Value(1)).current;
+  const badgeScale = useRef(new Animated.Value(1)).current;
+  const [badgeCount, setBadgeCount] = useState(3);
+  const [stampKey, setStampKey] = useState(0);
+
+  const triggerTapDemo = () => {
+    animatePressIn(tapScale).start(() => {
+      animatePressOut(tapScale).start();
+    });
+  };
+
+  const triggerStampDemo = () => {
+    setStampKey((k) => k + 1);
+    animateStampImprint(stampScale, stampOpacity).start();
+  };
+
+  const triggerBadgeDemo = () => {
+    setBadgeCount((c) => c + 1);
+    animateBadgeBounce(badgeScale).start();
+  };
+
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.bgCanvas }]}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
-      
+
       {/* Top Bar with Theme Toggle */}
       <View style={[styles.topBar, { borderBottomColor: theme.borderHairline, backgroundColor: theme.bgSurface }]}>
         <View>
@@ -119,13 +152,13 @@ export const DesignSystemGalleryScreen: React.FC = () => {
         {/* SECTION 2: ATOMIC COMPONENTS */}
         <View style={styles.section}>
           <Text style={[styles.sectionTitle, { color: theme.accentDefault }]}>02. BUTTONS & INPUTS</Text>
-          
+
           {/* Button Row */}
           <View style={styles.buttonRow}>
             <TouchableOpacity style={[styles.benchBtn, { backgroundColor: theme.accentDefault }]}>
               <Text style={[styles.benchBtnText, { color: '#FFFFFF' }]}>Primary 48pt</Text>
             </TouchableOpacity>
-            
+
             <TouchableOpacity style={[styles.benchBtn, { backgroundColor: theme.bgSurface, borderColor: theme.borderDefault, borderWidth: 1.25 }]}>
               <Text style={[styles.benchBtnText, { color: theme.textPrimary }]}>Secondary</Text>
             </TouchableOpacity>
@@ -148,7 +181,7 @@ export const DesignSystemGalleryScreen: React.FC = () => {
         {/* SECTION 3: PHYSICAL ASSET TAGS */}
         <View style={styles.section}>
           <Text style={[styles.sectionTitle, { color: theme.accentDefault }]}>03. BENCH ASSET IDENTIFIERS</Text>
-          
+
           <View style={styles.tagRow}>
             {/* Serial Tag */}
             <View style={[styles.serialTag, { backgroundColor: theme.bgSurface, borderColor: theme.borderDefault }]}>
@@ -178,7 +211,7 @@ export const DesignSystemGalleryScreen: React.FC = () => {
         {/* SECTION 4: PRODUCT CARDS */}
         <View style={styles.section}>
           <Text style={[styles.sectionTitle, { color: theme.accentDefault }]}>04. CERTIFIED PRODUCT CARDS</Text>
-          
+
           {/* Grid Card Preview (173pt) */}
           <View style={styles.cardPreviewRow}>
             <View style={[styles.gridCard, { backgroundColor: theme.bgSurface, borderColor: theme.borderDefault }]}>
@@ -215,7 +248,7 @@ export const DesignSystemGalleryScreen: React.FC = () => {
         {/* SECTION 5: TRUST STRIP & PHYSICAL STEPPER */}
         <View style={styles.section}>
           <Text style={[styles.sectionTitle, { color: theme.accentDefault }]}>05. TRUST & INSPECTION STEPPER</Text>
-          
+
           {/* Trust Strip */}
           <View style={[styles.trustStrip, { backgroundColor: theme.verifiedSubtle, borderColor: theme.verifiedDefault }]}>
             <Text style={[styles.trustText, { color: theme.verifiedDefault }]}>
@@ -244,28 +277,125 @@ export const DesignSystemGalleryScreen: React.FC = () => {
             ))}
           </View>
         </View>
+
+        {/* SECTION 6: MOTION & PHYSICAL PHYSICS PRESETS */}
+        <View style={styles.section}>
+          <Text style={[styles.sectionTitle, { color: theme.accentDefault }]}>06. MOTION & MICRO-INTERACTIONS</Text>
+
+          {/* Interactive Spring Test Panel */}
+          <View style={[styles.motionCard, { backgroundColor: theme.bgSurface, borderColor: theme.borderDefault }]}>
+            <Text style={[styles.motionHeader, { color: theme.textPrimary }]}>Interactive Spring Physics</Text>
+            <Text style={[styles.motionDesc, { color: theme.textMuted }]}>
+              Tap each button to trigger live physics curves (damping, mass, stiffness):
+            </Text>
+
+            <View style={styles.motionActionRow}>
+              {/* Tap Scale Micro-interaction */}
+              <Animated.View style={{ transform: [{ scale: tapScale }] }}>
+                <TouchableOpacity
+                  style={[styles.motionDemoBtn, { backgroundColor: theme.bgSurfaceElevated, borderColor: theme.borderDefault }]}
+                  onPress={triggerTapDemo}
+                  activeOpacity={0.8}
+                >
+                  <Text style={[styles.motionDemoBtnText, { color: theme.textPrimary }]}>Tap Spring (300/15)</Text>
+                </TouchableOpacity>
+              </Animated.View>
+
+              {/* Cart Badge Bounce */}
+              <TouchableOpacity
+                style={[styles.motionDemoBtn, { backgroundColor: theme.bgSurfaceElevated, borderColor: theme.borderDefault }]}
+                onPress={triggerBadgeDemo}
+                activeOpacity={0.8}
+              >
+                <Text style={[styles.motionDemoBtnText, { color: theme.textPrimary }]}>Increment Badge</Text>
+                <Animated.View style={[styles.demoBadge, { backgroundColor: theme.accentDefault, transform: [{ scale: badgeScale }] }]}>
+                  <Text style={styles.demoBadgeText}>{badgeCount}</Text>
+                </Animated.View>
+              </TouchableOpacity>
+            </View>
+
+            {/* Stamp Settle Micro-interaction */}
+            <View style={[styles.stampDemoContainer, { borderColor: theme.borderHairline }]}>
+              <TouchableOpacity
+                style={[styles.motionDemoBtn, { backgroundColor: theme.accentDefault, alignSelf: 'flex-start' }]}
+                onPress={triggerStampDemo}
+                activeOpacity={0.85}
+              >
+                <Text style={[styles.motionDemoBtnText, { color: '#FFFFFF' }]}>Re-imprint Grade Stamp</Text>
+              </TouchableOpacity>
+
+              <Animated.View
+                key={stampKey}
+                style={[
+                  styles.demoStampBox,
+                  {
+                    backgroundColor: theme.verifiedSubtle,
+                    borderColor: theme.verifiedDefault,
+                    opacity: stampOpacity,
+                    transform: [{ scale: stampScale }],
+                  },
+                ]}
+              >
+                <Text style={[styles.demoStampGrade, { color: theme.verifiedDefault }]}>GRADE A+ // SEALED</Text>
+                <Text style={[styles.demoStampSub, { color: theme.verifiedDefault }]}>BENCH CERTIFIED #0457</Text>
+              </Animated.View>
+            </View>
+
+            {/* Timing Budgets Reference */}
+            <View style={[styles.timingGrid, { borderTopColor: theme.borderHairline }]}>
+              <Text style={[styles.timingTitle, { color: theme.textPrimary }]}>SPRING & TIMING BUDGETS</Text>
+              <View style={styles.timingRow}>
+                <Text style={[styles.timingKey, { color: theme.textMuted }]}>Touch Press:</Text>
+                <Text style={[styles.timingVal, { color: theme.textPrimary }]}>{mobileMotionDurations.press}ms (scale 0.98)</Text>
+              </View>
+              <View style={styles.timingRow}>
+                <Text style={[styles.timingKey, { color: theme.textMuted }]}>Header Morph:</Text>
+                <Text style={[styles.timingVal, { color: theme.textPrimary }]}>{mobileMotionDurations.headerMorph}ms (cubic-bezier)</Text>
+              </View>
+              <View style={styles.timingRow}>
+                <Text style={[styles.timingKey, { color: theme.textMuted }]}>Section Reveal:</Text>
+                <Text style={[styles.timingVal, { color: theme.textPrimary }]}>{mobileMotionDurations.sectionReveal}ms</Text>
+              </View>
+              <View style={styles.timingRow}>
+                <Text style={[styles.timingKey, { color: theme.textMuted }]}>Stamp Settle:</Text>
+                <Text style={[styles.timingVal, { color: theme.textPrimary }]}>{mobileMotionDurations.stampSettle}ms (d:12, s:180)</Text>
+              </View>
+              <View style={styles.timingRow}>
+                <Text style={[styles.timingKey, { color: theme.textMuted }]}>Sheet Spring:</Text>
+                <Text style={[styles.timingVal, { color: theme.textPrimary }]}>d:{benchSpringConfigs.sheet.damping}, s:{benchSpringConfigs.sheet.stiffness}</Text>
+              </View>
+              <View style={styles.timingRow}>
+                <Text style={[styles.timingKey, { color: theme.textMuted }]}>Reduced Motion:</Text>
+                <Text style={[styles.timingVal, { color: theme.statusSuccess }]}>150ms Instant Opacity Fade</Text>
+              </View>
+            </View>
+          </View>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1 },
+  safeArea: {
+    flex: 1,
+  },
   topBar: {
-    paddingHorizontal: 20,
-    paddingVertical: 14,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     borderBottomWidth: 1,
   },
   brandMono: {
+    fontFamily: 'monospace',
     fontSize: 10,
     fontWeight: '700',
-    letterSpacing: 0.5,
+    letterSpacing: 1,
   },
   screenHeading: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: '700',
     marginTop: 2,
   },
@@ -276,22 +406,23 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   themeToggleText: {
+    fontFamily: 'monospace',
     fontSize: 11,
     fontWeight: '700',
-    letterSpacing: 0.2,
   },
   scrollContent: {
     padding: 16,
+    gap: 20,
     paddingBottom: 40,
   },
   section: {
-    marginBottom: 24,
+    gap: 10,
   },
   sectionTitle: {
+    fontFamily: 'monospace',
     fontSize: 11,
     fontWeight: '700',
-    letterSpacing: 0.5,
-    marginBottom: 10,
+    letterSpacing: 0.8,
   },
   swatchGrid: {
     flexDirection: 'row',
@@ -314,21 +445,21 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   swatchHex: {
-    fontSize: 9,
     fontFamily: 'monospace',
-    marginTop: 2,
+    fontSize: 9,
+    marginTop: 1,
   },
   buttonRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 10,
   },
   benchBtn: {
     height: 48,
-    paddingHorizontal: 18,
+    paddingHorizontal: 16,
+    borderRadius: 4,
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: 6,
   },
   benchBtnText: {
     fontSize: 13,
@@ -336,45 +467,46 @@ const styles = StyleSheet.create({
   },
   benchBtnSm: {
     height: 44,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
+    borderRadius: 4,
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: 6,
   },
   benchBtnSmText: {
     fontSize: 12,
     fontWeight: '700',
   },
   fieldContainer: {
-    width: '100%',
+    gap: 4,
   },
   fieldLabel: {
-    fontSize: 10,
+    fontFamily: 'monospace',
+    fontSize: 9,
     fontWeight: '700',
-    letterSpacing: 0.4,
-    marginBottom: 4,
+    letterSpacing: 0.5,
   },
   fieldBox: {
-    height: 48,
-    paddingHorizontal: 14,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    borderRadius: 4,
+    height: 46,
     borderWidth: 1.25,
+    borderRadius: 4,
+    paddingHorizontal: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   fieldValue: {
     fontSize: 13,
-    fontFamily: 'monospace',
+    fontWeight: '600',
   },
   fieldBadge: {
+    fontFamily: 'monospace',
     fontSize: 10,
     fontWeight: '700',
   },
   tagRow: {
     flexDirection: 'row',
-    gap: 10,
-    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 8,
   },
   serialTag: {
     flexDirection: 'row',
@@ -383,18 +515,19 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 4,
     borderWidth: 1.25,
-    gap: 8,
+    gap: 6,
   },
   serialCode: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '800',
     fontFamily: 'monospace',
   },
   serialDivider: {
-    fontSize: 12,
+    fontSize: 11,
   },
   serialDate: {
-    fontSize: 10,
+    fontSize: 9,
+    fontWeight: '600',
     fontFamily: 'monospace',
   },
   gradeStamp: {
@@ -577,6 +710,99 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontFamily: 'monospace',
     marginTop: 1,
+  },
+  motionCard: {
+    padding: 14,
+    borderRadius: 6,
+    borderWidth: 1.25,
+    gap: 12,
+  },
+  motionHeader: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  motionDesc: {
+    fontSize: 11,
+    lineHeight: 16,
+  },
+  motionActionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  motionDemoBtn: {
+    minHeight: 44,
+    paddingHorizontal: 14,
+    borderRadius: 4,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  motionDemoBtnText: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  demoBadge: {
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 8,
+  },
+  demoBadgeText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: '800',
+    fontFamily: 'monospace',
+  },
+  stampDemoContainer: {
+    paddingTop: 8,
+    borderTopWidth: 1,
+    gap: 10,
+  },
+  demoStampBox: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 4,
+    borderWidth: 1.5,
+    alignSelf: 'flex-start',
+  },
+  demoStampGrade: {
+    fontSize: 12,
+    fontWeight: '800',
+    fontFamily: 'monospace',
+    letterSpacing: 0.5,
+  },
+  demoStampSub: {
+    fontSize: 9,
+    fontWeight: '600',
+    fontFamily: 'monospace',
+    marginTop: 2,
+  },
+  timingGrid: {
+    paddingTop: 10,
+    borderTopWidth: 1,
+    gap: 6,
+  },
+  timingTitle: {
+    fontSize: 10,
+    fontWeight: '800',
+    fontFamily: 'monospace',
+    letterSpacing: 0.5,
+    marginBottom: 2,
+  },
+  timingRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  timingKey: {
+    fontSize: 11,
+  },
+  timingVal: {
+    fontSize: 11,
+    fontWeight: '700',
+    fontFamily: 'monospace',
   },
 });
 

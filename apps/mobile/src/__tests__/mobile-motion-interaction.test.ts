@@ -1,4 +1,13 @@
 import { colors } from '../theme/tokens';
+import {
+  mobileMotionDurations,
+  benchSpringConfigs,
+  animatePressIn,
+  animatePressOut,
+  animateStampImprint,
+  animateBadgeBounce,
+} from '../theme/motion';
+import { Animated } from 'react-native';
 
 describe('Phase 9: Expo Mobile Motion & Interaction Enhancement Tests', () => {
   describe('1. Shared Brand Tokens & Native Style Invariants', () => {
@@ -196,6 +205,45 @@ describe('Phase 9: Expo Mobile Motion & Interaction Enhancement Tests', () => {
       toggleAutoPlay();
       expect(isAutoPlay).toBe(true);
       expect(activeIndex).toBe(2);
+    });
+  });
+
+  describe('7. Certified Bench Motion Tokens & Spring Mechanics', () => {
+    it('enforces exact duration budgets across mobile interaction presets', () => {
+      expect(mobileMotionDurations.press).toBe(100);
+      expect(mobileMotionDurations.headerMorph).toBe(150);
+      expect(mobileMotionDurations.sectionReveal).toBe(200);
+      expect(mobileMotionDurations.stampSettle).toBe(250);
+      expect(mobileMotionDurations.splitFlapFlip).toBe(300);
+      expect(mobileMotionDurations.drawerSlide).toBe(350);
+    });
+
+    it('validates critical spring physics parameters (stiffness, mass, damping)', () => {
+      expect(benchSpringConfigs.sheet.damping).toBe(20);
+      expect(benchSpringConfigs.sheet.stiffness).toBe(250);
+
+      expect(benchSpringConfigs.tap.mass).toBe(0.4);
+      expect(benchSpringConfigs.tap.stiffness).toBe(300);
+
+      expect(benchSpringConfigs.stamp.damping).toBe(12);
+      expect(benchSpringConfigs.stamp.stiffness).toBe(180);
+
+      expect(benchSpringConfigs.badge.stiffness).toBe(400);
+    });
+
+    it('creates composite animations without runtime exceptions', () => {
+      const val = new Animated.Value(1);
+      const opacity = new Animated.Value(0);
+
+      const pressInAnim = animatePressIn(val);
+      const pressOutAnim = animatePressOut(val);
+      const stampAnim = animateStampImprint(val, opacity);
+      const badgeAnim = animateBadgeBounce(val);
+
+      expect(pressInAnim).toBeDefined();
+      expect(pressOutAnim).toBeDefined();
+      expect(stampAnim).toBeDefined();
+      expect(badgeAnim).toBeDefined();
     });
   });
 });
