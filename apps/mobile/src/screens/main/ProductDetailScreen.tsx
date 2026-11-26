@@ -660,7 +660,7 @@ export default function ProductDetailScreen() {
               <View style={styles.accordionBody}>
                 <Text style={styles.accordionText}>
                   Every certified laptop undergoes our rigorous 32-point hardware bench-testing, battery
-                  calibration (&gt;80% health), thermal stress-testing, and certified sanitization. Backed
+                  calibration (>80% health), thermal stress-testing, and certified sanitization. Backed
                   by our 6-month comprehensive doorstep warranty with pan-India coverage.
                 </Text>
               </View>
