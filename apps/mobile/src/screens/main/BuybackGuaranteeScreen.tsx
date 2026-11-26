@@ -1,8 +1,8 @@
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Linking } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ShieldCheck, TrendUp, CheckCircle, ChatCircleDots } from 'phosphor-react-native';
 import { BUYBACK_POLICY } from '@laptopmitra/types';
-import { colors, radius, shadows, spacing } from '../../theme/tokens';
+import { colors, radii, shadows, spacing, typography } from '../../theme/tokens';
 import { WHATSAPP_NUMBER } from '../../config';
 
 export default function BuybackGuaranteeScreen() {
@@ -11,12 +11,12 @@ export default function BuybackGuaranteeScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
-      {/* Header */}
+      {/* Editorial Header */}
       <View style={styles.header}>
         <View style={styles.badgeRow}>
           <View style={styles.badge}>
-            <Ionicons name="shield-checkmark" size={14} color="#0284C7" />
-            <Text style={styles.badgeText}>ASSURED VALUE PROGRAM</Text>
+            <ShieldCheck size={13} color={colors.verifiedDefault} weight="bold" />
+            <Text style={styles.badgeText}>ASSURED VALUE COVENANT</Text>
           </View>
         </View>
         <Text style={styles.title}>{title}</Text>
@@ -30,15 +30,15 @@ export default function BuybackGuaranteeScreen() {
         {/* Assured Value Schedule Card */}
         <View style={styles.card}>
           <View style={styles.cardHeader}>
-            <Ionicons name="trending-up" size={18} color="#0284C7" />
-            <Text style={styles.cardTitle}>Assured Buyback Schedule</Text>
+            <TrendUp size={16} color={colors.accentDefault} weight="bold" />
+            <Text style={styles.cardTitle}>ASSURED BUYBACK SCHEDULE</Text>
           </View>
 
           <View style={styles.table}>
             <View style={styles.tableHeader}>
               <Text style={[styles.tableCol, styles.colPeriod, styles.headerText]}>Period</Text>
               <Text style={[styles.tableCol, styles.colPercent, styles.headerText]}>Value (%)</Text>
-              <Text style={[styles.tableCol, styles.colExample, styles.headerText]}>Example (₹30k)</Text>
+              <Text style={[styles.tableCol, styles.colExample, styles.headerText]}>Basis (₹30k)</Text>
             </View>
 
             {tiers.map((tier, idx) => (
@@ -48,7 +48,9 @@ export default function BuybackGuaranteeScreen() {
               >
                 <Text style={[styles.tableCol, styles.colPeriod, styles.rowPeriod]}>{tier.period}</Text>
                 <Text style={[styles.tableCol, styles.colPercent, styles.rowPercent]}>{tier.percentage}%</Text>
-                <Text style={[styles.tableCol, styles.colExample, styles.rowExample]}>{tier.example.replace(' on ₹30,000 laptop', '')}</Text>
+                <Text style={[styles.tableCol, styles.colExample, styles.rowExample]}>
+                  {tier.example.replace(' on ₹30,000 laptop', '')}
+                </Text>
               </View>
             ))}
           </View>
@@ -58,10 +60,10 @@ export default function BuybackGuaranteeScreen() {
 
         {/* 1. Eligibility Criteria */}
         <View style={styles.card}>
-          <Text style={styles.sectionTitle}>1. Eligibility Criteria</Text>
+          <Text style={styles.sectionTitle}>1. ELIGIBILITY CRITERIA</Text>
           {eligibility.map((item, idx) => (
             <View key={idx} style={styles.bulletItem}>
-              <Ionicons name="checkmark-circle" size={16} color={colors.green} style={{ marginTop: 2 }} />
+              <CheckCircle size={15} color={colors.verifiedDefault} weight="bold" style={{ marginTop: 2 }} />
               <Text style={styles.bulletText}>{item}</Text>
             </View>
           ))}
@@ -69,9 +71,9 @@ export default function BuybackGuaranteeScreen() {
 
         {/* 2. Condition & Deductions */}
         <View style={styles.card}>
-          <Text style={styles.sectionTitle}>2. Condition &amp; Deductions</Text>
+          <Text style={styles.sectionTitle}>2. HARDWARE CONDITION & DEDUCTIONS</Text>
           <Text style={styles.sectionDesc}>
-            The assured price assumes the laptop is in &quot;Good&quot; condition. Deductions may apply:
+            Assured valuation assumes hardware passes physical diagnostics in standard working condition:
           </Text>
 
           <View style={styles.deductionBox}>
@@ -92,11 +94,11 @@ export default function BuybackGuaranteeScreen() {
 
         {/* 3. How to Claim */}
         <View style={styles.card}>
-          <Text style={styles.sectionTitle}>3. How to Claim</Text>
+          <Text style={styles.sectionTitle}>3. REDEMPTION WORKFLOW</Text>
           {howToClaim.map((step, idx) => (
             <View key={idx} style={styles.stepItem}>
               <View style={styles.stepNumber}>
-                <Text style={styles.stepNumberText}>{idx + 1}</Text>
+                <Text style={styles.stepNumberText}>{String(idx + 1).padStart(2, '0')}</Text>
               </View>
               <Text style={styles.stepText}>{step}</Text>
             </View>
@@ -105,17 +107,21 @@ export default function BuybackGuaranteeScreen() {
 
         {/* Support CTA */}
         <View style={styles.supportCard}>
-          <Text style={styles.supportTitle}>Questions about Buyback?</Text>
+          <Text style={styles.supportTitle}>Direct Buyback Desk</Text>
           <Text style={styles.supportDesc}>
-            Our hardware and buyback specialists are available via WhatsApp and phone assistance.
+            Hardware specialists provide instant valuation confirmations and scheduled doorstep pickup.
           </Text>
           <TouchableOpacity
             style={styles.whatsAppButton}
-            onPress={() => Linking.openURL(`https://wa.me/${WHATSAPP_NUMBER}?text=Hi%20LaptopMitra,%20I%20have%20questions%20about%20the%20Buyback%20Guarantee.`)}
-            activeOpacity={0.8}
+            onPress={() =>
+              Linking.openURL(
+                `https://wa.me/${WHATSAPP_NUMBER}?text=Hi%20LaptopMitra,%20I%20have%20questions%20about%20the%20Buyback%20Guarantee.`,
+              )
+            }
+            activeOpacity={0.85}
           >
-            <Ionicons name="logo-whatsapp" size={18} color="#FFFFFF" />
-            <Text style={styles.whatsAppButtonText}>Chat with Buyback Support</Text>
+            <ChatCircleDots size={16} color={colors.paperWhite} weight="bold" />
+            <Text style={styles.whatsAppButtonText}>CHAT WITH BUYBACK DESK</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -129,12 +135,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.pageBg,
   },
   header: {
-    backgroundColor: '#0F172A',
+    backgroundColor: colors.paperCard,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
-    paddingBottom: spacing.xl,
-    borderBottomLeftRadius: radius.xl,
-    borderBottomRightRadius: radius.xl,
+    paddingBottom: spacing.lg,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.cardBorder,
   },
   badgeRow: {
     flexDirection: 'row',
@@ -144,27 +150,31 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(2, 132, 199, 0.2)',
+    backgroundColor: 'rgba(15, 118, 110, 0.08)',
     paddingHorizontal: spacing.sm,
     paddingVertical: 3,
-    borderRadius: radius.full,
+    borderRadius: radii.sm,
     borderWidth: 1,
-    borderColor: 'rgba(2, 132, 199, 0.4)',
+    borderColor: 'rgba(15, 118, 110, 0.25)',
   },
   badgeText: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: '#38BDF8',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
+    fontWeight: '700',
+    color: colors.verifiedDefault,
+    letterSpacing: 0.5,
   },
   title: {
+    fontFamily: typography.fontFamilies.display,
     fontSize: 22,
-    fontWeight: '900',
-    color: '#FFFFFF',
+    fontWeight: '700',
+    color: colors.textPrimary,
     marginTop: spacing.xs,
   },
   subtitle: {
+    fontFamily: typography.fontFamilies.body,
     fontSize: 12,
-    color: '#94A3B8',
+    color: colors.textSecondary,
     lineHeight: 18,
     marginTop: 4,
   },
@@ -174,7 +184,7 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: colors.cardBg,
-    borderRadius: radius.lg,
+    borderRadius: radii.md,
     padding: spacing.lg,
     borderWidth: 1,
     borderColor: colors.cardBorder,
@@ -187,23 +197,25 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   cardTitle: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: colors.navy,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.textPrimary,
+    letterSpacing: 0.5,
   },
   table: {
     borderWidth: 1,
-    borderColor: colors.cardBorderLight,
-    borderRadius: radius.md,
+    borderColor: colors.cardBorder,
+    borderRadius: radii.sm,
     overflow: 'hidden',
   },
   tableHeader: {
     flexDirection: 'row',
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.pageBg,
     paddingVertical: spacing.xs + 2,
     paddingHorizontal: spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: colors.cardBorderLight,
+    borderBottomColor: colors.cardBorder,
   },
   tableCol: {
     fontSize: 11,
@@ -220,46 +232,59 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
   headerText: {
-    fontWeight: '800',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
+    fontWeight: '700',
     color: colors.textSecondary,
     textTransform: 'uppercase',
   },
   tableRow: {
     flexDirection: 'row',
-    paddingVertical: spacing.xs + 2,
+    paddingVertical: spacing.xs + 3,
     paddingHorizontal: spacing.sm,
     alignItems: 'center',
     borderBottomWidth: 1,
     borderBottomColor: colors.cardBorderLight,
   },
   rowAlt: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: 'rgba(0, 0, 0, 0.015)',
   },
   rowPeriod: {
+    fontFamily: typography.fontFamilies.body,
+    fontSize: 12,
     fontWeight: '600',
-    color: colors.navy,
+    color: colors.textPrimary,
   },
   rowPercent: {
-    fontWeight: '800',
-    color: '#0284C7',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 12,
+    fontWeight: '700',
+    color: colors.accentDefault,
   },
   rowExample: {
-    fontWeight: '700',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 12,
+    fontWeight: '600',
     color: colors.textSecondary,
   },
   noteText: {
-    fontSize: 10,
+    fontFamily: typography.fontFamilies.body,
+    fontSize: 11,
     color: colors.textMuted,
     marginTop: spacing.sm,
     fontStyle: 'italic',
+    lineHeight: 16,
   },
   sectionTitle: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: colors.navy,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.textPrimary,
     marginBottom: spacing.sm,
+    letterSpacing: 0.5,
   },
   sectionDesc: {
+    fontFamily: typography.fontFamilies.body,
     fontSize: 12,
     color: colors.textSecondary,
     marginBottom: spacing.sm,
@@ -272,26 +297,29 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs + 2,
   },
   bulletText: {
+    fontFamily: typography.fontFamilies.body,
     fontSize: 12,
     color: colors.textPrimary,
     flex: 1,
     lineHeight: 18,
   },
   deductionBox: {
-    backgroundColor: '#F8FAFC',
-    borderRadius: radius.md,
+    backgroundColor: colors.pageBg,
+    borderRadius: radii.sm,
     padding: spacing.sm + 2,
     borderWidth: 1,
-    borderColor: colors.cardBorderLight,
+    borderColor: colors.cardBorder,
     marginBottom: spacing.xs + 2,
   },
   deductionTitle: {
+    fontFamily: typography.fontFamilies.body,
     fontSize: 12,
     fontWeight: '700',
-    color: colors.navy,
+    color: colors.textPrimary,
     marginBottom: 2,
   },
   deductionDesc: {
+    fontFamily: typography.fontFamilies.body,
     fontSize: 11,
     color: colors.textSecondary,
     lineHeight: 16,
@@ -305,40 +333,46 @@ const styles = StyleSheet.create({
   stepNumber: {
     width: 22,
     height: 22,
-    borderRadius: 11,
-    backgroundColor: '#EFF6FF',
+    borderRadius: radii.sm,
+    backgroundColor: colors.pageBg,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#BFDBFE',
+    borderColor: colors.cardBorder,
   },
   stepNumberText: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: colors.primary,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
+    fontWeight: '700',
+    color: colors.textPrimary,
   },
   stepText: {
+    fontFamily: typography.fontFamilies.body,
     fontSize: 12,
     color: colors.textPrimary,
     flex: 1,
     lineHeight: 18,
   },
   supportCard: {
-    backgroundColor: '#1E293B',
-    borderRadius: radius.lg,
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.md,
     padding: spacing.lg,
+    borderWidth: 1,
+    borderColor: colors.cardBorder,
     alignItems: 'center',
     gap: spacing.sm,
   },
   supportTitle: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: '#FFFFFF',
+    fontFamily: typography.fontFamilies.display,
+    fontSize: 16,
+    fontWeight: '700',
+    color: colors.textPrimary,
     textAlign: 'center',
   },
   supportDesc: {
+    fontFamily: typography.fontFamilies.body,
     fontSize: 11,
-    color: '#94A3B8',
+    color: colors.textSecondary,
     textAlign: 'center',
     lineHeight: 16,
   },
@@ -347,15 +381,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#16A34A',
-    paddingVertical: 10,
+    backgroundColor: colors.inkDark,
+    minHeight: 44,
     paddingHorizontal: 20,
-    borderRadius: radius.md,
+    borderRadius: radii.sm,
     marginTop: 4,
   },
   whatsAppButtonText: {
-    color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: '800',
+    fontFamily: typography.fontFamilies.mono,
+    color: colors.paperWhite,
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.5,
   },
 });

@@ -10,11 +10,18 @@ import {
   KeyboardAvoidingView,
   Platform,
   Alert,
+  ActivityIndicator,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import {
+  Buildings,
+  CheckCircle,
+  X,
+  Calculator,
+  ShieldCheck,
+} from 'phosphor-react-native';
 import { useAuth } from '../providers/AuthProvider';
-import { colors, radius, spacing, typography } from '../theme/tokens';
-import Button from './ui/Button';
+import { colors, radii, typography } from '../theme/tokens';
+import { formatIndianRupees } from '../utils/account-helpers';
 
 interface CorporateQuoteModalProps {
   visible: boolean;
@@ -56,9 +63,13 @@ export default function CorporateQuoteModal({
     }
   }, [visible, prefill]);
 
+  const qtyNum = parseInt(quantity, 10) || 1;
+  const estimatedRatePerUnitMonthly = 2499;
+  const estimatedMonthlyTotal = qtyNum * estimatedRatePerUnitMonthly;
+
   const handleSubmit = async () => {
     if (!companyName.trim()) {
-      Alert.alert('Required Field', 'Please enter your company or organization name.');
+      Alert.alert('Required Field', 'Please enter your organization or company name.');
       return;
     }
     if (!contactPerson.trim()) {
@@ -66,20 +77,19 @@ export default function CorporateQuoteModal({
       return;
     }
     if (!email.trim() || !email.includes('@')) {
-      Alert.alert('Invalid Email', 'Please enter a valid business email address.');
+      Alert.alert('Invalid Email', 'Please enter a valid work email address.');
       return;
     }
     if (!phone.trim()) {
-      Alert.alert('Required Field', 'Please enter your contact phone number.');
+      Alert.alert('Required Field', 'Please enter your phone number.');
       return;
     }
     if (!city.trim()) {
-      Alert.alert('Required Field', 'Please enter your deployment city.');
+      Alert.alert('Required Field', 'Please enter deployment city.');
       return;
     }
-    const qtyNum = parseInt(quantity, 10);
     if (isNaN(qtyNum) || qtyNum < 1) {
-      Alert.alert('Invalid Quantity', 'Please enter a valid quantity of at least 1 unit.');
+      Alert.alert('Invalid Quantity', 'Please specify at least 1 unit.');
       return;
     }
 
@@ -121,66 +131,104 @@ export default function CorporateQuoteModal({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <View style={styles.sheetContainer}>
-          {/* Sheet Header */}
+          {/* Header */}
           <View style={styles.sheetHeader}>
-            <View>
-              <Text style={styles.sheetTitle}>Corporate Quote &amp; Lease</Text>
-              <Text style={styles.sheetSubtitle}>Bulk fleet pricing &amp; tax invoices where applicable</Text>
+            <View style={{ gap: 2 }}>
+              <View style={styles.badgePill}>
+                <Buildings size={12} color={colors.accentDefault} weight="fill" />
+                <Text style={styles.badgePillText}>B2B COMMERCIAL BENCH</Text>
+              </View>
+              <Text style={styles.sheetTitle}>Bulk Quote & Leasing</Text>
             </View>
             <TouchableOpacity onPress={handleResetAndClose} style={styles.closeBtn} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-              <Ionicons name="close" size={22} color={colors.textSecondary} />
+              <X size={20} color={colors.textPrimary} weight="bold" />
             </TouchableOpacity>
           </View>
 
           {submittedInquiryId ? (
             <View style={styles.successContainer}>
               <View style={styles.successIconBox}>
-                <Ionicons name="checkmark" size={32} color={colors.green} />
+                <CheckCircle size={36} color={colors.verifiedDefault} weight="fill" />
               </View>
-              <Text style={styles.successTitle}>Inquiry Registered!</Text>
+              <Text style={styles.successTitle}>Inquiry Registered</Text>
               <Text style={styles.successDesc}>
-                Thank you, {contactPerson}. Our enterprise team will prepare a formal quote for{' '}
-                <Text style={{ fontWeight: '700', color: colors.textPrimary }}>{companyName}</Text> and contact you within 24 hours.
+                Thank you, {contactPerson}. Our enterprise hardware specialists will compile the formal itemized quote for{' '}
+                <Text style={{ fontWeight: '700', color: colors.textPrimary }}>{companyName}</Text> and dispatch it to your email within 24 hours.
               </Text>
 
               <View style={styles.refBox}>
-                <Text style={styles.refLabel}>INQUIRY REFERENCE ID</Text>
-                <Text style={styles.refValue}>{submittedInquiryId}</Text>
+                <Text style={styles.refLabel}>INQUIRY TRANSMISSION ID</Text>
+                <Text style={styles.refValue}>#{submittedInquiryId}</Text>
               </View>
 
-              <Button title="Done" variant="primary" onPress={handleResetAndClose} style={{ width: '100%', marginTop: 20 }} />
+              <TouchableOpacity
+                style={styles.doneBtn}
+                onPress={handleResetAndClose}
+                activeOpacity={0.85}
+              >
+                <Text style={styles.doneBtnText}>CLOSE & RETURN TO BROWSING</Text>
+              </TouchableOpacity>
             </View>
           ) : (
-            <ScrollView style={styles.formScroll} contentContainerStyle={styles.formScrollContent} keyboardShouldPersistTaps="handled">
-              {/* Procurement Mode Segmented Control */}
+            <ScrollView
+              style={styles.formScroll}
+              contentContainerStyle={styles.formScrollContent}
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+            >
+              {/* Procurement Model Selector */}
               <View style={styles.fieldGroup}>
-                <Text style={styles.label}>Procurement Model</Text>
+                <Text style={styles.label}>PROCUREMENT MODEL</Text>
                 <View style={styles.segmentedRow}>
                   <TouchableOpacity
                     style={[styles.segmentBtn, mode === 'sell' && styles.segmentBtnActive]}
                     onPress={() => setMode('sell')}
+                    activeOpacity={0.8}
                   >
                     <Text style={[styles.segmentText, mode === 'sell' && styles.segmentTextActive]}>
-                      Outright Bulk Purchase
+                      OUTRIGHT PURCHASE
                     </Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={[styles.segmentBtn, mode === 'lease' && styles.segmentBtnActive]}
                     onPress={() => setMode('lease')}
+                    activeOpacity={0.8}
                   >
                     <Text style={[styles.segmentText, mode === 'lease' && styles.segmentTextActive]}>
-                      Corporate Monthly Lease
+                      MONTHLY FLEET LEASE
                     </Text>
                   </TouchableOpacity>
                 </View>
               </View>
 
-              {/* Company & Contact */}
+              {/* Dynamic Leasing Calculator Card */}
+              {mode === 'lease' && (
+                <View style={styles.calcCard}>
+                  <View style={styles.calcHeader}>
+                    <Calculator size={16} color={colors.accentDefault} weight="bold" />
+                    <Text style={styles.calcTitle}>LEASING RATE CALCULATOR</Text>
+                  </View>
+                  <View style={styles.calcRow}>
+                    <Text style={styles.calcLabel}>Estimated Rate Per Unit</Text>
+                    <Text style={styles.calcValue}>{formatIndianRupees(estimatedRatePerUnitMonthly)} / mo</Text>
+                  </View>
+                  <View style={styles.calcRow}>
+                    <Text style={styles.calcLabel}>Fleet Size ({qtyNum} Units)</Text>
+                    <Text style={styles.calcValue}>{formatIndianRupees(estimatedMonthlyTotal)} / mo</Text>
+                  </View>
+                  <View style={styles.zeroDepositBanner}>
+                    <ShieldCheck size={14} color={colors.verifiedDefault} weight="fill" />
+                    <Text style={styles.zeroDepositText}>₹0 Security Deposit with corporate GST verification</Text>
+                  </View>
+                </View>
+              )}
+
+              {/* Organization & Contact */}
               <View style={styles.fieldGroup}>
-                <Text style={styles.label}>Company Name *</Text>
+                <Text style={styles.label}>COMPANY / ORGANIZATION NAME *</Text>
                 <TextInput
                   style={styles.input}
-                  placeholder="e.g. Acme Technologies Pvt Ltd"
+                  placeholder="e.g. Nexa Systems Pvt Ltd"
                   placeholderTextColor={colors.textMuted}
                   value={companyName}
                   onChangeText={setCompanyName}
@@ -188,22 +236,21 @@ export default function CorporateQuoteModal({
               </View>
 
               <View style={styles.fieldGroup}>
-                <Text style={styles.label}>Contact Person *</Text>
+                <Text style={styles.label}>CONTACT PERSON *</Text>
                 <TextInput
                   style={styles.input}
-                  placeholder="e.g. Rajesh Kumar"
+                  placeholder="e.g. Vikram Malhotra"
                   placeholderTextColor={colors.textMuted}
                   value={contactPerson}
                   onChangeText={setContactPerson}
                 />
               </View>
 
-              {/* Email & Phone */}
               <View style={styles.fieldGroup}>
-                <Text style={styles.label}>Business Email *</Text>
+                <Text style={styles.label}>BUSINESS EMAIL *</Text>
                 <TextInput
                   style={styles.input}
-                  placeholder="rajesh@acme.com"
+                  placeholder="vikram@nexasystems.com"
                   placeholderTextColor={colors.textMuted}
                   keyboardType="email-address"
                   autoCapitalize="none"
@@ -213,10 +260,10 @@ export default function CorporateQuoteModal({
               </View>
 
               <View style={styles.fieldGroup}>
-                <Text style={styles.label}>Phone Number *</Text>
+                <Text style={styles.label}>DIRECT PHONE NUMBER *</Text>
                 <TextInput
                   style={styles.input}
-                  placeholder="+91 98765 43210"
+                  placeholder="+91 98112 34567"
                   placeholderTextColor={colors.textMuted}
                   keyboardType="phone-pad"
                   value={phone}
@@ -227,7 +274,7 @@ export default function CorporateQuoteModal({
               {/* Quantity & City */}
               <View style={styles.rowFields}>
                 <View style={[styles.fieldGroup, { flex: 1 }]}>
-                  <Text style={styles.label}>Quantity (Units) *</Text>
+                  <Text style={styles.label}>QUANTITY (UNITS) *</Text>
                   <TextInput
                     style={styles.input}
                     placeholder="5"
@@ -238,10 +285,10 @@ export default function CorporateQuoteModal({
                   />
                 </View>
                 <View style={[styles.fieldGroup, { flex: 1.5 }]}>
-                  <Text style={styles.label}>Deployment City *</Text>
+                  <Text style={styles.label}>DEPLOYMENT CITY *</Text>
                   <TextInput
                     style={styles.input}
-                    placeholder="e.g. Bengaluru"
+                    placeholder="e.g. Bengaluru, NCR"
                     placeholderTextColor={colors.textMuted}
                     value={city}
                     onChangeText={setCity}
@@ -249,59 +296,57 @@ export default function CorporateQuoteModal({
                 </View>
               </View>
 
-              {/* Laptop Model */}
+              {/* Model preferences */}
               <View style={styles.fieldGroup}>
-                <Text style={styles.label}>Laptop Model / SKU of Interest</Text>
+                <Text style={styles.label}>HARDWARE SPECIFICATIONS / PREFERRED MODEL</Text>
                 <TextInput
                   style={styles.input}
-                  placeholder="e.g. ThinkPad T480s / Core i5 16GB"
+                  placeholder="e.g. ThinkPad T14 i5 16GB or MacBook Air M1"
                   placeholderTextColor={colors.textMuted}
                   value={laptopModel}
                   onChangeText={setLaptopModel}
                 />
               </View>
 
-              {/* Lease Tenure if Lease */}
               {mode === 'lease' && (
                 <View style={styles.fieldGroup}>
-                  <Text style={styles.label}>Preferred Lease Duration</Text>
-                  <View style={styles.tenureRow}>
-                    {['6 Months', '12 Months', '24 Months', '36 Months'].map((ten) => (
-                      <TouchableOpacity
-                        key={ten}
-                        style={[styles.tenureChip, expectedTenure === ten && styles.tenureChipActive]}
-                        onPress={() => setExpectedTenure(ten)}
-                      >
-                        <Text style={[styles.tenureChipText, expectedTenure === ten && styles.tenureChipTextActive]}>
-                          {ten}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
+                  <Text style={styles.label}>INTENDED TENURE</Text>
+                  <TextInput
+                    style={styles.input}
+                    placeholder="e.g. 12 Months"
+                    placeholderTextColor={colors.textMuted}
+                    value={expectedTenure}
+                    onChangeText={setExpectedTenure}
+                  />
                 </View>
               )}
 
-              {/* Notes */}
               <View style={styles.fieldGroup}>
-                <Text style={styles.label}>Custom Requirements (Optional)</Text>
+                <Text style={styles.label}>ADDITIONAL REQUIREMENTS / NOTES</Text>
                 <TextInput
-                  style={[styles.input, { height: 70, textAlignVertical: 'top' }]}
-                  placeholder="Software imaging, RAM upgrades, delivery schedule..."
+                  style={[styles.input, { minHeight: 72 }]}
+                  placeholder="Custom OS images, bulk deployment schedule, accessories..."
                   placeholderTextColor={colors.textMuted}
-                  multiline
                   value={notes}
                   onChangeText={setNotes}
+                  multiline
+                  numberOfLines={3}
+                  textAlignVertical="top"
                 />
               </View>
 
-              {/* Submit CTA */}
-              <Button
-                title={loading ? 'Submitting Inquiry...' : 'Submit Quote Request'}
-                variant="primary"
+              <TouchableOpacity
+                style={[styles.submitButton, loading && styles.submitButtonDisabled]}
                 onPress={handleSubmit}
-                loading={loading}
-                style={{ marginTop: 12, marginBottom: 24 }}
-              />
+                disabled={loading}
+                activeOpacity={0.85}
+              >
+                {loading ? (
+                  <ActivityIndicator size="small" color={colors.paperWhite} />
+                ) : (
+                  <Text style={styles.submitButtonText}>SUBMIT CORPORATE INQUIRY</Text>
+                )}
+              </TouchableOpacity>
             </ScrollView>
           )}
         </View>
@@ -313,165 +358,255 @@ export default function CorporateQuoteModal({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(7, 20, 51, 0.65)',
+    backgroundColor: 'rgba(0,0,0,0.5)',
     justifyContent: 'flex-end',
   },
   sheetContainer: {
     backgroundColor: colors.cardBg,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
+    borderTopLeftRadius: radii.md,
+    borderTopRightRadius: radii.md,
     maxHeight: '90%',
-    paddingBottom: Platform.OS === 'ios' ? 24 : 12,
+    paddingBottom: 24,
   },
   sheetHeader: {
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.sm,
+    alignItems: 'flex-start',
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: colors.cardBorder,
+    borderBottomColor: colors.borderHairline,
+  },
+  badgePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: colors.pageBg,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: radii.xs,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
+    alignSelf: 'flex-start',
+  },
+  badgePillText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
+    fontWeight: '700',
+    color: colors.accentDefault,
+    letterSpacing: 0.6,
   },
   sheetTitle: {
-    ...typography.h3,
+    fontFamily: typography.fontFamilies.serif,
+    fontSize: 22,
+    fontWeight: '800',
     color: colors.textPrimary,
-  },
-  sheetSubtitle: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    marginTop: 2,
   },
   closeBtn: {
-    padding: 6,
-    borderRadius: radius.full,
-    backgroundColor: colors.pageBg,
+    padding: 4,
+    minHeight: 44,
+    minWidth: 44,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   formScroll: {
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: 20,
   },
   formScrollContent: {
-    paddingVertical: spacing.md,
+    paddingVertical: 14,
+    gap: 12,
   },
   fieldGroup: {
-    marginBottom: spacing.sm,
-  },
-  rowFields: {
-    flexDirection: 'row',
-    gap: spacing.sm,
+    gap: 4,
   },
   label: {
-    ...typography.body,
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.textPrimary,
-    marginBottom: 6,
-  },
-  input: {
-    height: 44,
-    borderWidth: 1,
-    borderColor: colors.cardBorder,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.sm,
-    fontSize: 13,
-    color: colors.textPrimary,
-    backgroundColor: colors.pageBg,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
+    fontWeight: '700',
+    color: colors.textMuted,
+    letterSpacing: 0.6,
   },
   segmentedRow: {
     flexDirection: 'row',
+    backgroundColor: colors.pageBg,
+    borderRadius: radii.xs,
     borderWidth: 1,
-    borderColor: colors.cardBorder,
-    borderRadius: radius.md,
-    overflow: 'hidden',
+    borderColor: colors.borderDefault,
+    padding: 3,
+    gap: 4,
   },
   segmentBtn: {
     flex: 1,
     paddingVertical: 10,
     alignItems: 'center',
-    backgroundColor: colors.pageBg,
+    borderRadius: radii.xs,
+    minHeight: 44,
+    justifyContent: 'center',
   },
   segmentBtnActive: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.textPrimary,
   },
   segmentText: {
-    ...typography.caption,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
     fontWeight: '700',
     color: colors.textSecondary,
-  },
-  segmentTextActive: {
-    color: colors.textWhite,
-  },
-  tenureRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  tenureChip: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    borderColor: colors.cardBorder,
-    backgroundColor: colors.pageBg,
-  },
-  tenureChipActive: {
-    backgroundColor: colors.primaryLight,
-    borderColor: colors.primary,
-  },
-  tenureChipText: {
-    ...typography.caption,
-    fontWeight: '600',
-    color: colors.textSecondary,
-  },
-  tenureChipTextActive: {
-    color: colors.primary,
-    fontWeight: '700',
-  },
-  successContainer: {
-    padding: spacing.xl,
-    alignItems: 'center',
-  },
-  successIconBox: {
-    width: 60,
-    height: 60,
-    borderRadius: radius.full,
-    backgroundColor: colors.greenLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.md,
-  },
-  successTitle: {
-    ...typography.h2,
-    color: colors.textPrimary,
-    marginBottom: 6,
-  },
-  successDesc: {
-    ...typography.body,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    lineHeight: 20,
-    marginBottom: spacing.lg,
-  },
-  refBox: {
-    backgroundColor: colors.primaryLight,
-    borderWidth: 1,
-    borderColor: colors.primaryBorder,
-    borderRadius: radius.md,
-    padding: spacing.md,
-    alignItems: 'center',
-    width: '100%',
-  },
-  refLabel: {
-    ...typography.caption,
-    fontWeight: '700',
-    color: colors.primary,
     letterSpacing: 0.5,
   },
-  refValue: {
-    ...typography.body,
+  segmentTextActive: {
+    color: colors.paperWhite,
+  },
+  calcCard: {
+    backgroundColor: colors.pageBg,
+    borderRadius: radii.xs,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
+    padding: 12,
+    gap: 6,
+  },
+  calcHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 2,
+  },
+  calcTitle: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
+    fontWeight: '700',
+    color: colors.accentDefault,
+    letterSpacing: 0.6,
+  },
+  calcRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+  },
+  calcLabel: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 12,
+    color: colors.textSecondary,
+  },
+  calcValue: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 13,
+    fontWeight: '700',
+    color: colors.textPrimary,
+  },
+  zeroDepositBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderTopWidth: 1,
+    borderTopColor: colors.borderHairline,
+    paddingTop: 6,
+    marginTop: 2,
+  },
+  zeroDepositText: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 11,
+    color: colors.verifiedDefault,
+  },
+  input: {
+    backgroundColor: colors.pageBg,
+    borderRadius: radii.xs,
+    borderWidth: 1,
+    borderColor: colors.borderDefault,
+    paddingHorizontal: 12,
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 13,
+    color: colors.textPrimary,
+    minHeight: 44,
+  },
+  rowFields: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  submitButton: {
+    backgroundColor: colors.accentDefault,
+    borderRadius: radii.xs,
+    paddingVertical: 12,
+    alignItems: 'center',
+    minHeight: 48,
+    justifyContent: 'center',
+    marginTop: 6,
+  },
+  submitButtonDisabled: {
+    opacity: 0.5,
+  },
+  submitButtonText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 12,
+    fontWeight: '700',
+    color: colors.paperWhite,
+    letterSpacing: 0.5,
+  },
+  successContainer: {
+    padding: 24,
+    alignItems: 'center',
+    gap: 12,
+  },
+  successIconBox: {
+    width: 64,
+    height: 64,
+    borderRadius: radii.xs,
+    backgroundColor: colors.pageBg,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  successTitle: {
+    fontFamily: typography.fontFamilies.serif,
+    fontSize: 22,
     fontWeight: '800',
-    color: colors.navy,
-    marginTop: 4,
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+    color: colors.textPrimary,
+  },
+  successDesc: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 13,
+    color: colors.textSecondary,
+    textAlign: 'center',
+    lineHeight: 18,
+  },
+  refBox: {
+    backgroundColor: colors.pageBg,
+    borderRadius: radii.xs,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
+    padding: 12,
+    alignItems: 'center',
+    width: '100%',
+    gap: 2,
+  },
+  refLabel: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
+    fontWeight: '700',
+    color: colors.textMuted,
+    letterSpacing: 0.8,
+  },
+  refValue: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 15,
+    fontWeight: '800',
+    color: colors.accentDefault,
+  },
+  doneBtn: {
+    backgroundColor: colors.textPrimary,
+    borderRadius: radii.xs,
+    paddingVertical: 12,
+    alignItems: 'center',
+    width: '100%',
+    minHeight: 48,
+    justifyContent: 'center',
+  },
+  doneBtnText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.paperWhite,
+    letterSpacing: 0.5,
   },
 });

@@ -8,9 +8,10 @@ import {
   ScrollView,
   Dimensions,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { ShieldCheck, X, Clock, ArrowRight, Info } from 'phosphor-react-native';
 import { BUYBACK_POLICY } from '@laptopmitra/types';
-import { colors, radius, shadows, spacing } from '../theme/tokens';
+import { colors, radii, shadows, spacing, typography } from '../theme/tokens';
+import { formatIndianRupees } from '../utils/account-helpers';
 
 interface BuybackCalculatorModalProps {
   visible: boolean;
@@ -53,15 +54,15 @@ export default function BuybackCalculatorModal({
           onPress={onClose}
         />
         <View style={styles.modalContent}>
-          {/* Top Handle */}
+          {/* Top Drag Handle */}
           <View style={styles.handleBar} />
 
           {/* Header */}
           <View style={styles.header}>
             <View style={{ flex: 1 }}>
               <View style={styles.badgeRow}>
-                <Ionicons name="shield-checkmark" size={14} color="#0284C7" />
-                <Text style={styles.badgeText}>ASSURED LIQUIDITY</Text>
+                <ShieldCheck size={12} color={colors.verifiedDefault} weight="bold" />
+                <Text style={styles.badgeText}>ASSURED LIQUIDITY COVENANT</Text>
               </View>
               <Text style={styles.title}>Guaranteed Buyback</Text>
               <Text style={styles.subtitle} numberOfLines={1}>
@@ -73,7 +74,7 @@ export default function BuybackCalculatorModal({
               onPress={onClose}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
-              <Ionicons name="close" size={20} color={colors.textSecondary} />
+              <X size={18} color={colors.textSecondary} weight="bold" />
             </TouchableOpacity>
           </View>
 
@@ -81,27 +82,27 @@ export default function BuybackCalculatorModal({
             {/* Live Calculated Payout Highlight */}
             <View style={styles.summaryCard}>
               <Text style={styles.summaryLabel}>
-                {"YOU'LL RECEIVE AT LEAST — " + selectedTier.period.toUpperCase()}
+                {"ASSURED MINIMUM PAYOUT // " + selectedTier.period.toUpperCase()}
               </Text>
               <Text style={styles.summaryAmount}>
-                ₹{selectedTier.estimatedValue.toLocaleString('en-IN')}
+                {formatIndianRupees(selectedTier.estimatedValue)}
               </Text>
               <View style={styles.percentBadge}>
                 <Text style={styles.percentBadgeText}>
-                  {selectedTier.percentage}% Guaranteed Value
+                  {selectedTier.percentage}% Guaranteed Residual Value
                 </Text>
               </View>
               <Text style={styles.summaryNote}>
-                Calculated directly against product price ₹{Math.round(productPrice).toLocaleString('en-IN')}
+                Guaranteed against purchase basis {formatIndianRupees(Math.round(productPrice))}
               </Text>
             </View>
 
-            {/* Horizontal Scrolling Tenure Selector (Matching Web Slider) */}
+            {/* Horizontal Scrolling Tenure Selector */}
             <View style={styles.section}>
               <View style={styles.sectionHeaderRow}>
                 <Text style={styles.sectionLabel}>CHOOSE RETURN TENURE</Text>
                 <View style={styles.clockRow}>
-                  <Ionicons name="time-outline" size={14} color={colors.primary} />
+                  <Clock size={13} color={colors.textSecondary} weight="regular" />
                   <Text style={styles.clockText}>{selectedTier.period}</Text>
                 </View>
               </View>
@@ -121,7 +122,7 @@ export default function BuybackCalculatorModal({
                         isSelected && styles.tenureChipActive,
                       ]}
                       onPress={() => setSelectedIndex(idx)}
-                      activeOpacity={0.7}
+                      activeOpacity={0.75}
                     >
                       <Text style={[styles.tenurePeriod, isSelected && styles.tenurePeriodActive]}>
                         {tier.period}
@@ -140,7 +141,7 @@ export default function BuybackCalculatorModal({
 
             {/* Schedule Table Summary */}
             <View style={styles.scheduleCard}>
-              <Text style={styles.scheduleTitle}>Full Buyback Valuation Schedule</Text>
+              <Text style={styles.scheduleTitle}>BUYBACK VALUATION SCHEDULE</Text>
               <View style={styles.scheduleTable}>
                 {tiers.map((tier, idx) => {
                   const isCurrent = idx === selectedIndex;
@@ -163,7 +164,7 @@ export default function BuybackCalculatorModal({
                         {tier.percentage}%
                       </Text>
                       <Text style={[styles.tableValueText, isCurrent && styles.tableValueBold]}>
-                        ₹{tier.estimatedValue.toLocaleString('en-IN')}
+                        {formatIndianRupees(tier.estimatedValue)}
                       </Text>
                     </View>
                   );
@@ -173,7 +174,7 @@ export default function BuybackCalculatorModal({
 
             {/* Condition Check */}
             <View style={styles.conditionsBox}>
-              <Ionicons name="information-circle-outline" size={16} color="#0284C7" />
+              <Info size={16} color={colors.verifiedDefault} weight="bold" />
               <Text style={styles.conditionsText}>
                 {BUYBACK_POLICY.eligibility[0] || 'Device must power on with intact screen and working keyboard/trackpad.'}
               </Text>
@@ -189,8 +190,8 @@ export default function BuybackCalculatorModal({
                 }}
                 activeOpacity={0.7}
               >
-                <Text style={styles.policyLinkText}>Read Complete Buyback Policy &amp; Terms</Text>
-                <Ionicons name="arrow-forward" size={14} color={colors.primary} />
+                <Text style={styles.policyLinkText}>Read Complete Buyback Policy & Covenant Terms</Text>
+                <ArrowRight size={14} color={colors.textPrimary} weight="bold" />
               </TouchableOpacity>
             )}
           </ScrollView>
@@ -203,7 +204,7 @@ export default function BuybackCalculatorModal({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.65)',
+    backgroundColor: 'rgba(17, 17, 16, 0.65)',
     justifyContent: 'flex-end',
   },
   backdrop: {
@@ -211,18 +212,20 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     backgroundColor: colors.cardBg,
-    borderTopLeftRadius: radius.xxl,
-    borderTopRightRadius: radius.xxl,
+    borderTopLeftRadius: radii.lg,
+    borderTopRightRadius: radii.lg,
     maxHeight: Dimensions.get('window').height * 0.82,
     paddingTop: spacing.xs,
     paddingBottom: spacing.xxl,
+    borderWidth: 1,
+    borderColor: colors.cardBorder,
     ...shadows.lg,
   },
   handleBar: {
-    width: 40,
+    width: 36,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#CBD5E1',
+    backgroundColor: colors.cardBorder,
     alignSelf: 'center',
     marginVertical: spacing.xs + 2,
   },
@@ -233,31 +236,36 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingBottom: spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: colors.cardBorderLight,
+    borderBottomColor: colors.cardBorder,
   },
   badgeRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#E0F2FE',
+    backgroundColor: 'rgba(15, 118, 110, 0.08)',
     alignSelf: 'flex-start',
     paddingHorizontal: spacing.xs + 2,
     paddingVertical: 2,
-    borderRadius: radius.xs,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: 'rgba(15, 118, 110, 0.25)',
     marginBottom: 4,
   },
   badgeText: {
+    fontFamily: typography.fontFamilies.mono,
     fontSize: 9,
-    fontWeight: '800',
-    color: '#0284C7',
+    fontWeight: '700',
+    color: colors.verifiedDefault,
     letterSpacing: 0.5,
   },
   title: {
+    fontFamily: typography.fontFamilies.display,
     fontSize: 18,
-    fontWeight: '800',
-    color: colors.navy,
+    fontWeight: '700',
+    color: colors.textPrimary,
   },
   subtitle: {
+    fontFamily: typography.fontFamilies.body,
     fontSize: 12,
     color: colors.textSecondary,
     marginTop: 1,
@@ -265,8 +273,10 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
-    backgroundColor: '#F1F5F9',
+    borderRadius: radii.sm,
+    backgroundColor: colors.pageBg,
+    borderWidth: 1,
+    borderColor: colors.cardBorder,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: spacing.sm,
@@ -276,41 +286,45 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   summaryCard: {
-    backgroundColor: '#EFF6FF',
-    borderRadius: radius.xl,
+    backgroundColor: colors.pageBg,
+    borderRadius: radii.md,
     padding: spacing.lg,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#BFDBFE',
+    borderColor: colors.cardBorder,
     ...shadows.sm,
   },
   summaryLabel: {
-    fontSize: 10,
-    fontWeight: '800',
-    color: '#1E40AF',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
+    fontWeight: '700',
+    color: colors.textSecondary,
     letterSpacing: 0.8,
   },
   summaryAmount: {
-    fontSize: 32,
-    fontWeight: '900',
-    color: colors.navy,
+    fontFamily: typography.fontFamilies.display,
+    fontSize: 30,
+    fontWeight: '700',
+    color: colors.textPrimary,
     marginVertical: 4,
   },
   percentBadge: {
-    backgroundColor: '#DCFCE7',
+    backgroundColor: 'rgba(15, 118, 110, 0.1)',
     borderWidth: 1,
-    borderColor: '#86EFAC',
+    borderColor: 'rgba(15, 118, 110, 0.3)',
     paddingHorizontal: spacing.md,
     paddingVertical: 3,
-    borderRadius: radius.full,
+    borderRadius: radii.sm,
     marginBottom: spacing.xs,
   },
   percentBadgeText: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: '#15803D',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.verifiedDefault,
   },
   summaryNote: {
+    fontFamily: typography.fontFamilies.body,
     fontSize: 11,
     color: colors.textSecondary,
     textAlign: 'center',
@@ -326,8 +340,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 2,
   },
   sectionLabel: {
-    fontSize: 11,
-    fontWeight: '800',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
+    fontWeight: '700',
     color: colors.textSecondary,
     letterSpacing: 0.5,
   },
@@ -337,18 +352,19 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   clockText: {
-    fontSize: 12,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.textPrimary,
   },
   tenureScroll: {
     gap: spacing.xs + 2,
     paddingVertical: 4,
   },
   tenureChip: {
-    backgroundColor: '#F8FAFC',
-    borderRadius: radius.md,
-    borderWidth: 1.5,
+    backgroundColor: colors.pageBg,
+    borderRadius: radii.sm,
+    borderWidth: 1,
     borderColor: colors.cardBorder,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
@@ -356,49 +372,56 @@ const styles = StyleSheet.create({
     minWidth: 84,
   },
   tenureChipActive: {
-    backgroundColor: '#EFF6FF',
-    borderColor: colors.primary,
+    backgroundColor: colors.cardBg,
+    borderColor: colors.inkDark,
+    borderWidth: 1.5,
     ...shadows.sm,
   },
   tenurePeriod: {
+    fontFamily: typography.fontFamilies.body,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     color: colors.textSecondary,
   },
   tenurePeriodActive: {
-    color: colors.primary,
+    color: colors.textPrimary,
+    fontWeight: '700',
   },
   tenureValue: {
+    fontFamily: typography.fontFamilies.mono,
     fontSize: 15,
-    fontWeight: '900',
-    color: colors.navy,
+    fontWeight: '700',
+    color: colors.textPrimary,
     marginVertical: 2,
   },
   tenureValueActive: {
-    color: colors.primary,
+    color: colors.accentDefault,
   },
   tenureEstimate: {
+    fontFamily: typography.fontFamilies.mono,
     fontSize: 10,
     fontWeight: '600',
     color: colors.textMuted,
   },
   tenureEstimateActive: {
-    color: '#15803D',
+    color: colors.verifiedDefault,
     fontWeight: '700',
   },
   scheduleCard: {
     backgroundColor: colors.cardBg,
-    borderRadius: radius.lg,
+    borderRadius: radii.md,
     borderWidth: 1,
     borderColor: colors.cardBorder,
     padding: spacing.md,
     ...shadows.sm,
   },
   scheduleTitle: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: colors.navy,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
+    fontWeight: '700',
+    color: colors.textPrimary,
     marginBottom: spacing.sm,
+    letterSpacing: 0.5,
   },
   scheduleTable: {
     gap: 0,
@@ -412,11 +435,11 @@ const styles = StyleSheet.create({
   },
   scheduleRowBorder: {
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: colors.cardBorderLight,
   },
   scheduleRowCurrent: {
-    backgroundColor: '#EFF6FF',
-    borderRadius: radius.xs,
+    backgroundColor: 'rgba(0, 0, 0, 0.03)',
+    borderRadius: radii.sm,
   },
   periodCol: {
     flexDirection: 'row',
@@ -428,21 +451,24 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.accentDefault,
   },
   tablePeriodText: {
+    fontFamily: typography.fontFamilies.body,
     fontSize: 12,
     fontWeight: '500',
     color: colors.textSecondary,
   },
   tablePercentText: {
+    fontFamily: typography.fontFamilies.mono,
     fontSize: 12,
     fontWeight: '700',
-    color: colors.navy,
+    color: colors.textPrimary,
     flex: 0.8,
     textAlign: 'center',
   },
   tableValueText: {
+    fontFamily: typography.fontFamilies.mono,
     fontSize: 12,
     fontWeight: '600',
     color: colors.textSecondary,
@@ -450,29 +476,30 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
   tableTextBold: {
-    fontWeight: '800',
-    color: colors.navy,
+    fontWeight: '700',
+    color: colors.textPrimary,
   },
   tablePercentBold: {
-    fontWeight: '900',
-    color: colors.primary,
+    fontWeight: '700',
+    color: colors.accentDefault,
   },
   tableValueBold: {
-    fontWeight: '900',
-    color: colors.navy,
+    fontWeight: '700',
+    color: colors.textPrimary,
   },
   conditionsBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    backgroundColor: '#F8FAFC',
-    borderRadius: radius.md,
+    backgroundColor: colors.pageBg,
+    borderRadius: radii.sm,
     padding: spacing.sm + 2,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.cardBorder,
   },
   conditionsText: {
     flex: 1,
+    fontFamily: typography.fontFamilies.body,
     fontSize: 11,
     color: colors.textSecondary,
     lineHeight: 16,
@@ -485,8 +512,9 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   policyLinkText: {
+    fontFamily: typography.fontFamilies.body,
     fontSize: 12,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.textPrimary,
   },
 });

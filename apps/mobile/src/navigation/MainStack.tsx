@@ -30,6 +30,7 @@ import NotificationPreferencesScreen from '../screens/main/NotificationPreferenc
 import ReturnsListScreen from '../screens/main/ReturnsListScreen';
 import ServiceJobsListScreen from '../screens/main/ServiceJobsListScreen';
 import DesignSystemGalleryScreen from '../screens/dev/DesignSystemGalleryScreen';
+import AdminPanelScreen from '../screens/admin/AdminPanelScreen';
 
 const Stack = createNativeStackNavigator<MainStackParamList>();
 
@@ -211,6 +212,13 @@ export default function MainStack() {
           title: 'Certified Bench System',
           headerTintColor: '#FF4B1F',
           headerStyle: { backgroundColor: '#F4F1EA' },
+        }}
+      />
+      <Stack.Screen
+        name="AdminPanel"
+        component={AdminPanelScreen}
+        options={{
+          headerShown: false,
         }}
       />
     </Stack.Navigator>

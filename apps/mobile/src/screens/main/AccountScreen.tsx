@@ -252,11 +252,16 @@ export default function AccountScreen() {
         { icon: Info, label: 'About LaptopMitra & Inspection Protocol', route: 'About' as const },
       ],
     },
-    ...(__DEV__
+    ...(__DEV__ || profile?.role === 'ADMIN'
       ? [
           {
-            title: 'BENCH DESIGN SYSTEM',
+            title: 'OPERATIONAL COMMAND & DEV TOOLS',
             items: [
+              {
+                icon: ShieldCheck,
+                label: 'Bench Operational Admin Panel',
+                route: 'AdminPanel' as const,
+              },
               {
                 icon: Palette,
                 label: 'Certified Bench System Gallery',

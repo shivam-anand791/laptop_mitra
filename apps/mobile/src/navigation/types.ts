@@ -53,6 +53,7 @@ export type MainStackParamList = {
   NotificationPreferences: undefined;
   ReturnsList: undefined;
   DesignSystemGallery: undefined;
+  AdminPanel: undefined;
 };
 
 export type RootNavigationProp = NativeStackNavigationProp<RootStackParamList>;

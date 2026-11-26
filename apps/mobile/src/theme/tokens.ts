@@ -60,6 +60,7 @@ export const colors = {
   navy: benchTokens.inkPrimary,
   navyHover: benchTokens.inkSecondary,
   navyLight: benchTokens.paperSubtle,
+  inkDark: benchTokens.inkPrimary,
 
   // Canvas & Surfaces — Warm Paper & Workshop Surfaces
   pageBg: benchTokens.paperCanvas,
@@ -136,6 +137,7 @@ export const colors = {
   // Semantic Certified Bench additions
   paperWhite: '#FFFFFF',
   paperCanvas: benchTokens.paperCanvas,
+  paperCard: benchTokens.paperSurface,
 } as const;
 
 export const spacing = {
@@ -260,6 +262,8 @@ export const typography = {
     letterSpacing: 0.5,
   },
   fontFamilies: {
+    display: fontFamilies.frauncesBold,
+    body: fontFamilies.instrumentSansRegular,
     serif: fontFamilies.frauncesBold,
     serifItalic: fontFamilies.frauncesItalic,
     sans: fontFamilies.instrumentSansRegular,

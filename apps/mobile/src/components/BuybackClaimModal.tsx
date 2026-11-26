@@ -12,8 +12,15 @@ import {
   Alert,
   ActivityIndicator,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, spacing, typography } from '../theme/tokens';
+import {
+  X,
+  CheckSquare,
+  Square,
+  ShieldCheck,
+  Bank,
+  DeviceMobile,
+} from 'phosphor-react-native';
+import { colors, radii, spacing, typography } from '../theme/tokens';
 import { useCreateBuybackRequest } from '../hooks/useApi';
 import { formatIndianRupees } from '../utils/account-helpers';
 
@@ -163,7 +170,7 @@ export default function BuybackClaimModal({
               </Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-              <Ionicons name="close" size={20} color={colors.textSecondary} />
+              <X size={18} color={colors.textSecondary} weight="bold" />
             </TouchableOpacity>
           </View>
 
@@ -180,11 +187,11 @@ export default function BuybackClaimModal({
                   onPress={() => setPowersOn(!powersOn)}
                   activeOpacity={0.8}
                 >
-                  <Ionicons
-                    name={powersOn ? 'checkbox' : 'square-outline'}
-                    size={22}
-                    color={powersOn ? colors.primary : colors.textSecondary}
-                  />
+                  {powersOn ? (
+                    <CheckSquare size={22} color={colors.accentDefault} weight="fill" />
+                  ) : (
+                    <Square size={22} color={colors.textSecondary} weight="regular" />
+                  )}
                   <View style={styles.checkTextCol}>
                     <Text style={styles.checkTitle}>Device Powers On & Boots Normally</Text>
                     <Text style={styles.checkDesc}>Motherboard, BIOS, and OS load without blue screen or freezing</Text>
@@ -196,11 +203,11 @@ export default function BuybackClaimModal({
                   onPress={() => setScreenIntact(!screenIntact)}
                   activeOpacity={0.8}
                 >
-                  <Ionicons
-                    name={screenIntact ? 'checkbox' : 'square-outline'}
-                    size={22}
-                    color={screenIntact ? colors.primary : colors.textSecondary}
-                  />
+                  {screenIntact ? (
+                    <CheckSquare size={22} color={colors.accentDefault} weight="fill" />
+                  ) : (
+                    <Square size={22} color={colors.textSecondary} weight="regular" />
+                  )}
                   <View style={styles.checkTextCol}>
                     <Text style={styles.checkTitle}>Screen & Display are Intact</Text>
                     <Text style={styles.checkDesc}>No cracks, heavy lines, dead pixels, or bleeding backlight</Text>
@@ -212,11 +219,11 @@ export default function BuybackClaimModal({
                   onPress={() => setKeyboardTrackpadWorking(!keyboardTrackpadWorking)}
                   activeOpacity={0.8}
                 >
-                  <Ionicons
-                    name={keyboardTrackpadWorking ? 'checkbox' : 'square-outline'}
-                    size={22}
-                    color={keyboardTrackpadWorking ? colors.primary : colors.textSecondary}
-                  />
+                  {keyboardTrackpadWorking ? (
+                    <CheckSquare size={22} color={colors.accentDefault} weight="fill" />
+                  ) : (
+                    <Square size={22} color={colors.textSecondary} weight="regular" />
+                  )}
                   <View style={styles.checkTextCol}>
                     <Text style={styles.checkTitle}>Keyboard & Trackpad Functional</Text>
                     <Text style={styles.checkDesc}>All keys register input correctly; touchpad click works</Text>
@@ -228,11 +235,11 @@ export default function BuybackClaimModal({
                   onPress={() => setOriginalChargerIncluded(!originalChargerIncluded)}
                   activeOpacity={0.8}
                 >
-                  <Ionicons
-                    name={originalChargerIncluded ? 'checkbox' : 'square-outline'}
-                    size={22}
-                    color={originalChargerIncluded ? colors.primary : colors.textSecondary}
-                  />
+                  {originalChargerIncluded ? (
+                    <CheckSquare size={22} color={colors.accentDefault} weight="fill" />
+                  ) : (
+                    <Square size={22} color={colors.textSecondary} weight="regular" />
+                  )}
                   <View style={styles.checkTextCol}>
                     <Text style={styles.checkTitle}>Original / Compatible Charger Included</Text>
                     <Text style={styles.checkDesc}>Working power brick and charging cable must accompany laptop</Text>
@@ -271,7 +278,7 @@ export default function BuybackClaimModal({
                   </View>
                   <View style={styles.valRow}>
                     <Text style={styles.valLabel}>Assured Policy Tier:</Text>
-                    <Text style={[styles.valValue, { color: colors.primary, fontWeight: '700' }]}>
+                    <Text style={[styles.valValue, { color: colors.accentDefault, fontWeight: '700' }]}>
                       {tierPercent}% Payout Rate
                     </Text>
                   </View>
@@ -294,7 +301,7 @@ export default function BuybackClaimModal({
                 </View>
 
                 <View style={styles.guaranteePillBox}>
-                  <Ionicons name="shield-checkmark" size={18} color="#15803D" />
+                  <ShieldCheck size={18} color={colors.verifiedDefault} weight="bold" />
                   <Text style={styles.guaranteeText}>
                     Quote is locked for 15 days upon submission. Free doorstep pickup & return if offer is declined.
                   </Text>
@@ -325,10 +332,10 @@ export default function BuybackClaimModal({
                     style={[styles.payoutTab, payoutType === 'BANK' && styles.payoutTabActive]}
                     onPress={() => setPayoutType('BANK')}
                   >
-                    <Ionicons
-                      name="business-outline"
+                    <Bank
                       size={16}
-                      color={payoutType === 'BANK' ? colors.primary : colors.textSecondary}
+                      color={payoutType === 'BANK' ? colors.accentDefault : colors.textSecondary}
+                      weight={payoutType === 'BANK' ? 'bold' : 'regular'}
                     />
                     <Text style={[styles.payoutTabText, payoutType === 'BANK' && styles.payoutTabTextActive]}>
                       Bank Account
@@ -339,10 +346,10 @@ export default function BuybackClaimModal({
                     style={[styles.payoutTab, payoutType === 'UPI' && styles.payoutTabActive]}
                     onPress={() => setPayoutType('UPI')}
                   >
-                    <Ionicons
-                      name="phone-portrait-outline"
+                    <DeviceMobile
                       size={16}
-                      color={payoutType === 'UPI' ? colors.primary : colors.textSecondary}
+                      color={payoutType === 'UPI' ? colors.accentDefault : colors.textSecondary}
+                      weight={payoutType === 'UPI' ? 'bold' : 'regular'}
                     />
                     <Text style={[styles.payoutTabText, payoutType === 'UPI' && styles.payoutTabTextActive]}>
                       Instant UPI ID
@@ -460,15 +467,17 @@ export default function BuybackClaimModal({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: 'rgba(17, 17, 16, 0.65)',
     justifyContent: 'flex-end',
   },
   sheetContainer: {
-    backgroundColor: '#ffffff',
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
+    backgroundColor: colors.cardBg,
+    borderTopLeftRadius: radii.lg,
+    borderTopRightRadius: radii.lg,
     maxHeight: '92%',
     paddingBottom: Platform.OS === 'ios' ? 24 : 12,
+    borderWidth: 1,
+    borderColor: colors.cardBorder,
   },
   header: {
     flexDirection: 'row',
@@ -478,14 +487,17 @@ const styles = StyleSheet.create({
     paddingTop: spacing.md,
     paddingBottom: spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: colors.cardBorderLight,
+    borderBottomColor: colors.cardBorder,
   },
   title: {
-    ...typography.h3,
+    fontFamily: typography.fontFamilies.display,
+    fontSize: 18,
+    fontWeight: '700',
     color: colors.textPrimary,
   },
   subtitle: {
-    ...typography.caption,
+    fontFamily: typography.fontFamilies.body,
+    fontSize: 12,
     color: colors.textSecondary,
     marginTop: 2,
   },
@@ -500,11 +512,15 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
   },
   sectionHeading: {
-    ...typography.bodyBold,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    fontWeight: '700',
     color: colors.textPrimary,
+    letterSpacing: 0.5,
   },
   sectionSubtext: {
-    ...typography.caption,
+    fontFamily: typography.fontFamilies.body,
+    fontSize: 12,
     color: colors.textSecondary,
     marginTop: 2,
     marginBottom: spacing.md,
@@ -514,25 +530,28 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: 12,
     padding: spacing.md,
-    borderRadius: radius.md,
+    borderRadius: radii.sm,
     borderWidth: 1,
     borderColor: colors.cardBorder,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.pageBg,
     marginBottom: spacing.sm,
   },
   checkboxCardChecked: {
-    borderColor: '#93C5FD',
-    backgroundColor: '#EFF6FF',
+    borderColor: colors.accentDefault,
+    backgroundColor: colors.cardBg,
   },
   checkTextCol: {
     flex: 1,
   },
   checkTitle: {
-    ...typography.bodyBold,
+    fontFamily: typography.fontFamilies.body,
+    fontSize: 13,
+    fontWeight: '700',
     color: colors.textPrimary,
   },
   checkDesc: {
-    ...typography.caption,
+    fontFamily: typography.fontFamilies.body,
+    fontSize: 11,
     color: colors.textSecondary,
     marginTop: 2,
     lineHeight: 16,
@@ -540,8 +559,10 @@ const styles = StyleSheet.create({
   batteryInputBox: {
     marginTop: spacing.sm,
     padding: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: '#F1F5F9',
+    borderRadius: radii.sm,
+    backgroundColor: colors.pageBg,
+    borderWidth: 1,
+    borderColor: colors.cardBorder,
   },
   batteryRow: {
     flexDirection: 'row',
@@ -549,13 +570,14 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   percentSymbol: {
-    fontSize: 16,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 14,
     fontWeight: '700',
     color: colors.textSecondary,
   },
   valuationCard: {
-    backgroundColor: '#F8FAFC',
-    borderRadius: radius.md,
+    backgroundColor: colors.pageBg,
+    borderRadius: radii.sm,
     borderWidth: 1,
     borderColor: colors.cardBorder,
     padding: spacing.md,
@@ -568,11 +590,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   valLabel: {
-    ...typography.body,
+    fontFamily: typography.fontFamilies.body,
+    fontSize: 12,
     color: colors.textSecondary,
   },
   valValue: {
-    ...typography.bodyBold,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 13,
+    fontWeight: '700',
     color: colors.textPrimary,
   },
   netRow: {
@@ -582,45 +607,52 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   netLabel: {
-    ...typography.bodyBold,
+    fontFamily: typography.fontFamilies.body,
+    fontSize: 13,
+    fontWeight: '700',
     color: colors.textPrimary,
   },
   netValue: {
-    ...typography.h3,
-    color: '#15803D',
+    fontFamily: typography.fontFamilies.display,
+    fontSize: 18,
+    fontWeight: '700',
+    color: colors.verifiedDefault,
   },
   guaranteePillBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#DCFCE7',
+    backgroundColor: 'rgba(15, 118, 110, 0.08)',
     borderWidth: 1,
-    borderColor: '#BBF7D0',
-    borderRadius: radius.md,
+    borderColor: 'rgba(15, 118, 110, 0.25)',
+    borderRadius: radii.sm,
     padding: spacing.sm,
     marginBottom: spacing.md,
   },
   guaranteeText: {
-    ...typography.caption,
-    color: '#166534',
+    fontFamily: typography.fontFamilies.body,
+    fontSize: 11,
+    color: colors.verifiedDefault,
     flex: 1,
     lineHeight: 16,
   },
   addressSummary: {
-    backgroundColor: '#F8FAFC',
-    borderRadius: radius.md,
+    backgroundColor: colors.pageBg,
+    borderRadius: radii.sm,
     padding: spacing.md,
     borderWidth: 1,
-    borderColor: colors.cardBorderLight,
+    borderColor: colors.cardBorder,
   },
   addressHeading: {
-    ...typography.caption,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
     fontWeight: '700',
     color: colors.textSecondary,
     marginBottom: 4,
   },
   addressBody: {
-    ...typography.caption,
+    fontFamily: typography.fontFamilies.body,
+    fontSize: 12,
     color: colors.textPrimary,
     lineHeight: 16,
   },
@@ -635,48 +667,53 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.md,
+    minHeight: 44,
+    borderRadius: radii.sm,
     borderWidth: 1,
     borderColor: colors.cardBorder,
-    backgroundColor: '#FAFAFA',
+    backgroundColor: colors.pageBg,
   },
   payoutTabActive: {
-    borderColor: colors.primary,
-    backgroundColor: '#EFF6FF',
+    borderColor: colors.inkDark,
+    backgroundColor: colors.cardBg,
+    borderWidth: 1.5,
   },
   payoutTabText: {
-    ...typography.caption,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
     fontWeight: '600',
     color: colors.textSecondary,
   },
   payoutTabTextActive: {
-    color: colors.primary,
+    color: colors.textPrimary,
     fontWeight: '700',
   },
   bankFields: {
     gap: spacing.xs,
   },
   label: {
-    ...typography.bodyBold,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
+    fontWeight: '700',
     color: colors.textPrimary,
     marginBottom: 4,
     marginTop: spacing.xs,
   },
   caption: {
-    ...typography.caption,
+    fontFamily: typography.fontFamilies.body,
+    fontSize: 11,
     color: colors.textSecondary,
     marginTop: 4,
   },
   input: {
     borderWidth: 1,
     borderColor: colors.cardBorder,
-    borderRadius: radius.md,
+    borderRadius: radii.sm,
     paddingHorizontal: spacing.md,
-    paddingVertical: 10,
+    minHeight: 44,
     fontSize: 14,
     color: colors.textPrimary,
-    backgroundColor: '#FAFAFA',
+    backgroundColor: colors.pageBg,
   },
   footer: {
     flexDirection: 'row',
@@ -686,30 +723,38 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: colors.cardBorderLight,
+    borderTopColor: colors.cardBorder,
   },
   cancelBtn: {
-    paddingVertical: 10,
+    minHeight: 44,
     paddingHorizontal: spacing.md,
-    borderRadius: radius.md,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: radii.sm,
   },
   cancelBtnText: {
-    ...typography.bodyBold,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    fontWeight: '700',
     color: colors.textSecondary,
   },
   submitBtn: {
-    backgroundColor: colors.primary,
-    paddingVertical: 10,
+    backgroundColor: colors.inkDark,
+    minHeight: 44,
     paddingHorizontal: spacing.lg,
-    borderRadius: radius.md,
+    borderRadius: radii.sm,
     minWidth: 130,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   btnDisabled: {
     opacity: 0.6,
   },
   submitBtnText: {
-    ...typography.bodyBold,
-    color: '#ffffff',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.paperWhite,
+    letterSpacing: 0.5,
   },
 });

@@ -14,7 +14,21 @@ import {
   Linking,
 } from 'react-native';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
-import { Ionicons } from '@expo/vector-icons';
+import {
+  ShareNetwork,
+  Wallet,
+  Bank,
+  QrCode,
+  ArrowUpRight,
+  LockSimple,
+  Star,
+  Clock,
+  WhatsappLogo,
+  CheckCircle,
+  WarningCircle,
+  PencilSimple,
+  Info,
+} from 'phosphor-react-native';
 import {
   useReferralStats,
   usePayoutDetails,
@@ -25,12 +39,30 @@ import {
 import { useAuth } from '../../providers/AuthProvider';
 import { MainStackNavigationProp } from '../../navigation/types';
 import { formatIndianRupees } from '../../utils/account-helpers';
-import { colors, radius, spacing, shadows } from '../../theme/tokens';
+import { colors, radii, typography } from '../../theme/tokens';
 
 const TIER_CONFIG = {
-  BASIC: { label: 'Basic Mitra', color: '#64748b', bgColor: '#f1f5f9', icon: 'star-outline' as const },
-  GOLD: { label: 'Gold Mitra', color: '#d97706', bgColor: '#fef3c7', icon: 'star' as const },
-  PLATINUM: { label: 'Platinum Mitra', color: '#7c3aed', bgColor: '#ede9fe', icon: 'star' as const },
+  BASIC: {
+    label: 'Basic Citizen Tier',
+    commission: '₹500 / order',
+    qualification: '0 - 4 Successful Deliveries',
+    color: colors.textPrimary,
+    bgColor: colors.pageBg,
+  },
+  GOLD: {
+    label: 'Gold Fleet Partner',
+    commission: '₹750 / order + Priority Support',
+    qualification: '5 - 19 Successful Deliveries',
+    color: colors.accentDefault,
+    bgColor: colors.cardBg,
+  },
+  PLATINUM: {
+    label: 'Platinum Enterprise Ambassador',
+    commission: '₹1,000 / order + Dedicated Fleet Rep',
+    qualification: '20+ Successful Deliveries',
+    color: colors.verifiedDefault,
+    bgColor: colors.cardBg,
+  },
 };
 
 type DashboardTab = 'overview' | 'payouts' | 'history';
@@ -50,7 +82,6 @@ export default function MitraDashboardScreen() {
 
   const {
     data: payoutDetails,
-    isLoading: payoutLoading,
     refetch: refetchPayout,
   } = usePayoutDetails();
 
@@ -85,7 +116,6 @@ export default function MitraDashboardScreen() {
 
   const referralCode = stats?.referralCode || profile?.referralCode || '';
   const tierKey = (stats?.referralTier || profile?.referralTier || 'BASIC') as keyof typeof TIER_CONFIG;
-  const tierConfig = TIER_CONFIG[tierKey] || TIER_CONFIG.BASIC;
 
   const availableBalance = Number(stats?.availableBalance ?? 0);
   const reservedEarnings = Number(stats?.referralReserved ?? 0);
@@ -98,103 +128,36 @@ export default function MitraDashboardScreen() {
   const handleShareCode = async () => {
     try {
       await Share.share({
-        message: `Hey! Use my referral code *${referralCode}* on LaptopMitra to get flat ₹500 instant discount on certified enterprise refurbished laptops! Shop at: https://laptopmitra.in`,
-        title: 'Share Referral Code',
+        message: `Use my LaptopMitra referral code ${referralCode} to get ₹500 off certified refurbished enterprise laptops! https://laptopmitra.com?ref=${referralCode}`,
       });
-    } catch {
-      // User cancelled share
-    }
+    } catch {}
   };
 
   const handleShareWhatsApp = () => {
-    const text = `Hey! Check out certified refurbished laptops on LaptopMitra with 32-point inspection and 1-year warranty. Use my Mitra code *${referralCode}* to get ₹500 discount!\nhttps://laptopmitra.in`;
-    Linking.openURL(`https://wa.me/?text=${encodeURIComponent(text)}`).catch(() => {
-      Alert.alert('Unable to open WhatsApp', 'Please ensure WhatsApp is installed.');
+    const text = encodeURIComponent(
+      `Get ₹500 discount on 50-point certified laptops with 1-year warranty on LaptopMitra using code: ${referralCode}\nhttps://laptopmitra.com?ref=${referralCode}`,
+    );
+    Linking.openURL(`https://api.whatsapp.com/send?text=${text}`).catch(() => {
+      Alert.alert('Error', 'Unable to open WhatsApp.');
     });
   };
 
-  const handleSavePayout = () => {
-    if (payoutMethod === 'bank') {
-      if (!bankName.trim()) {
-        Alert.alert('Validation Error', 'Bank name is required.');
-        return;
-      }
-      if (!accountHolderName.trim()) {
-        Alert.alert('Validation Error', 'Account holder name is required.');
-        return;
-      }
-      if (!accountNumber.trim() || accountNumber.trim().length < 8) {
-        Alert.alert('Validation Error', 'Please enter a valid bank account number.');
-        return;
-      }
-      if (!ifscCode.trim() || ifscCode.trim().length !== 11) {
-        Alert.alert('Validation Error', 'IFSC code must be exactly 11 characters (e.g. SBIN0001234).');
-        return;
-      }
-
-      savePayoutMutation.mutate(
-        {
-          bankName: bankName.trim(),
-          accountHolderName: accountHolderName.trim(),
-          accountNumber: accountNumber.trim(),
-          ifscCode: ifscCode.trim().toUpperCase(),
-        },
-        {
-          onSuccess: () => {
-            setIsEditingPayout(false);
-            Alert.alert('Payout Details Saved', 'Your bank account has been securely linked.');
-          },
-          onError: (err: any) => {
-            Alert.alert('Save Failed', err?.message || 'Could not save bank details.');
-          },
-        },
-      );
-    } else {
-      const trimmedUpi = upiId.trim();
-      if (!trimmedUpi || !trimmedUpi.includes('@')) {
-        Alert.alert('Validation Error', 'Please enter a valid UPI ID (e.g. name@okbank).');
-        return;
-      }
-
-      savePayoutMutation.mutate(
-        {
-          upiId: trimmedUpi,
-        },
-        {
-          onSuccess: () => {
-            setIsEditingPayout(false);
-            Alert.alert('Payout Details Saved', 'Your UPI ID has been securely linked.');
-          },
-          onError: (err: any) => {
-            Alert.alert('Save Failed', err?.message || 'Could not save UPI details.');
-          },
-        },
-      );
-    }
-  };
-
   const handleOpenWithdrawModal = () => {
-    if (!payoutDetails?.configured) {
-      Alert.alert(
-        'Payout Details Required',
-        'Please configure your bank account or UPI ID first before requesting a withdrawal.',
-        [
-          { text: 'Cancel', style: 'cancel' },
-          { text: 'Configure', onPress: () => setActiveTab('payouts') },
-        ],
-      );
-      return;
-    }
-
     if (availableBalance < MINIMUM_WITHDRAWAL) {
       Alert.alert(
-        'Minimum Balance Not Met',
-        `A minimum available balance of ₹${MINIMUM_WITHDRAWAL} is required to request a payout. Your available balance is ${formatIndianRupees(availableBalance)}.`,
+        'Minimum Balance Required',
+        `A minimum verified balance of ₹${MINIMUM_WITHDRAWAL} is required to request payout.`,
       );
       return;
     }
-
-    setWithdrawAmount(String(Math.min(availableBalance, 1000)));
+    if (!payoutDetails?.configured) {
+      Alert.alert('Setup Required', 'Please configure your bank account or UPI ID first.', [
+        { text: 'Setup Payout', onPress: () => setActiveTab('payouts') },
+        { text: 'Cancel', style: 'cancel' },
+      ]);
+      return;
+    }
+    setWithdrawAmount(String(Math.min(availableBalance, 5000)));
     setIsWithdrawModalOpen(true);
   };
 
@@ -205,7 +168,10 @@ export default function MitraDashboardScreen() {
       return;
     }
     if (amountNum > availableBalance) {
-      Alert.alert('Insufficient Balance', `You cannot withdraw more than your available balance (${formatIndianRupees(availableBalance)}).`);
+      Alert.alert(
+        'Insufficient Balance',
+        `You cannot withdraw more than your available balance (${formatIndianRupees(availableBalance)}).`,
+      );
       return;
     }
 
@@ -223,20 +189,57 @@ export default function MitraDashboardScreen() {
     });
   };
 
+  const handleSavePayout = () => {
+    if (payoutMethod === 'bank') {
+      if (!accountNumber.trim() || !accountHolderName.trim() || !ifscCode.trim()) {
+        Alert.alert('Required Fields', 'Please complete all bank fields.');
+        return;
+      }
+    } else {
+      if (!upiId.trim() || !upiId.includes('@')) {
+        Alert.alert('Invalid UPI ID', 'Please enter a valid UPI VPA (e.g. name@okaxis).');
+        return;
+      }
+    }
+
+    savePayoutMutation.mutate(
+      {
+        payoutMethod,
+        bankName: payoutMethod === 'bank' ? bankName.trim() || undefined : undefined,
+        accountHolderName: payoutMethod === 'bank' ? accountHolderName.trim() || undefined : undefined,
+        accountNumber: payoutMethod === 'bank' ? accountNumber.trim() || undefined : undefined,
+        ifscCode: payoutMethod === 'bank' ? ifscCode.trim() || undefined : undefined,
+        upiId: payoutMethod === 'upi' ? upiId.trim() || undefined : undefined,
+      },
+      {
+        onSuccess: () => {
+          setIsEditingPayout(false);
+          Alert.alert('Payout Linked', 'Your payout destination has been securely saved.');
+          void refetchPayout();
+        },
+        onError: (err: any) => {
+          Alert.alert('Save Failed', err?.message || 'Unable to save payout details.');
+        },
+      },
+    );
+  };
+
   if (!isAuthenticated || isGuest) {
     return (
       <View style={styles.centered}>
-        <Ionicons name="wallet-outline" size={56} color="#94a3b8" />
-        <Text style={styles.emptyTitle}>Sign in to Mitra Affiliate</Text>
+        <View style={styles.emptyIconCircle}>
+          <LockSimple size={36} color={colors.accentDefault} weight="regular" />
+        </View>
+        <Text style={styles.emptyTitle}>Mitra Affiliate Network</Text>
         <Text style={styles.emptySubtitle}>
-          Earn commission rewards on every laptop purchase made using your referral code.
+          Sign in to access your referral code, track commissions, and request bank/UPI disbursements.
         </Text>
         <TouchableOpacity
           style={styles.primaryBtn}
           onPress={() => navigation.navigate('Auth' as any)}
-          activeOpacity={0.8}
+          activeOpacity={0.85}
         >
-          <Text style={styles.primaryBtnText}>Log In / Register</Text>
+          <Text style={styles.primaryBtnText}>SIGN IN / REGISTER</Text>
         </TouchableOpacity>
       </View>
     );
@@ -245,8 +248,8 @@ export default function MitraDashboardScreen() {
   if (statsLoading && !stats) {
     return (
       <View style={styles.centered}>
-        <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={styles.loadingText}>Loading Mitra Affiliate data...</Text>
+        <ActivityIndicator size="large" color={colors.accentDefault} />
+        <Text style={styles.loadingText}>Connecting to Mitra Ledger...</Text>
       </View>
     );
   }
@@ -260,7 +263,7 @@ export default function MitraDashboardScreen() {
           onPress={() => setActiveTab('overview')}
         >
           <Text style={[styles.tabItemText, activeTab === 'overview' && styles.tabItemTextActive]}>
-            Overview
+            OVERVIEW
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -268,7 +271,7 @@ export default function MitraDashboardScreen() {
           onPress={() => setActiveTab('payouts')}
         >
           <Text style={[styles.tabItemText, activeTab === 'payouts' && styles.tabItemTextActive]}>
-            Bank / UPI Setup
+            PAYOUT SETUP
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -276,7 +279,7 @@ export default function MitraDashboardScreen() {
           onPress={() => setActiveTab('history')}
         >
           <Text style={[styles.tabItemText, activeTab === 'history' && styles.tabItemTextActive]}>
-            Payouts ({payoutHistory.length})
+            HISTORY ({payoutHistory.length})
           </Text>
         </TouchableOpacity>
       </View>
@@ -288,7 +291,7 @@ export default function MitraDashboardScreen() {
           <RefreshControl
             refreshing={isRefetchingStats}
             onRefresh={handleRefresh}
-            tintColor={colors.primary}
+            tintColor={colors.accentDefault}
           />
         }
         showsVerticalScrollIndicator={false}
@@ -296,15 +299,15 @@ export default function MitraDashboardScreen() {
         {activeTab === 'overview' && (
           <>
             {/* Referral Code Share Card */}
-            <View style={styles.codeCard}>
-              <Text style={styles.codeLabel}>Your Mitra Referral Code</Text>
+            <View style={styles.card}>
+              <Text style={styles.sectionTitle}>YOUR MITRA REFERRAL CODE</Text>
               <View style={styles.codeRow}>
                 <View style={styles.codeBox}>
                   <Text style={styles.codeText}>{referralCode || 'MITRA'}</Text>
                 </View>
-                <TouchableOpacity style={styles.shareButton} onPress={handleShareCode} activeOpacity={0.7}>
-                  <Ionicons name="share-social-outline" size={18} color="#fff" />
-                  <Text style={styles.shareButtonText}>Share</Text>
+                <TouchableOpacity style={styles.shareButton} onPress={handleShareCode} activeOpacity={0.85}>
+                  <ShareNetwork size={16} color={colors.paperWhite} weight="bold" />
+                  <Text style={styles.shareButtonText}>SHARE</Text>
                 </TouchableOpacity>
               </View>
 
@@ -313,25 +316,55 @@ export default function MitraDashboardScreen() {
                 onPress={handleShareWhatsApp}
                 activeOpacity={0.8}
               >
-                <Ionicons name="logo-whatsapp" size={18} color="#16a34a" />
-                <Text style={styles.whatsAppButtonText}>Share on WhatsApp</Text>
+                <WhatsappLogo size={18} color={colors.verifiedDefault} weight="fill" />
+                <Text style={styles.whatsAppButtonText}>Share with Network on WhatsApp</Text>
               </TouchableOpacity>
             </View>
 
-            {/* Tier Badge Card */}
-            <View style={[styles.tierCard, { backgroundColor: tierConfig.bgColor }]}>
-              <Ionicons name={tierConfig.icon} size={28} color={tierConfig.color} />
-              <View style={styles.tierInfo}>
-                <Text style={[styles.tierLabel, { color: tierConfig.color }]}>Current Affiliate Level</Text>
-                <Text style={[styles.tierName, { color: tierConfig.color }]}>{tierConfig.label}</Text>
+            {/* Tier Progression Contract Notice (Specification Item 10) */}
+            <View style={styles.tierNoticeCard}>
+              <View style={styles.tierNoticeHeader}>
+                <Info size={16} color={colors.accentDefault} weight="bold" />
+                <Text style={styles.tierNoticeTitle}>TIER PROGRESSION CONTRACT STATUS</Text>
+              </View>
+              <Text style={styles.tierNoticeBody}>
+                Tiers (BASIC / GOLD / PLATINUM) are modeled in schema for future volume commissions. Tier progression logic is labeled as:
+              </Text>
+              <View style={styles.tierStatusTag}>
+                <Text style={styles.tierStatusTagText}>
+                  [TIER PROGRESSION: DESIGN CONTRACT // NOT YET IMPLEMENTED IN SMART CONTRACTS]
+                </Text>
+              </View>
+
+              {/* Tiers Visual Layout */}
+              <View style={styles.tiersContainer}>
+                {(Object.keys(TIER_CONFIG) as Array<keyof typeof TIER_CONFIG>).map((key) => {
+                  const cfg = TIER_CONFIG[key];
+                  const isCurrent = key === tierKey;
+                  return (
+                    <View key={key} style={[styles.tierRowItem, isCurrent && styles.tierRowItemActive]}>
+                      <View style={styles.tierRowHeader}>
+                        <Star size={14} color={cfg.color} weight={isCurrent ? 'fill' : 'bold'} />
+                        <Text style={[styles.tierRowName, { color: cfg.color }]}>{cfg.label}</Text>
+                        {isCurrent && (
+                          <View style={styles.currentTierPill}>
+                            <Text style={styles.currentTierText}>CURRENT</Text>
+                          </View>
+                        )}
+                      </View>
+                      <Text style={styles.tierCommission}>{cfg.commission}</Text>
+                      <Text style={styles.tierQualification}>{cfg.qualification}</Text>
+                    </View>
+                  );
+                })}
               </View>
             </View>
 
             {/* Available Balance & Withdraw Card */}
-            <View style={styles.balanceCard}>
+            <View style={styles.card}>
               <View style={styles.balanceHeader}>
-                <View>
-                  <Text style={styles.balanceLabel}>Available for Withdrawal</Text>
+                <View style={{ gap: 2 }}>
+                  <Text style={styles.sectionTitle}>AVAILABLE BALANCE</Text>
                   <Text style={styles.balanceAmount}>{formatIndianRupees(availableBalance)}</Text>
                 </View>
                 <TouchableOpacity
@@ -340,21 +373,22 @@ export default function MitraDashboardScreen() {
                     availableBalance < MINIMUM_WITHDRAWAL && styles.withdrawBtnDisabled,
                   ]}
                   onPress={handleOpenWithdrawModal}
-                  activeOpacity={0.8}
+                  activeOpacity={0.85}
+                  disabled={availableBalance < MINIMUM_WITHDRAWAL}
                 >
-                  <Ionicons name="arrow-up-circle-outline" size={18} color="#fff" />
-                  <Text style={styles.withdrawBtnText}>Withdraw</Text>
+                  <ArrowUpRight size={16} color={colors.paperWhite} weight="bold" />
+                  <Text style={styles.withdrawBtnText}>WITHDRAW</Text>
                 </TouchableOpacity>
               </View>
 
-              {reservedEarnings > 0 ? (
+              {reservedEarnings > 0 && (
                 <View style={styles.reservedRow}>
-                  <Ionicons name="time-outline" size={14} color="#d97706" />
+                  <Clock size={14} color={colors.textSecondary} weight="regular" />
                   <Text style={styles.reservedText}>
-                    {formatIndianRupees(reservedEarnings)} pending return window completion
+                    {formatIndianRupees(reservedEarnings)} reserved during 7-day buyer replacement window
                   </Text>
                 </View>
-              ) : null}
+              )}
             </View>
 
             {/* Stats Grid */}
@@ -365,32 +399,40 @@ export default function MitraDashboardScreen() {
               </View>
               <View style={styles.statCard}>
                 <Text style={styles.statValue}>{formatIndianRupees(totalWithdrawn)}</Text>
-                <Text style={styles.statLabel}>Total Withdrawn</Text>
+                <Text style={styles.statLabel}>Total Disbursed</Text>
               </View>
               <View style={styles.statCard}>
                 <Text style={styles.statValue}>{referredCount}</Text>
-                <Text style={styles.statLabel}>Successful Orders</Text>
+                <Text style={styles.statLabel}>Completed Orders</Text>
               </View>
               <View style={styles.statCard}>
                 <Text style={styles.statValue}>{clickCount}</Text>
-                <Text style={styles.statLabel}>Link Clicks</Text>
+                <Text style={styles.statLabel}>Link Touchpoints</Text>
               </View>
             </View>
 
             {/* How Commission Works */}
-            <View style={styles.infoCard}>
-              <Text style={styles.infoCardTitle}>How Mitra Rewards Work</Text>
-              <View style={styles.infoStep}>
-                <View style={styles.stepCircle}><Text style={styles.stepNum}>1</Text></View>
-                <Text style={styles.stepText}>Share your code with friends or business clients.</Text>
-              </View>
-              <View style={styles.infoStep}>
-                <View style={styles.stepCircle}><Text style={styles.stepNum}>2</Text></View>
-                <Text style={styles.stepText}>They receive instant flat ₹500 discount on their purchase.</Text>
-              </View>
-              <View style={styles.infoStep}>
-                <View style={styles.stepCircle}><Text style={styles.stepNum}>3</Text></View>
-                <Text style={styles.stepText}>You earn commission, withdrawable to your bank or UPI.</Text>
+            <View style={styles.card}>
+              <Text style={styles.sectionTitle}>MITRA REWARD PROTOCOL</Text>
+              <View style={styles.protocolList}>
+                <View style={styles.protocolItem}>
+                  <Text style={styles.protocolNum}>01</Text>
+                  <Text style={styles.protocolText}>
+                    Share your unique referral code with individuals or corporate buyers.
+                  </Text>
+                </View>
+                <View style={styles.protocolItem}>
+                  <Text style={styles.protocolNum}>02</Text>
+                  <Text style={styles.protocolText}>
+                    Buyers receive instant ₹500 discount on 50-point certified laptops.
+                  </Text>
+                </View>
+                <View style={styles.protocolItem}>
+                  <Text style={styles.protocolNum}>03</Text>
+                  <Text style={styles.protocolText}>
+                    You receive direct referral commission, credited directly to Bank or UPI after replacement window.
+                  </Text>
+                </View>
               </View>
             </View>
           </>
@@ -398,103 +440,82 @@ export default function MitraDashboardScreen() {
 
         {activeTab === 'payouts' && (
           <View style={styles.tabContent}>
-            {/* Configured Status Banner */}
-            <View style={styles.payoutStatusCard}>
+            <View style={styles.card}>
               <View style={styles.payoutStatusHeader}>
-                <Ionicons
-                  name={payoutDetails?.configured ? 'checkmark-circle' : 'alert-circle'}
-                  size={24}
-                  color={payoutDetails?.configured ? '#16a34a' : '#d97706'}
-                />
-                <View style={{ flex: 1 }}>
+                {payoutDetails?.configured ? (
+                  <CheckCircle size={22} color={colors.verifiedDefault} weight="fill" />
+                ) : (
+                  <WarningCircle size={22} color={colors.accentDefault} weight="fill" />
+                )}
+                <View style={{ flex: 1, gap: 2 }}>
                   <Text style={styles.payoutStatusTitle}>
-                    {payoutDetails?.configured ? 'Payout Details Linked' : 'No Payout Method Linked'}
+                    {payoutDetails?.configured ? 'Payout Destination Configured' : 'No Payout Method Linked'}
                   </Text>
                   <Text style={styles.payoutStatusSubtitle}>
                     {payoutDetails?.configured
-                      ? 'Earnings are credited directly to your saved destination.'
-                      : 'Please enter your bank account or UPI ID to enable payouts.'}
+                      ? 'Funds are credited directly to your saved bank account or UPI ID.'
+                      : 'Set up your destination below to enable verified payouts.'}
                   </Text>
                 </View>
               </View>
 
-              {payoutLoading && !payoutDetails ? (
-                <View style={{ paddingVertical: 24, alignItems: 'center' }}>
-                  <ActivityIndicator size="small" color={colors.primary} />
-                </View>
-              ) : null}
-
-              {payoutDetails?.configured && !isEditingPayout ? (
+              {payoutDetails?.configured && !isEditingPayout && (
                 <View style={styles.configuredDetailsBox}>
-                  {payoutDetails.bankName ? (
+                  {payoutDetails.bankName && (
                     <View style={styles.detailItem}>
-                      <Text style={styles.detailLabel}>Bank Name</Text>
+                      <Text style={styles.detailLabel}>BANK</Text>
                       <Text style={styles.detailValue}>{payoutDetails.bankName}</Text>
                     </View>
-                  ) : null}
-
-                  {payoutDetails.accountNumberMasked ? (
+                  )}
+                  {payoutDetails.accountNumberMasked && (
                     <View style={styles.detailItem}>
-                      <Text style={styles.detailLabel}>Account Number</Text>
+                      <Text style={styles.detailLabel}>ACCOUNT NUMBER</Text>
                       <Text style={styles.detailValue}>{payoutDetails.accountNumberMasked}</Text>
                     </View>
-                  ) : null}
-
-                  {payoutDetails.ifscCodeMasked ? (
+                  )}
+                  {payoutDetails.ifscCodeMasked && (
                     <View style={styles.detailItem}>
-                      <Text style={styles.detailLabel}>IFSC Code</Text>
+                      <Text style={styles.detailLabel}>IFSC CODE</Text>
                       <Text style={styles.detailValue}>{payoutDetails.ifscCodeMasked}</Text>
                     </View>
-                  ) : null}
-
-                  {payoutDetails.upiIdMasked ? (
+                  )}
+                  {payoutDetails.upiIdMasked && (
                     <View style={styles.detailItem}>
-                      <Text style={styles.detailLabel}>Linked UPI ID</Text>
+                      <Text style={styles.detailLabel}>UPI VPA</Text>
                       <Text style={styles.detailValue}>{payoutDetails.upiIdMasked}</Text>
                     </View>
-                  ) : null}
-
+                  )}
                   <TouchableOpacity
                     style={styles.editPayoutBtn}
                     onPress={() => setIsEditingPayout(true)}
+                    activeOpacity={0.8}
                   >
-                    <Ionicons name="pencil-outline" size={15} color={colors.primary} />
-                    <Text style={styles.editPayoutBtnText}>Update Payout Details</Text>
+                    <PencilSimple size={15} color={colors.textPrimary} weight="bold" />
+                    <Text style={styles.editPayoutBtnText}>Update Payout Method</Text>
                   </TouchableOpacity>
                 </View>
-              ) : null}
+              )}
             </View>
 
-            {/* Payout Edit Form */}
             {(!payoutDetails?.configured || isEditingPayout) && (
-              <View style={styles.formCard}>
-                <Text style={styles.formCardTitle}>Link Payout Destination</Text>
+              <View style={styles.card}>
+                <Text style={styles.sectionTitle}>LINK PAYOUT DESTINATION</Text>
 
-                {/* Method Switcher */}
                 <View style={styles.methodSwitcher}>
                   <TouchableOpacity
                     style={[styles.methodBtn, payoutMethod === 'bank' && styles.methodBtnActive]}
                     onPress={() => setPayoutMethod('bank')}
                   >
-                    <Ionicons
-                      name="business-outline"
-                      size={16}
-                      color={payoutMethod === 'bank' ? '#fff' : '#64748b'}
-                    />
+                    <Bank size={16} color={payoutMethod === 'bank' ? colors.paperWhite : colors.textPrimary} weight="bold" />
                     <Text style={[styles.methodBtnText, payoutMethod === 'bank' && styles.methodBtnTextActive]}>
-                      Bank Account
+                      BANK ACCOUNT
                     </Text>
                   </TouchableOpacity>
-
                   <TouchableOpacity
                     style={[styles.methodBtn, payoutMethod === 'upi' && styles.methodBtnActive]}
                     onPress={() => setPayoutMethod('upi')}
                   >
-                    <Ionicons
-                      name="phone-portrait-outline"
-                      size={16}
-                      color={payoutMethod === 'upi' ? '#fff' : '#64748b'}
-                    />
+                    <QrCode size={16} color={payoutMethod === 'upi' ? colors.paperWhite : colors.textPrimary} weight="bold" />
                     <Text style={[styles.methodBtnText, payoutMethod === 'upi' && styles.methodBtnTextActive]}>
                       UPI ID
                     </Text>
@@ -502,78 +523,68 @@ export default function MitraDashboardScreen() {
                 </View>
 
                 {payoutMethod === 'bank' ? (
-                  <View style={styles.inputsWrap}>
-                    <Text style={styles.inputLabel}>Bank Name *</Text>
+                  <View style={styles.formGroup}>
+                    <Text style={styles.inputLabel}>ACCOUNT HOLDER FULL NAME</Text>
                     <TextInput
-                      style={styles.input}
-                      placeholder="e.g. State Bank of India, HDFC Bank"
-                      value={bankName}
-                      onChangeText={setBankName}
-                    />
-
-                    <Text style={styles.inputLabel}>Account Holder Name *</Text>
-                    <TextInput
-                      style={styles.input}
-                      placeholder="Full name as registered on passbook"
+                      style={styles.formInput}
                       value={accountHolderName}
                       onChangeText={setAccountHolderName}
+                      placeholder="As printed on bank passbook"
+                      placeholderTextColor={colors.textMuted}
                     />
-
-                    <Text style={styles.inputLabel}>Account Number *</Text>
+                    <Text style={styles.inputLabel}>BANK NAME</Text>
                     <TextInput
-                      style={styles.input}
-                      placeholder="Account number"
+                      style={styles.formInput}
+                      value={bankName}
+                      onChangeText={setBankName}
+                      placeholder="e.g. HDFC Bank, ICICI Bank, SBI"
+                      placeholderTextColor={colors.textMuted}
+                    />
+                    <Text style={styles.inputLabel}>ACCOUNT NUMBER</Text>
+                    <TextInput
+                      style={styles.formInput}
                       value={accountNumber}
                       onChangeText={setAccountNumber}
                       keyboardType="number-pad"
-                      secureTextEntry
+                      placeholder="Enter bank account number"
+                      placeholderTextColor={colors.textMuted}
                     />
-
-                    <Text style={styles.inputLabel}>IFSC Code *</Text>
+                    <Text style={styles.inputLabel}>IFSC CODE</Text>
                     <TextInput
-                      style={styles.input}
-                      placeholder="11-character IFSC (e.g. SBIN0001234)"
+                      style={styles.formInput}
                       value={ifscCode}
                       onChangeText={(t) => setIfscCode(t.toUpperCase())}
                       autoCapitalize="characters"
-                      maxLength={11}
+                      placeholder="e.g. HDFC0001234"
+                      placeholderTextColor={colors.textMuted}
                     />
                   </View>
                 ) : (
-                  <View style={styles.inputsWrap}>
-                    <Text style={styles.inputLabel}>UPI ID *</Text>
+                  <View style={styles.formGroup}>
+                    <Text style={styles.inputLabel}>UPI ID (VPA)</Text>
                     <TextInput
-                      style={styles.input}
-                      placeholder="yourname@okbank or 9876543210@paytm"
+                      style={styles.formInput}
                       value={upiId}
                       onChangeText={setUpiId}
+                      placeholder="e.g. yourname@okaxis"
+                      placeholderTextColor={colors.textMuted}
                       autoCapitalize="none"
                     />
                   </View>
                 )}
 
-                <View style={styles.formActions}>
-                  <TouchableOpacity
-                    style={styles.saveBtn}
-                    onPress={handleSavePayout}
-                    disabled={savePayoutMutation.isPending}
-                  >
-                    {savePayoutMutation.isPending ? (
-                      <ActivityIndicator size="small" color="#fff" />
-                    ) : (
-                      <Text style={styles.saveBtnText}>Save Payout Details</Text>
-                    )}
-                  </TouchableOpacity>
-
-                  {isEditingPayout && (
-                    <TouchableOpacity
-                      style={styles.cancelBtn}
-                      onPress={() => setIsEditingPayout(false)}
-                    >
-                      <Text style={styles.cancelBtnText}>Cancel</Text>
-                    </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.savePayoutBtn}
+                  onPress={handleSavePayout}
+                  disabled={savePayoutMutation.isPending}
+                  activeOpacity={0.85}
+                >
+                  {savePayoutMutation.isPending ? (
+                    <ActivityIndicator size="small" color={colors.paperWhite} />
+                  ) : (
+                    <Text style={styles.savePayoutBtnText}>SAVE & VERIFY DESTINATION</Text>
                   )}
-                </View>
+                </TouchableOpacity>
               </View>
             )}
           </View>
@@ -582,109 +593,74 @@ export default function MitraDashboardScreen() {
         {activeTab === 'history' && (
           <View style={styles.tabContent}>
             {payoutHistory.length === 0 ? (
-              <View style={styles.centered}>
-                <Ionicons name="document-text-outline" size={56} color="#cbd5e1" />
-                <Text style={styles.emptyTitle}>No withdrawal requests yet</Text>
+              <View style={styles.emptyHistoryCard}>
+                <Wallet size={36} color={colors.textMuted} weight="light" />
+                <Text style={styles.emptyTitle}>No Disbursed Payouts Yet</Text>
                 <Text style={styles.emptySubtitle}>
-                  When you request an affiliate commission payout, the record and transfer status will appear here.
+                  Commission payouts will appear here once requested and reviewed.
                 </Text>
               </View>
             ) : (
-              payoutHistory.map((item) => {
-                const s = (item.status || '').toUpperCase();
-                const isPaid = s === 'PAID' || s === 'APPROVED' || s === 'COMPLETED';
-                const isRejected = s === 'REJECTED';
-
-                return (
-                  <View key={item.id} style={styles.historyCard}>
-                    <View style={styles.historyCardHeader}>
-                      <View>
-                        <Text style={styles.historyAmount}>{formatIndianRupees(item.amount)}</Text>
-                        <Text style={styles.historyDate}>
-                          Requested on {new Date(item.date).toLocaleDateString('en-IN', {
-                            day: 'numeric',
-                            month: 'short',
-                            year: 'numeric',
-                          })}
-                        </Text>
-                      </View>
-                      <View
-                        style={[
-                          styles.badge,
-                          {
-                            backgroundColor: isPaid ? '#f0fdf4' : isRejected ? '#fef2f2' : '#fef3c7',
-                          },
-                        ]}
-                      >
-                        <Ionicons
-                          name={isPaid ? 'checkmark-circle' : isRejected ? 'close-circle' : 'time'}
-                          size={12}
-                          color={isPaid ? '#16a34a' : isRejected ? '#dc2626' : '#d97706'}
-                        />
-                        <Text
-                          style={[
-                            styles.badgeText,
-                            { color: isPaid ? '#16a34a' : isRejected ? '#dc2626' : '#d97706' },
-                          ]}
-                        >
-                          {isPaid ? 'Paid' : isRejected ? 'Rejected' : 'Under Review'}
-                        </Text>
-                      </View>
-                    </View>
-
-                    {item.adminNotes ? (
-                      <Text style={styles.adminNotes}>Remark: {item.adminNotes}</Text>
-                    ) : null}
-
-                    {item.processedAt ? (
-                      <Text style={styles.processedText}>
-                        Processed: {new Date(item.processedAt).toLocaleDateString('en-IN')}
+              <View style={styles.card}>
+                <Text style={styles.sectionTitle}>TRANSACTION LOG</Text>
+                {payoutHistory.map((item: any, idx: number) => (
+                  <View key={item.id || idx} style={styles.historyRow}>
+                    <View style={{ gap: 2 }}>
+                      <Text style={styles.historyAmount}>{formatIndianRupees(item.amount)}</Text>
+                      <Text style={styles.historyDate}>
+                        {new Date(item.createdAt).toLocaleDateString('en-IN', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric',
+                        })}
                       </Text>
-                    ) : null}
+                    </View>
+                    <View style={styles.historyStatusPill}>
+                      <Text style={styles.historyStatusText}>{item.status}</Text>
+                    </View>
                   </View>
-                );
-              })
+                ))}
+              </View>
             )}
           </View>
         )}
       </ScrollView>
 
       {/* Withdrawal Modal */}
-      <Modal visible={isWithdrawModalOpen} transparent animationType="slide">
+      <Modal visible={isWithdrawModalOpen} transparent animationType="fade">
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Request Mitra Withdrawal</Text>
-              <TouchableOpacity onPress={() => setIsWithdrawModalOpen(false)}>
-                <Ionicons name="close" size={20} color="#64748b" />
-              </TouchableOpacity>
-            </View>
+            <Text style={styles.modalTitle}>Request Payout</Text>
+            <Text style={styles.modalSubtitle}>
+              Available balance: {formatIndianRupees(availableBalance)}
+            </Text>
 
-            <View style={styles.modalBalanceBox}>
-              <Text style={styles.modalBalanceLabel}>Available Balance:</Text>
-              <Text style={styles.modalBalanceValue}>{formatIndianRupees(availableBalance)}</Text>
-            </View>
-
-            <Text style={styles.inputLabel}>Withdrawal Amount (₹) *</Text>
+            <Text style={styles.inputLabel}>WITHDRAWAL AMOUNT (INR)</Text>
             <TextInput
-              style={styles.modalInput}
+              style={styles.formInput}
               value={withdrawAmount}
               onChangeText={setWithdrawAmount}
               keyboardType="number-pad"
-              placeholder={`Min. ₹${MINIMUM_WITHDRAWAL}`}
+              placeholder="e.g. 1000"
+              placeholderTextColor={colors.textMuted}
             />
-            <Text style={styles.inputHint}>Minimum withdrawal limit is ₹{MINIMUM_WITHDRAWAL}.</Text>
 
             <View style={styles.modalActions}>
               <TouchableOpacity
-                style={styles.confirmWithdrawBtn}
+                style={styles.modalCancelBtn}
+                onPress={() => setIsWithdrawModalOpen(false)}
+              >
+                <Text style={styles.modalCancelText}>CANCEL</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.modalSaveBtn}
                 onPress={handleConfirmWithdrawal}
                 disabled={withdrawMutation.isPending}
               >
                 {withdrawMutation.isPending ? (
-                  <ActivityIndicator size="small" color="#fff" />
+                  <ActivityIndicator size="small" color={colors.paperWhite} />
                 ) : (
-                  <Text style={styles.confirmWithdrawBtnText}>Confirm Withdrawal</Text>
+                  <Text style={styles.modalSaveText}>CONFIRM PAYOUT</Text>
                 )}
               </TouchableOpacity>
             </View>
@@ -698,13 +674,69 @@ export default function MitraDashboardScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: colors.pageBg,
+  },
+  centered: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+    backgroundColor: colors.pageBg,
+  },
+  emptyIconCircle: {
+    width: 64,
+    height: 64,
+    borderRadius: radii.sm,
+    backgroundColor: colors.cardBg,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  emptyTitle: {
+    fontFamily: typography.fontFamilies.serif,
+    fontSize: 22,
+    fontWeight: '700',
+    color: colors.textPrimary,
+    textAlign: 'center',
+    marginBottom: 8,
+  },
+  emptySubtitle: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 13,
+    color: colors.textSecondary,
+    textAlign: 'center',
+    lineHeight: 18,
+    marginBottom: 16,
+  },
+  primaryBtn: {
+    backgroundColor: colors.accentDefault,
+    borderRadius: radii.xs,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    minHeight: 48,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  primaryBtnText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 12,
+    fontWeight: '700',
+    color: colors.paperWhite,
+    letterSpacing: 0.5,
+  },
+  loadingText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 12,
+    color: colors.textSecondary,
+    marginTop: 12,
   },
   tabBar: {
     flexDirection: 'row',
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.cardBg,
     borderBottomWidth: 1,
-    borderBottomColor: '#e2e8f0',
+    borderBottomColor: colors.borderHairline,
   },
   tabItem: {
     flex: 1,
@@ -712,302 +744,348 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderBottomWidth: 2,
     borderBottomColor: 'transparent',
+    minHeight: 44,
+    justifyContent: 'center',
   },
   tabItemActive: {
-    borderBottomColor: colors.primary,
+    borderBottomColor: colors.accentDefault,
   },
   tabItemText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#64748b',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.textSecondary,
+    letterSpacing: 0.5,
   },
   tabItemTextActive: {
-    color: colors.primary,
-    fontWeight: '700',
+    color: colors.accentDefault,
   },
   scroll: {
     flex: 1,
   },
   scrollContent: {
-    padding: spacing.md,
-    gap: spacing.md,
+    padding: 16,
+    gap: 14,
     paddingBottom: 40,
   },
   tabContent: {
-    gap: spacing.md,
+    gap: 14,
   },
-  codeCard: {
-    backgroundColor: '#ffffff',
-    borderRadius: radius.lg,
-    padding: spacing.md,
+  card: {
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.sm,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
-    ...shadows.sm,
+    borderColor: colors.borderHairline,
+    padding: 14,
+    gap: 10,
   },
-  codeLabel: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#64748b',
-    marginBottom: spacing.xs,
+  sectionTitle: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
+    fontWeight: '700',
+    color: colors.textMuted,
+    letterSpacing: 0.8,
   },
   codeRow: {
     flexDirection: 'row',
-    gap: spacing.sm,
-    marginBottom: spacing.sm,
+    gap: 10,
+    alignItems: 'center',
   },
   codeBox: {
     flex: 1,
-    backgroundColor: '#eff6ff',
-    borderWidth: 1.5,
-    borderColor: '#bfdbfe',
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
+    backgroundColor: colors.pageBg,
+    borderRadius: radii.xs,
+    borderWidth: 1,
+    borderColor: colors.borderDefault,
+    paddingHorizontal: 12,
+    minHeight: 48,
     justifyContent: 'center',
-    height: 44,
   },
   codeText: {
+    fontFamily: typography.fontFamilies.mono,
     fontSize: 16,
     fontWeight: '800',
-    color: '#1e3a8a',
-    letterSpacing: 1.5,
+    color: colors.textPrimary,
+    letterSpacing: 1,
   },
   shareButton: {
-    backgroundColor: colors.primary,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 6,
+    backgroundColor: colors.accentDefault,
+    borderRadius: radii.xs,
     paddingHorizontal: 16,
-    borderRadius: radius.md,
-    height: 44,
+    minHeight: 48,
+    justifyContent: 'center',
   },
   shareButtonText: {
-    color: '#ffffff',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
     fontWeight: '700',
-    fontSize: 13,
+    color: colors.paperWhite,
+    letterSpacing: 0.5,
   },
   whatsAppButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    backgroundColor: '#f0fdf4',
+    gap: 8,
+    backgroundColor: colors.pageBg,
+    borderRadius: radii.xs,
     borderWidth: 1,
-    borderColor: '#bbf7d0',
-    borderRadius: radius.md,
-    height: 40,
+    borderColor: colors.borderDefault,
+    paddingVertical: 10,
+    minHeight: 44,
+    marginTop: 4,
   },
   whatsAppButtonText: {
-    color: '#16a34a',
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 12,
     fontWeight: '700',
-    fontSize: 13,
+    color: colors.textPrimary,
   },
-  tierCard: {
+  tierNoticeCard: {
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
+    padding: 14,
+    gap: 8,
+  },
+  tierNoticeHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
-    padding: spacing.md,
-    borderRadius: radius.lg,
+    gap: 6,
   },
-  tierInfo: {
-    flex: 1,
+  tierNoticeTitle: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
+    fontWeight: '700',
+    color: colors.accentDefault,
+    letterSpacing: 0.6,
   },
-  tierLabel: {
-    fontSize: 11,
-    fontWeight: '600',
+  tierNoticeBody: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 12,
+    color: colors.textSecondary,
+    lineHeight: 16,
   },
-  tierName: {
-    fontSize: 16,
-    fontWeight: '800',
-    marginTop: 2,
-  },
-  balanceCard: {
-    backgroundColor: '#ffffff',
-    borderRadius: radius.lg,
-    padding: spacing.md,
+  tierStatusTag: {
+    backgroundColor: colors.pageBg,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
-    ...shadows.sm,
+    borderColor: colors.accentDefault,
+    borderRadius: radii.xs,
+    padding: 8,
+  },
+  tierStatusTagText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
+    fontWeight: '700',
+    color: colors.accentDefault,
+    textAlign: 'center',
+  },
+  tiersContainer: {
+    gap: 8,
+    marginTop: 4,
+  },
+  tierRowItem: {
+    backgroundColor: colors.pageBg,
+    borderRadius: radii.xs,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
+    padding: 10,
+    gap: 2,
+  },
+  tierRowItemActive: {
+    borderColor: colors.textPrimary,
+  },
+  tierRowHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  tierRowName: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  currentTierPill: {
+    backgroundColor: colors.cardBg,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
+    paddingHorizontal: 4,
+    paddingVertical: 1,
+    borderRadius: 2,
+    marginLeft: 'auto',
+  },
+  currentTierText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 8,
+    fontWeight: '700',
+    color: colors.verifiedDefault,
+  },
+  tierCommission: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 12,
+    fontWeight: '700',
+    color: colors.textPrimary,
+  },
+  tierQualification: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
+    color: colors.textMuted,
   },
   balanceHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  balanceLabel: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#64748b',
-  },
   balanceAmount: {
+    fontFamily: typography.fontFamilies.mono,
     fontSize: 22,
     fontWeight: '800',
-    color: '#16a34a',
-    marginTop: 2,
+    color: colors.textPrimary,
   },
   withdrawBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    backgroundColor: colors.primary,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: radius.md,
+    gap: 6,
+    backgroundColor: colors.accentDefault,
+    borderRadius: radii.xs,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    minHeight: 44,
+    justifyContent: 'center',
   },
   withdrawBtnDisabled: {
-    backgroundColor: '#94a3b8',
+    opacity: 0.4,
   },
   withdrawBtnText: {
-    color: '#ffffff',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
     fontWeight: '700',
-    fontSize: 13,
+    color: colors.paperWhite,
   },
   reservedRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    marginTop: spacing.sm,
-    paddingTop: spacing.xs,
+    gap: 6,
     borderTopWidth: 1,
-    borderTopColor: '#f1f5f9',
+    borderTopColor: colors.borderHairline,
+    paddingTop: 8,
   },
   reservedText: {
+    fontFamily: typography.fontFamilies.sans,
     fontSize: 11,
-    color: '#d97706',
-    fontWeight: '500',
+    color: colors.textSecondary,
+    flex: 1,
   },
   statsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing.sm,
+    gap: 10,
   },
   statCard: {
-    width: '48%',
-    backgroundColor: '#ffffff',
-    padding: spacing.md,
-    borderRadius: radius.md,
+    flex: 1,
+    minWidth: '45%',
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.sm,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
+    borderColor: colors.borderHairline,
+    padding: 12,
+    gap: 2,
   },
   statValue: {
+    fontFamily: typography.fontFamilies.mono,
     fontSize: 16,
     fontWeight: '800',
-    color: '#0f172a',
+    color: colors.textPrimary,
   },
   statLabel: {
+    fontFamily: typography.fontFamilies.sans,
     fontSize: 11,
-    color: '#64748b',
-    marginTop: 2,
+    color: colors.textMuted,
   },
-  infoCard: {
-    backgroundColor: '#ffffff',
-    borderRadius: radius.lg,
-    padding: spacing.md,
-    borderWidth: 1,
-    borderColor: '#e2e8f0',
+  protocolList: {
+    gap: 8,
   },
-  infoCardTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#0f172a',
-    marginBottom: spacing.sm,
-  },
-  infoStep: {
+  protocolItem: {
     flexDirection: 'row',
-    alignItems: 'center',
     gap: 10,
-    marginVertical: 4,
   },
-  stepCircle: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: '#eff6ff',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  stepNum: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: colors.primary,
-  },
-  stepText: {
+  protocolNum: {
+    fontFamily: typography.fontFamilies.mono,
     fontSize: 12,
-    color: '#475569',
-    flex: 1,
+    fontWeight: '800',
+    color: colors.accentDefault,
   },
-  payoutStatusCard: {
-    backgroundColor: '#ffffff',
-    borderRadius: radius.lg,
-    padding: spacing.md,
-    borderWidth: 1,
-    borderColor: '#e2e8f0',
-    ...shadows.sm,
+  protocolText: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 12,
+    color: colors.textSecondary,
+    flex: 1,
+    lineHeight: 16,
   },
   payoutStatusHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: 10,
   },
   payoutStatusTitle: {
-    fontSize: 14,
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 13,
     fontWeight: '700',
-    color: '#0f172a',
+    color: colors.textPrimary,
   },
   payoutStatusSubtitle: {
+    fontFamily: typography.fontFamilies.sans,
     fontSize: 11,
-    color: '#64748b',
-    marginTop: 1,
+    color: colors.textSecondary,
+    lineHeight: 15,
   },
   configuredDetailsBox: {
-    marginTop: spacing.md,
-    paddingTop: spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: '#f1f5f9',
-    gap: spacing.xs,
+    borderTopColor: colors.borderHairline,
+    paddingTop: 10,
+    gap: 6,
   },
   detailItem: {
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
   detailLabel: {
-    fontSize: 11,
-    color: '#64748b',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
+    color: colors.textMuted,
   },
   detailValue: {
+    fontFamily: typography.fontFamilies.mono,
     fontSize: 12,
-    fontWeight: '600',
-    color: '#1e293b',
+    fontWeight: '700',
+    color: colors.textPrimary,
   },
   editPayoutBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    alignSelf: 'flex-start',
-    marginTop: spacing.sm,
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: colors.pageBg,
+    borderWidth: 1,
+    borderColor: colors.borderDefault,
+    borderRadius: radii.xs,
+    paddingVertical: 8,
+    minHeight: 44,
+    marginTop: 6,
   },
   editPayoutBtnText: {
-    fontSize: 12,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
     fontWeight: '700',
-    color: colors.primary,
-  },
-  formCard: {
-    backgroundColor: '#ffffff',
-    borderRadius: radius.lg,
-    padding: spacing.md,
-    borderWidth: 1,
-    borderColor: '#e2e8f0',
-    ...shadows.sm,
-  },
-  formCardTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#0f172a',
-    marginBottom: spacing.sm,
+    color: colors.textPrimary,
   },
   methodSwitcher: {
     flexDirection: 'row',
-    gap: spacing.sm,
-    marginBottom: spacing.md,
+    gap: 8,
   },
   methodBtn: {
     flex: 1,
@@ -1015,228 +1093,164 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    paddingVertical: 9,
-    borderRadius: radius.md,
-    backgroundColor: '#f1f5f9',
+    backgroundColor: colors.pageBg,
+    borderWidth: 1,
+    borderColor: colors.borderDefault,
+    borderRadius: radii.xs,
+    paddingVertical: 10,
+    minHeight: 44,
   },
   methodBtnActive: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.textPrimary,
+    borderColor: colors.textPrimary,
   },
   methodBtnText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#64748b',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
+    fontWeight: '700',
+    color: colors.textPrimary,
   },
   methodBtnTextActive: {
-    color: '#ffffff',
+    color: colors.paperWhite,
   },
-  inputsWrap: {
-    gap: spacing.xs,
+  formGroup: {
+    gap: 6,
   },
   inputLabel: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#475569',
-    marginTop: spacing.xs,
-  },
-  input: {
-    height: 42,
-    backgroundColor: '#f8fafc',
-    borderWidth: 1,
-    borderColor: '#cbd5e1',
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.sm,
-    fontSize: 13,
-    color: '#0f172a',
-  },
-  inputHint: {
+    fontFamily: typography.fontFamilies.mono,
     fontSize: 10,
-    color: '#94a3b8',
-    marginTop: 2,
-  },
-  formActions: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginTop: spacing.md,
-  },
-  saveBtn: {
-    flex: 1,
-    backgroundColor: colors.primary,
-    height: 42,
-    borderRadius: radius.md,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  saveBtnText: {
-    color: '#ffffff',
     fontWeight: '700',
-    fontSize: 13,
+    color: colors.textMuted,
+    marginTop: 4,
   },
-  cancelBtn: {
-    paddingHorizontal: 16,
-    height: 42,
-    justifyContent: 'center',
+  formInput: {
+    backgroundColor: colors.pageBg,
+    borderRadius: radii.xs,
+    borderWidth: 1,
+    borderColor: colors.borderDefault,
+    paddingHorizontal: 12,
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 13,
+    color: colors.textPrimary,
+    minHeight: 44,
+  },
+  savePayoutBtn: {
+    backgroundColor: colors.accentDefault,
+    borderRadius: radii.xs,
+    paddingVertical: 12,
     alignItems: 'center',
+    minHeight: 48,
+    justifyContent: 'center',
+    marginTop: 6,
+  },
+  savePayoutBtnText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.paperWhite,
+    letterSpacing: 0.5,
+  },
+  emptyHistoryCard: {
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.sm,
     borderWidth: 1,
-    borderColor: '#cbd5e1',
-    borderRadius: radius.md,
+    borderColor: colors.borderHairline,
+    padding: 32,
+    alignItems: 'center',
+    gap: 8,
   },
-  cancelBtnText: {
-    color: '#64748b',
-    fontWeight: '600',
-    fontSize: 13,
-  },
-  historyCard: {
-    backgroundColor: '#ffffff',
-    borderRadius: radius.lg,
-    padding: spacing.md,
-    borderWidth: 1,
-    borderColor: '#e2e8f0',
-    ...shadows.sm,
-  },
-  historyCardHeader: {
+  historyRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.borderHairline,
   },
   historyAmount: {
-    fontSize: 16,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 14,
     fontWeight: '800',
-    color: '#0f172a',
+    color: colors.textPrimary,
   },
   historyDate: {
-    fontSize: 11,
-    color: '#64748b',
-    marginTop: 2,
-  },
-  badge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: radius.full,
-  },
-  badgeText: {
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  adminNotes: {
-    fontSize: 11,
-    color: '#475569',
-    marginTop: spacing.xs,
-    paddingTop: spacing.xs,
-    borderTopWidth: 1,
-    borderTopColor: '#f1f5f9',
-  },
-  processedText: {
+    fontFamily: typography.fontFamilies.mono,
     fontSize: 10,
-    color: '#94a3b8',
-    marginTop: 2,
+    color: colors.textMuted,
+  },
+  historyStatusPill: {
+    backgroundColor: colors.pageBg,
+    borderWidth: 1,
+    borderColor: colors.verifiedDefault,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: radii.xs,
+  },
+  historyStatusText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
+    fontWeight: '700',
+    color: colors.verifiedDefault,
   },
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'flex-end',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
   },
   modalContent: {
-    backgroundColor: '#ffffff',
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-    padding: spacing.lg,
-    gap: spacing.sm,
-  },
-  modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: spacing.xs,
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
+    padding: 20,
+    width: '100%',
+    maxWidth: 360,
+    gap: 10,
   },
   modalTitle: {
-    fontSize: 16,
+    fontFamily: typography.fontFamilies.serif,
+    fontSize: 18,
     fontWeight: '800',
-    color: '#0f172a',
+    color: colors.textPrimary,
   },
-  modalBalanceBox: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: '#eff6ff',
-    padding: spacing.md,
-    borderRadius: radius.md,
-    marginBottom: spacing.xs,
-  },
-  modalBalanceLabel: {
+  modalSubtitle: {
+    fontFamily: typography.fontFamilies.sans,
     fontSize: 12,
-    fontWeight: '600',
-    color: '#1e3a8a',
-  },
-  modalBalanceValue: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: '#16a34a',
-  },
-  modalInput: {
-    height: 46,
-    borderWidth: 1,
-    borderColor: '#cbd5e1',
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#0f172a',
+    color: colors.textSecondary,
   },
   modalActions: {
-    marginTop: spacing.md,
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 10,
+    marginTop: 8,
   },
-  confirmWithdrawBtn: {
-    backgroundColor: '#16a34a',
-    height: 46,
-    borderRadius: radius.md,
+  modalCancelBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    minHeight: 44,
+    justifyContent: 'center',
+  },
+  modalCancelText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.textSecondary,
+  },
+  modalSaveBtn: {
+    backgroundColor: colors.accentDefault,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: radii.xs,
+    minHeight: 44,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  confirmWithdrawBtnText: {
-    color: '#ffffff',
-    fontWeight: '800',
-    fontSize: 14,
-  },
-  centered: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: spacing.xl,
-  },
-  loadingText: {
-    marginTop: spacing.sm,
-    fontSize: 13,
-    color: '#64748b',
-    fontWeight: '500',
-  },
-  emptyTitle: {
-    fontSize: 16,
+  modalSaveText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
     fontWeight: '700',
-    color: '#1e293b',
-    marginTop: spacing.md,
-  },
-  emptySubtitle: {
-    fontSize: 13,
-    color: '#64748b',
-    textAlign: 'center',
-    marginTop: 4,
-    maxWidth: 260,
-    lineHeight: 18,
-  },
-  primaryBtn: {
-    marginTop: spacing.lg,
-    backgroundColor: colors.primary,
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: radius.md,
-  },
-  primaryBtnText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#ffffff',
+    color: colors.paperWhite,
   },
 });
