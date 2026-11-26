@@ -8,6 +8,8 @@ import { getFirebaseAuth } from '../../firebase/firebase';
 import { apiClient } from '../../api/client';
 import { useNavigation } from '@react-navigation/native';
 import { AuthNavigationProp } from '../../navigation/types';
+import { colors, radii, typography } from '../../theme/tokens';
+import { ArrowLeft, EnvelopeSimple, Key, ShieldCheck } from 'phosphor-react-native';
 
 const forgotPasswordSchema = z.object({
   email: z.string().min(1, 'Email is required').email('Invalid email format'),
@@ -31,7 +33,7 @@ export default function ForgotPasswordScreen() {
     },
   });
 
-  const onSubmit = async (data: ForgotPasswordFormData) => {
+  const onSendEmailLink = async (data: ForgotPasswordFormData) => {
     setIsPending(true);
     const cleanEmail = data.email.trim();
     try {
@@ -60,92 +62,127 @@ export default function ForgotPasswordScreen() {
     }
   };
 
+  const onSendOtpCode = async (data: ForgotPasswordFormData) => {
+    setIsPending(true);
+    const cleanEmail = data.email.trim();
+    try {
+      await apiClient.requestPasswordResetOtp(cleanEmail);
+      navigation.navigate('OTPVerification', { email: cleanEmail, mode: 'reset' });
+    } catch (err: any) {
+      Alert.alert('Error', err?.message || 'Unable to send verification code.');
+    } finally {
+      setIsPending(false);
+    }
+  };
+
   const goToLogin = () => navigation.navigate('Login');
 
   return (
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
     >
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={goToLogin}
+          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+          accessibilityRole="button"
+          accessibilityLabel="Back to login"
+        >
+          <ArrowLeft size={20} color={colors.textPrimary} weight="bold" />
+          <Text style={styles.backButtonText}>BACK TO LOGIN</Text>
+        </TouchableOpacity>
+
+        {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.logo}>LaptopMitra</Text>
-          <Text style={styles.subtitle}>Reset your password</Text>
+          <View style={styles.badgePill}>
+            <ShieldCheck size={13} color={colors.accentDefault} weight="regular" />
+            <Text style={styles.badgePillText}>SECURITY PROTOCOL // RECOVERY</Text>
+          </View>
+          <Text style={styles.brandTitle}>Reset Password</Text>
+          <Text style={styles.subtitle}>
+            Enter your registered email to receive an instant verification code or reset link.
+          </Text>
         </View>
 
-        <View style={styles.formContainer}>
-          <View style={styles.description}>
-            <Text style={styles.descText}>
-              Enter your email address and we&apos;ll send you a link to reset your password.
-            </Text>
-          </View>
-
+        {/* Form Card */}
+        <View style={styles.card}>
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>Email</Text>
+            <Text style={styles.label}>REGISTERED EMAIL ADDRESS</Text>
             <Controller
               control={control}
               name="email"
               render={({ field: { onChange, onBlur, value } }) => (
-                <TextInput
-                  style={styles.input}
-                  placeholder="you@example.com"
-                  autoCapitalize="none"
-                  autoComplete="email"
-                  keyboardType="email-address"
-                  returnKeyType="go"
-                  onBlur={onBlur}
-                  onChangeText={onChange}
-                  value={value}
-                />
+                <View style={[styles.inputWrapper, errors.email && styles.inputWrapperError]}>
+                  <EnvelopeSimple size={18} color={colors.textMuted} weight="light" style={styles.inputIcon} />
+                  <TextInput
+                    style={styles.input}
+                    placeholder="name@company.com"
+                    placeholderTextColor={colors.textMuted}
+                    autoCapitalize="none"
+                    autoComplete="email"
+                    keyboardType="email-address"
+                    returnKeyType="go"
+                    onBlur={onBlur}
+                    onChangeText={onChange}
+                    value={value}
+                  />
+                </View>
               )}
             />
             {errors.email && <Text style={styles.errorText}>{errors.email.message}</Text>}
           </View>
 
+          {/* Primary Option: 6-Digit OTP */}
           <TouchableOpacity
-            style={[styles.button, isPending && styles.buttonDisabled]}
-            onPress={handleSubmit(onSubmit)}
+            style={[styles.primaryButton, isPending && styles.buttonDisabled]}
+            onPress={handleSubmit(onSendOtpCode)}
             disabled={isPending}
-            activeOpacity={0.8}
+            activeOpacity={0.85}
+            accessibilityRole="button"
           >
             {isPending ? (
-              <ActivityIndicator color="#fff" size="small" />
+              <ActivityIndicator color={colors.paperWhite} size="small" />
             ) : (
-              <Text style={styles.buttonText}>Send Reset Link</Text>
+              <View style={styles.buttonInner}>
+                <Key size={18} color={colors.paperWhite} weight="bold" />
+                <Text style={styles.primaryButtonText}>Send 6-Digit Reset Code</Text>
+              </View>
             )}
           </TouchableOpacity>
 
+          {/* Secondary Option: Email Link */}
           <TouchableOpacity
-            style={[styles.button, { backgroundColor: '#F8FAFC', borderWidth: 1, borderColor: '#1D6FF2', marginTop: 10 }]}
-            onPress={handleSubmit(async (data) => {
-              setIsPending(true);
-              try {
-                await apiClient.requestPasswordResetOtp(data.email.trim());
-                navigation.navigate('OTPVerification', { email: data.email.trim(), mode: 'reset' });
-              } catch (err: any) {
-                Alert.alert('Error', err?.message || 'Unable to send verification code.');
-              } finally {
-                setIsPending(false);
-              }
-            })}
+            style={[styles.secondaryButton, isPending && styles.buttonDisabled]}
+            onPress={handleSubmit(onSendEmailLink)}
             disabled={isPending}
             activeOpacity={0.8}
+            accessibilityRole="button"
           >
-            <Text style={[styles.buttonText, { color: '#1D6FF2' }]}>Send 6-Digit Reset Code</Text>
+            <View style={styles.buttonInner}>
+              <EnvelopeSimple size={18} color={colors.textPrimary} weight="bold" />
+              <Text style={styles.secondaryButtonText}>Send Email Reset Link</Text>
+            </View>
           </TouchableOpacity>
 
           {isSuccess && (
-            <View style={styles.successMessage}>
-              <Text style={styles.successText}>Check your email for the reset link!</Text>
+            <View style={styles.successBanner}>
+              <Text style={styles.successText}>Check your inbox for the password reset instructions.</Text>
             </View>
           )}
-        </View>
 
-        <View style={styles.footer}>
-          <TouchableOpacity onPress={goToLogin} style={styles.link}>
-            <Text style={styles.linkText}>← Back to Login</Text>
-          </TouchableOpacity>
+          {/* Bench Security Info */}
+          <View style={styles.infoBox}>
+            <Text style={styles.infoTitle}>BENCH SECURITY GUARANTEE</Text>
+            <Text style={styles.infoBody}>
+              Reset links and OTP codes expire after 10 minutes. For security, active sessions on untrusted devices are invalidated upon password changes.
+            </Text>
+          </View>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -155,100 +192,184 @@ export default function ForgotPasswordScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: colors.pageBg,
   },
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: 24,
-    paddingVertical: 40,
+    paddingHorizontal: 20,
+    paddingTop: Platform.OS === 'ios' ? 56 : 36,
+    paddingBottom: 40,
     justifyContent: 'center',
   },
-  header: {
+  backButton: {
+    flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 32,
+    gap: 8,
+    marginBottom: 24,
+    minHeight: 44,
+    alignSelf: 'flex-start',
   },
-  logo: {
+  backButtonText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    fontWeight: '600',
+    color: colors.textPrimary,
+    letterSpacing: 0.8,
+  },
+  header: {
+    marginBottom: 24,
+  },
+  badgePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    alignSelf: 'flex-start',
+    backgroundColor: colors.cardBg,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
+    marginBottom: 12,
+  },
+  badgePillText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
+    fontWeight: '700',
+    color: colors.textPrimary,
+    letterSpacing: 0.6,
+  },
+  brandTitle: {
+    fontFamily: typography.fontFamilies.serif,
     fontSize: 32,
     fontWeight: '800',
-    color: '#2563eb',
+    color: colors.textPrimary,
     letterSpacing: -0.5,
+    marginBottom: 6,
   },
   subtitle: {
-    fontSize: 16,
-    color: '#64748b',
-    marginTop: 4,
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 14,
+    color: colors.textSecondary,
+    lineHeight: 20,
   },
-  formContainer: {
-    width: '100%',
-    gap: 20,
-  },
-  description: {
-    marginBottom: 8,
-  },
-  descText: {
-    fontSize: 15,
-    color: '#64748b',
-    textAlign: 'center',
-    lineHeight: 22,
+  card: {
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
+    padding: 20,
+    gap: 16,
   },
   inputGroup: {
     gap: 6,
   },
   label: {
-    fontSize: 14,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
     fontWeight: '600',
-    color: '#1e293b',
+    color: colors.textSecondary,
+    letterSpacing: 0.6,
+  },
+  inputWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 48,
+    borderWidth: 1,
+    borderColor: colors.borderDefault,
+    borderRadius: radii.sm,
+    paddingHorizontal: 12,
+    backgroundColor: colors.pageBg,
+  },
+  inputWrapperError: {
+    borderColor: colors.accentDefault,
+  },
+  inputIcon: {
+    marginRight: 10,
   },
   input: {
-    height: 50,
-    borderWidth: 1,
-    borderColor: '#e2e8f0',
-    borderRadius: 10,
-    paddingHorizontal: 16,
-    fontSize: 16,
-    color: '#1e293b',
-    backgroundColor: '#fff',
+    flex: 1,
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 15,
+    color: colors.textPrimary,
+    paddingVertical: 10,
   },
   errorText: {
-    fontSize: 12,
-    color: '#ef4444',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    color: colors.accentDefault,
   },
-  button: {
-    height: 52,
-    borderRadius: 10,
-    backgroundColor: '#2563eb',
+  primaryButton: {
+    minHeight: 50,
+    borderRadius: radii.sm,
+    backgroundColor: colors.accentDefault,
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 8,
+    marginTop: 4,
+  },
+  secondaryButton: {
+    minHeight: 48,
+    borderRadius: radii.sm,
+    backgroundColor: colors.pageBg,
+    borderWidth: 1,
+    borderColor: colors.borderDefault,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   buttonDisabled: {
-    backgroundColor: '#93c5fd',
+    opacity: 0.5,
   },
-  buttonText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#fff',
+  buttonInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
-  successMessage: {
-    backgroundColor: '#f0fdf4',
-    borderRadius: 8,
+  primaryButtonText: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.paperWhite,
+    letterSpacing: 0.3,
+  },
+  secondaryButtonText: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.textPrimary,
+  },
+  successBanner: {
+    backgroundColor: colors.paperCanvas,
+    borderRadius: radii.sm,
     padding: 12,
+    borderWidth: 1,
+    borderColor: colors.verifiedDefault,
   },
   successText: {
+    fontFamily: typography.fontFamilies.sans,
     fontSize: 13,
-    color: '#16a34a',
+    color: colors.verifiedDefault,
     textAlign: 'center',
   },
-  footer: {
-    marginTop: 32,
+  infoBox: {
+    backgroundColor: colors.pageBg,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
+    padding: 12,
+    gap: 4,
+    marginTop: 4,
   },
-  link: {
-    padding: 4,
+  infoTitle: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
+    fontWeight: '700',
+    color: colors.textMuted,
+    letterSpacing: 0.8,
   },
-  linkText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#2563eb',
-    textAlign: 'center',
+  infoBody: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 12,
+    color: colors.textSecondary,
+    lineHeight: 17,
   },
 });

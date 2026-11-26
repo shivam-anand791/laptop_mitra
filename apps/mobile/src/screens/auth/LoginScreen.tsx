@@ -17,8 +17,19 @@ import { z } from 'zod';
 import { useAuth } from '../../providers/AuthProvider';
 import { useNavigation } from '@react-navigation/native';
 import { AuthNavigationProp } from '../../navigation/types';
-import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, spacing } from '../../theme/tokens';
+import {
+  X,
+  ShieldCheck,
+  EnvelopeSimple,
+  LockSimple,
+  Eye,
+  EyeSlash,
+  WarningCircle,
+  ArrowRight,
+  User,
+  Sparkle,
+} from 'phosphor-react-native';
+import { colors, radius, spacing, typography } from '../../theme/tokens';
 
 const loginSchema = z.object({
   email: z.string().min(1, 'Email is required').email('Invalid email format'),
@@ -68,28 +79,25 @@ export default function LoginScreen() {
               text: 'Resend email',
               onPress: () => {
                 void sendVerificationEmail().then(
-                  (result) =>
-                    Alert.alert(
-                      result.alreadyVerified ? 'Email verified' : 'Email sent',
-                      result.alreadyVerified
-                        ? 'Your email is already verified.'
-                        : 'Check your inbox for the new link.',
-                    ),
-                  (error: unknown) =>
-                    Alert.alert(
-                      'Could not send email',
-                      error instanceof Error ? error.message : 'Please try again later.',
-                    ),
+                  () => Alert.alert('Sent', 'Verification link sent to ' + (currentUser.email || data.email)),
+                  (err: any) => Alert.alert('Error', err?.message || 'Could not resend email'),
                 );
               },
             },
           ],
         );
       }
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Invalid credentials. Please try again.';
-      setAuthError(message);
-      Alert.alert('Login Failed', message);
+    } catch (err: any) {
+      const code = err?.code || '';
+      let msg = 'Failed to sign in. Please check your credentials.';
+      if (code === 'auth/user-not-found' || code === 'auth/wrong-password' || code === 'auth/invalid-credential') {
+        msg = 'Incorrect email or password. Please try again or reset your password.';
+      } else if (code === 'auth/too-many-requests') {
+        msg = 'Too many failed attempts. Please try again later or reset your password.';
+      } else if (err?.message) {
+        msg = err.message;
+      }
+      setAuthError(msg);
     } finally {
       setIsPending(false);
     }
@@ -122,7 +130,6 @@ export default function LoginScreen() {
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
     >
       <ScrollView
         contentContainerStyle={styles.scrollContent}
@@ -134,20 +141,21 @@ export default function LoginScreen() {
             style={styles.dismissButton}
             onPress={() => navigation.goBack()}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+            accessibilityRole="button"
             accessibilityLabel="Close and return to browsing"
           >
-            <Ionicons name="close" size={22} color={colors.textSecondary} />
+            <X size={20} color={colors.textPrimary} weight="bold" />
           </TouchableOpacity>
         )}
 
-        {/* Brand Header */}
+        {/* Brand & Security Header */}
         <View style={styles.header}>
           <View style={styles.badgePill}>
-            <Ionicons name="shield-checkmark" size={13} color={colors.primary} />
-            <Text style={styles.badgePillText}>Certified Tech Retail</Text>
+            <ShieldCheck size={13} color={colors.accentDefault} weight="regular" />
+            <Text style={styles.badgePillText}>BENCH ACCESS • ENCRYPTED SESSION</Text>
           </View>
           <Text style={styles.brandTitle}>LaptopMitra</Text>
-          <Text style={styles.subtitle}>Welcome Back! Enter your details to sign in.</Text>
+          <Text style={styles.subtitle}>Enter your credentials to access your verified orders.</Text>
         </View>
 
         {/* Form Card */}
@@ -155,13 +163,13 @@ export default function LoginScreen() {
           <View style={styles.formContainer}>
             {/* Email Field */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Email Address</Text>
+              <Text style={styles.label}>EMAIL ADDRESS</Text>
               <Controller
                 control={control}
                 name="email"
                 render={({ field: { onChange, onBlur, value } }) => (
                   <View style={[styles.inputWrapper, errors.email && styles.inputWrapperError]}>
-                    <Ionicons name="mail-outline" size={18} color={colors.textMuted} style={styles.inputIcon} />
+                    <EnvelopeSimple size={18} color={colors.textMuted} weight="light" style={styles.inputIcon} />
                     <TextInput
                       style={styles.input}
                       placeholder="name@company.com"
@@ -184,7 +192,7 @@ export default function LoginScreen() {
             {/* Password Field */}
             <View style={styles.inputGroup}>
               <View style={styles.inputRow}>
-                <Text style={styles.label}>Password</Text>
+                <Text style={styles.label}>PASSWORD</Text>
                 <TouchableOpacity onPress={goToForgotPassword} style={styles.forgotLink} disabled={isBusy}>
                   <Text style={styles.forgotText}>Forgot password?</Text>
                 </TouchableOpacity>
@@ -194,7 +202,7 @@ export default function LoginScreen() {
                 name="password"
                 render={({ field: { onChange, onBlur, value } }) => (
                   <View style={[styles.inputWrapper, errors.password && styles.inputWrapperError]}>
-                    <Ionicons name="lock-closed-outline" size={18} color={colors.textMuted} style={styles.inputIcon} />
+                    <LockSimple size={18} color={colors.textMuted} weight="light" style={styles.inputIcon} />
                     <TextInput
                       style={styles.input}
                       placeholder="••••••••"
@@ -214,11 +222,11 @@ export default function LoginScreen() {
                       hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                       disabled={isBusy}
                     >
-                      <Ionicons
-                        name={showPassword ? 'eye-off-outline' : 'eye-outline'}
-                        size={18}
-                        color={colors.textMuted}
-                      />
+                      {showPassword ? (
+                        <EyeSlash size={18} color={colors.textMuted} weight="light" />
+                      ) : (
+                        <Eye size={18} color={colors.textMuted} weight="light" />
+                      )}
                     </TouchableOpacity>
                   </View>
                 )}
@@ -229,80 +237,87 @@ export default function LoginScreen() {
             {/* API Error Box */}
             {authError ? (
               <View style={styles.apiError}>
-                <Ionicons name="alert-circle" size={18} color={colors.danger} />
+                <WarningCircle size={18} color={colors.danger} weight="fill" />
                 <Text style={styles.apiErrorText}>{authError}</Text>
               </View>
             ) : null}
 
-            {/* Primary Login Button */}
+            {/* Primary Login Button (44pt+ touch target) */}
             <TouchableOpacity
               style={[styles.primaryButton, isBusy && styles.buttonDisabled]}
               onPress={handleSubmit(onSubmit)}
               disabled={isBusy}
               activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityLabel="Sign in to your account"
             >
               {isPending ? (
                 <ActivityIndicator color="#FFFFFF" size="small" />
               ) : (
-                <Text style={styles.primaryButtonText}>Sign In →</Text>
+                <View style={styles.btnContentRow}>
+                  <Text style={styles.primaryButtonText}>SIGN IN TO BENCH</Text>
+                  <ArrowRight size={14} color="#FFFFFF" weight="bold" />
+                </View>
               )}
             </TouchableOpacity>
 
-            {/* Divider */}
             <View style={styles.divider}>
               <View style={styles.dividerLine} />
               <Text style={styles.dividerText}>OR</Text>
               <View style={styles.dividerLine} />
             </View>
 
-            {/* Guest Login */}
+            {/* Guest Browsing Button */}
             <TouchableOpacity
-              style={[styles.guestButton, isBusy && styles.buttonDisabled]}
+              style={styles.guestButton}
               onPress={continueAsGuest}
               disabled={isBusy}
-              activeOpacity={0.85}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel="Continue as guest"
             >
-              {isGuestPending ? (
-                <ActivityIndicator color={colors.primary} size="small" />
-              ) : (
-                <View style={styles.guestButtonContent}>
-                  <Ionicons name="person-outline" size={16} color={colors.primary} />
-                  <Text style={styles.guestButtonText}>Continue as Guest</Text>
-                </View>
-              )}
+              <View style={styles.guestButtonContent}>
+                <User size={16} color={colors.textPrimary} weight="light" />
+                <Text style={styles.guestButtonText}>Continue as Guest</Text>
+              </View>
             </TouchableOpacity>
 
-            {/* Quick Fill Demo Helper */}
-            <TouchableOpacity
-              style={styles.demoButton}
-              onPress={fillDemo}
-              disabled={isBusy}
-              activeOpacity={0.7}
-            >
-              <Ionicons name="flash-outline" size={14} color="#D97706" />
-              <Text style={styles.demoButtonText}>Quick Fill Demo Account</Text>
-            </TouchableOpacity>
+            {/* Dev Demo Fill */}
+            {__DEV__ && (
+              <TouchableOpacity
+                style={styles.demoButton}
+                onPress={fillDemo}
+                activeOpacity={0.8}
+                hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+              >
+                <Sparkle size={13} color={colors.accentDefault} weight="regular" />
+                <Text style={styles.demoButtonText}>Auto-fill Customer Demo Account</Text>
+              </TouchableOpacity>
+            )}
           </View>
         </View>
 
-        {/* Footer Links */}
+        {/* Footer Navigation Link */}
         <View style={styles.footer}>
-          <Text style={styles.footerText}>Don&apos;t have an account? </Text>
-          <TouchableOpacity onPress={goToRegister} disabled={isBusy}>
-            <Text style={styles.linkText}>Create free account →</Text>
+          <Text style={styles.footerText}>New to LaptopMitra?</Text>
+          <TouchableOpacity onPress={goToRegister} disabled={isBusy} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+            <Text style={styles.linkText}>Create Account →</Text>
           </TouchableOpacity>
         </View>
 
-        {/* Trust Badges */}
+        {/* Security & Warranty Assurance */}
         <View style={styles.trustBadges}>
           <View style={styles.trustBadgeItem}>
-            <Ionicons name="shield-checkmark-outline" size={13} color="#16A34A" />
-            <Text style={styles.trustBadgeText}>32-Point Quality Certified</Text>
+            <ShieldCheck size={13} color={colors.verifiedDefault} weight="regular" />
+            <Text style={styles.trustBadgeText}>50-Point Inspection</Text>
           </View>
           <Text style={styles.trustBadgeDot}>•</Text>
           <View style={styles.trustBadgeItem}>
-            <Ionicons name="lock-closed-outline" size={13} color={colors.textMuted} />
-            <Text style={styles.trustBadgeText}>256-Bit SSL Encrypted</Text>
+            <Text style={styles.trustBadgeText}>6-Month Warranty</Text>
+          </View>
+          <Text style={styles.trustBadgeDot}>•</Text>
+          <View style={styles.trustBadgeItem}>
+            <Text style={styles.trustBadgeText}>7-Day Replacement</Text>
           </View>
         </View>
       </ScrollView>
@@ -313,70 +328,75 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.pageBg,
+    backgroundColor: colors.bgCanvas,
   },
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.xxl,
-    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
+    paddingTop: 36,
+    paddingBottom: 40,
   },
   dismissButton: {
-    alignSelf: 'flex-start',
-    padding: spacing.xs,
-    marginBottom: spacing.md,
+    alignSelf: 'flex-end',
+    width: 36,
+    height: 36,
+    borderRadius: radius.xs,
     backgroundColor: colors.cardBg,
-    borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.cardBorder,
+    borderColor: colors.borderDefault,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: spacing.sm,
   },
   header: {
     alignItems: 'center',
-    marginBottom: spacing.xl,
+    marginBottom: spacing.lg,
   },
   badgePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    backgroundColor: '#EFF6FF',
-    borderRadius: 999,
+    gap: 5,
+    backgroundColor: colors.accentSubtle,
     borderWidth: 1,
-    borderColor: '#BFDBFE',
-    marginBottom: spacing.xs,
+    borderColor: colors.accentDefault,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: radius.xs,
+    marginBottom: spacing.xs + 2,
   },
   badgePillText: {
-    fontSize: 11,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 8,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.accentDefault,
+    letterSpacing: 0.5,
   },
   brandTitle: {
+    fontFamily: typography.fontFamilies.serif,
     fontSize: 28,
-    fontWeight: '900',
-    color: colors.navy,
+    fontWeight: '700',
+    color: colors.textPrimary,
     letterSpacing: -0.5,
   },
   subtitle: {
-    fontSize: 13,
-    color: colors.textSecondary,
-    marginTop: 4,
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 12,
+    color: colors.textMuted,
     textAlign: 'center',
-    paddingHorizontal: spacing.md,
+    marginTop: 4,
   },
   card: {
     backgroundColor: colors.cardBg,
-    borderRadius: radius.xl,
+    borderRadius: radius.sm, // 4px
     borderWidth: 1,
-    borderColor: colors.cardBorder,
-    padding: spacing.xl,
+    borderColor: colors.borderDefault,
+    padding: spacing.lg,
   },
   formContainer: {
-    width: '100%',
-    gap: 16,
+    gap: 14,
   },
   inputGroup: {
-    gap: 6,
+    gap: 4,
   },
   inputRow: {
     flexDirection: 'row',
@@ -384,20 +404,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   label: {
-    fontSize: 12,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
     fontWeight: '700',
     color: colors.textPrimary,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: 0.4,
   },
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: 48,
+    height: 44, // 44pt touch target
     borderWidth: 1,
-    borderColor: colors.cardBorder,
-    borderRadius: radius.md,
-    backgroundColor: '#FAF6EF',
+    borderColor: colors.borderDefault,
+    borderRadius: radius.xs,
+    backgroundColor: colors.bgCanvas,
     paddingHorizontal: 12,
   },
   inputWrapperError: {
@@ -410,14 +430,16 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     height: '100%',
-    fontSize: 14,
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 13,
     color: colors.textPrimary,
   },
   eyeButton: {
-    padding: 4,
+    padding: 6,
   },
   errorText: {
-    fontSize: 11,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
     color: colors.danger,
     marginTop: 2,
   },
@@ -425,9 +447,10 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   forgotText: {
-    fontSize: 12,
-    color: colors.primary,
-    fontWeight: '600',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
+    fontWeight: '700',
+    color: colors.accentDefault,
   },
   apiError: {
     flexDirection: 'row',
@@ -436,30 +459,38 @@ const styles = StyleSheet.create({
     backgroundColor: '#FEF2F2',
     borderColor: '#FECACA',
     borderWidth: 1,
-    borderRadius: radius.md,
-    padding: 12,
+    borderRadius: radius.xs,
+    padding: 10,
   },
   apiErrorText: {
     flex: 1,
-    fontSize: 12,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
     color: colors.dangerText,
-    fontWeight: '500',
+    fontWeight: '600',
   },
   primaryButton: {
-    height: 48,
-    borderRadius: radius.md,
-    backgroundColor: colors.primary,
+    height: 44, // 44pt
+    borderRadius: radius.xs,
+    backgroundColor: colors.accentDefault,
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 4,
+  },
+  btnContentRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   buttonDisabled: {
     opacity: 0.6,
   },
   primaryButtonText: {
-    fontSize: 14,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
     fontWeight: '700',
     color: '#FFFFFF',
+    letterSpacing: 0.5,
   },
   divider: {
     flexDirection: 'row',
@@ -470,19 +501,20 @@ const styles = StyleSheet.create({
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: colors.cardBorder,
+    backgroundColor: colors.borderHairline,
   },
   dividerText: {
+    fontFamily: typography.fontFamilies.mono,
     color: colors.textMuted,
-    fontSize: 11,
+    fontSize: 9,
     fontWeight: '700',
   },
   guestButton: {
-    height: 46,
+    height: 44, // 44pt
     borderWidth: 1,
-    borderColor: colors.primary,
-    borderRadius: radius.md,
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.borderDefault,
+    borderRadius: radius.xs,
+    backgroundColor: colors.cardBg,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -492,47 +524,52 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   guestButtonText: {
-    fontSize: 14,
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 13,
     fontWeight: '600',
-    color: colors.primary,
+    color: colors.textPrimary,
   },
   demoButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    height: 40,
-    backgroundColor: '#FAF6EF',
+    height: 36,
+    backgroundColor: colors.bgCanvas,
     borderWidth: 1,
-    borderColor: colors.cardBorder,
-    borderRadius: radius.md,
+    borderColor: colors.borderHairline,
+    borderRadius: radius.xs,
   },
   demoButtonText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.textSecondary,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
+    fontWeight: '700',
+    color: colors.accentDefault,
+    letterSpacing: 0.3,
   },
   footer: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: spacing.xl,
-    gap: 4,
+    marginTop: spacing.lg,
+    gap: 6,
   },
   footerText: {
-    fontSize: 13,
-    color: colors.textSecondary,
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 12,
+    color: colors.textMuted,
   },
   linkText: {
-    fontSize: 13,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.accentDefault,
   },
   trustBadges: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: 6,
     marginTop: spacing.lg,
   },
   trustBadgeItem: {
@@ -541,12 +578,13 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   trustBadgeText: {
-    fontSize: 11,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
     color: colors.textMuted,
-    fontWeight: '500',
+    fontWeight: '600',
   },
   trustBadgeDot: {
     color: colors.textMuted,
-    fontSize: 11,
+    fontSize: 9,
   },
 });

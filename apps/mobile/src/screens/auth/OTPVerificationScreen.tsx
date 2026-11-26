@@ -1,18 +1,30 @@
 import { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, KeyboardAvoidingView, Platform, ScrollView, ActivityIndicator } from 'react-native';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  ActivityIndicator,
+} from 'react-native';
 import { useRoute, useNavigation, RouteProp } from '@react-navigation/native';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { ArrowLeft, ShieldCheck, ArrowRight, ArrowCounterClockwise } from 'phosphor-react-native';
 import { AuthStackParamList, AuthNavigationProp } from '../../navigation/types';
 import { apiClient } from '../../api/client';
+import { colors, radius, spacing, typography } from '../../theme/tokens';
 
 const otpSchema = z.object({
-  otp: z.string().length(6, 'OTP must be 6 digits'),
+  otp: z.string().length(6, 'Verification code must be exactly 6 digits'),
 });
 
 type OTPFormData = z.infer<typeof otpSchema>;
-
 type OTPVerificationRouteProp = RouteProp<AuthStackParamList, 'OTPVerification'>;
 
 export default function OTPVerificationScreen() {
@@ -43,8 +55,8 @@ export default function OTPVerificationScreen() {
         await apiClient.verifyEmailOtp(data.otp);
         Alert.alert(
           'Email Verified',
-          'Your email address has been verified successfully.',
-          [{ text: 'Continue', onPress: () => navigation.navigate('Login') }],
+          'Your email address has been verified successfully on the Certified Bench.',
+          [{ text: 'Continue to Sign In', onPress: () => navigation.navigate('Login') }],
         );
       }
     } catch (err: any) {
@@ -62,7 +74,7 @@ export default function OTPVerificationScreen() {
       } else {
         await apiClient.requestEmailVerificationOtp();
       }
-      Alert.alert('Code Dispatched', 'A new 6-digit code has been sent to your email.');
+      Alert.alert('Code Dispatched', 'A new 6-digit verification code has been dispatched to your email.');
     } catch (err: any) {
       Alert.alert('Unable to Resend', err?.message || 'Please wait before requesting another code.');
     } finally {
@@ -75,44 +87,61 @@ export default function OTPVerificationScreen() {
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        <TouchableOpacity
+          onPress={goBack}
+          style={styles.backButton}
+          activeOpacity={0.8}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+        >
+          <ArrowLeft size={18} color={colors.textPrimary} weight="light" />
+          <Text style={styles.backText}>BACK</Text>
+        </TouchableOpacity>
+
+        {/* Brand & Security Header */}
         <View style={styles.header}>
-          <TouchableOpacity onPress={goBack} style={styles.backButton}>
-            <Text style={styles.backText}>← Back</Text>
-          </TouchableOpacity>
+          <View style={styles.badgePill}>
+            <ShieldCheck size={13} color={colors.accentDefault} weight="regular" />
+            <Text style={styles.badgePillText}>2FA VERIFICATION CODE • 10-MIN TTL</Text>
+          </View>
           <Text style={styles.logo}>LaptopMitra</Text>
-          <Text style={styles.subtitle}>Verify your identity</Text>
+          <Text style={styles.subtitle}>Enter the 6-digit bench authorization code.</Text>
         </View>
 
-        <View style={styles.formContainer}>
+        <View style={styles.card}>
           <View style={styles.description}>
             <Text style={styles.descText}>
-              We&apos;ve sent a 6-digit code to <Text style={styles.emailText}>{email}</Text>
+              We have dispatched a 6-digit authorization code to:
             </Text>
-            <Text style={styles.modeText}>Mode: {mode}</Text>
+            <Text style={styles.emailText}>{email}</Text>
           </View>
 
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>Enter OTP</Text>
+            <Text style={styles.label}>6-DIGIT CODE</Text>
             <Controller
               control={control}
               name="otp"
               render={({ field: { onChange, onBlur, value } }) => (
-                <TextInput
-                  style={[styles.input, styles.otpInput]}
-                  placeholder="123456"
-                  autoCapitalize="none"
-                  autoComplete="one-time-code"
-                  keyboardType="numeric"
-                  maxLength={6}
-                  returnKeyType="go"
-                  onBlur={onBlur}
-                  onChangeText={onChange}
-                  value={value}
-                />
+                <View style={[styles.inputWrapper, errors.otp && styles.inputWrapperError]}>
+                  <TextInput
+                    style={styles.otpInput}
+                    placeholder="000000"
+                    placeholderTextColor={colors.textMuted}
+                    autoCapitalize="none"
+                    autoComplete="one-time-code"
+                    keyboardType="numeric"
+                    maxLength={6}
+                    returnKeyType="go"
+                    onBlur={onBlur}
+                    onChangeText={onChange}
+                    value={value}
+                    onSubmitEditing={handleSubmit(onSubmit)}
+                  />
+                </View>
               )}
             />
             {errors.otp && <Text style={styles.errorText}>{errors.otp.message}</Text>}
@@ -122,27 +151,38 @@ export default function OTPVerificationScreen() {
             style={[styles.button, isSubmitting && styles.buttonDisabled]}
             onPress={handleSubmit(onSubmit)}
             disabled={isSubmitting}
-            activeOpacity={0.8}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+            accessibilityLabel="Verify authorization code"
           >
             {isSubmitting ? (
-              <ActivityIndicator color="#fff" size="small" />
+              <ActivityIndicator color="#FFFFFF" size="small" />
             ) : (
-              <Text style={styles.buttonText}>Verify</Text>
+              <View style={styles.btnContentRow}>
+                <Text style={styles.buttonText}>VERIFY & AUTHORIZE</Text>
+                <ArrowRight size={14} color="#FFFFFF" weight="bold" />
+              </View>
             )}
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={resendOTP} disabled={isResending} style={styles.resendContainer}>
-            <Text style={styles.resendText}>Didn&apos;t receive the code? </Text>
+          <TouchableOpacity
+            onPress={resendOTP}
+            disabled={isResending}
+            style={styles.resendContainer}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          >
+            <ArrowCounterClockwise size={13} color={colors.accentDefault} weight="regular" />
+            <Text style={styles.resendText}>Didn&apos;t receive code?</Text>
             <Text style={[styles.resendLink, isResending && { opacity: 0.5 }]}>
-              {isResending ? 'Resending...' : 'Resend OTP'}
+              {isResending ? 'Sending...' : 'Resend Code'}
             </Text>
           </TouchableOpacity>
+        </View>
 
-          <View style={styles.note}>
-            <Text style={styles.noteText}>
-              Codes are valid for 10 minutes. If you do not see the message, please check your spam or junk folder.
-            </Text>
-          </View>
+        <View style={styles.note}>
+          <Text style={styles.noteText}>
+            Bench codes are valid for 10 minutes. If not visible in your inbox, please check your spam folder.
+          </Text>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -152,135 +192,176 @@ export default function OTPVerificationScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: colors.bgCanvas,
   },
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: 24,
-    paddingVertical: 40,
-    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
+    paddingVertical: 36,
+  },
+  backButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: spacing.md,
+    alignSelf: 'flex-start',
+  },
+  backText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
+    fontWeight: '700',
+    color: colors.textPrimary,
+    letterSpacing: 0.5,
   },
   header: {
     alignItems: 'center',
-    marginBottom: 32,
+    marginBottom: spacing.lg,
   },
-  backButton: {
-    alignSelf: 'flex-start',
-    marginBottom: 16,
-    paddingVertical: 8,
+  badgePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: colors.accentSubtle,
+    borderWidth: 1,
+    borderColor: colors.accentDefault,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: radius.xs,
+    marginBottom: spacing.xs + 2,
   },
-  backText: {
-    fontSize: 14,
-    color: '#64748b',
-    fontWeight: '500',
+  badgePillText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 8,
+    fontWeight: '700',
+    color: colors.accentDefault,
+    letterSpacing: 0.5,
   },
   logo: {
-    fontSize: 32,
-    fontWeight: '800',
-    color: '#2563eb',
+    fontFamily: typography.fontFamilies.serif,
+    fontSize: 28,
+    fontWeight: '700',
+    color: colors.textPrimary,
     letterSpacing: -0.5,
   },
   subtitle: {
-    fontSize: 16,
-    color: '#64748b',
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 12,
+    color: colors.textMuted,
     marginTop: 4,
   },
-  formContainer: {
-    width: '100%',
-    gap: 20,
+  card: {
+    backgroundColor: colors.cardBg,
+    borderRadius: radius.sm, // 4px
+    borderWidth: 1,
+    borderColor: colors.borderDefault,
+    padding: spacing.lg,
+    gap: 16,
   },
   description: {
     alignItems: 'center',
-    marginBottom: 8,
+    gap: 4,
   },
   descText: {
-    fontSize: 15,
-    color: '#64748b',
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 12,
+    color: colors.textSecondary,
     textAlign: 'center',
-    lineHeight: 22,
   },
   emailText: {
-    fontWeight: '600',
-    color: '#1e293b',
-  },
-  modeText: {
+    fontFamily: typography.fontFamilies.mono,
     fontSize: 12,
-    color: '#94a3b8',
-    marginTop: 4,
+    fontWeight: '700',
+    color: colors.textPrimary,
   },
   inputGroup: {
-    gap: 6,
+    gap: 4,
   },
   label: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#1e293b',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
+    fontWeight: '700',
+    color: colors.textPrimary,
+    letterSpacing: 0.4,
   },
-  input: {
-    height: 50,
+  inputWrapper: {
+    height: 48, // 48pt
     borderWidth: 1,
-    borderColor: '#e2e8f0',
-    borderRadius: 10,
-    paddingHorizontal: 16,
-    fontSize: 16,
-    color: '#1e293b',
-    backgroundColor: '#fff',
-    textAlign: 'center',
+    borderColor: colors.borderDefault,
+    borderRadius: radius.xs,
+    backgroundColor: colors.bgCanvas,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  inputWrapperError: {
+    borderColor: colors.danger,
+    backgroundColor: '#FEF2F2',
   },
   otpInput: {
-    letterSpacing: 8,
-    fontSize: 24,
-    fontWeight: '600',
+    width: '100%',
+    height: '100%',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 22,
+    fontWeight: '700',
+    color: colors.textPrimary,
+    textAlign: 'center',
+    letterSpacing: 10,
   },
   errorText: {
-    fontSize: 12,
-    color: '#ef4444',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
+    color: colors.danger,
+    marginTop: 2,
     textAlign: 'center',
   },
   button: {
-    height: 52,
-    borderRadius: 10,
-    backgroundColor: '#2563eb',
+    height: 44, // 44pt
+    borderRadius: radius.xs,
+    backgroundColor: colors.accentDefault,
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 8,
+  },
+  btnContentRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   buttonDisabled: {
     opacity: 0.6,
   },
   buttonText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#fff',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    letterSpacing: 0.5,
   },
   resendContainer: {
     flexDirection: 'row',
-    justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 16,
-    gap: 4,
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 4,
   },
   resendText: {
-    fontSize: 14,
-    color: '#64748b',
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 11,
+    color: colors.textMuted,
   },
   resendLink: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#2563eb',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.accentDefault,
   },
   note: {
-    marginTop: 24,
-    padding: 12,
-    backgroundColor: '#fef3c7',
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#fcd34d',
+    marginTop: spacing.lg,
+    paddingHorizontal: spacing.sm,
   },
   noteText: {
-    fontSize: 12,
-    color: '#92400e',
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 11,
+    color: colors.textMuted,
     textAlign: 'center',
-    lineHeight: 18,
+    lineHeight: 16,
   },
 });

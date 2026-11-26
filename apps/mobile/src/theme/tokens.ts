@@ -132,6 +132,10 @@ export const colors = {
   infoText: benchTokens.tealDefault,
   infoLight: benchTokens.tealSubtle,
   infoBorder: benchTokens.tealBorder,
+
+  // Semantic Certified Bench additions
+  paperWhite: '#FFFFFF',
+  paperCanvas: benchTokens.paperCanvas,
 } as const;
 
 export const spacing = {
@@ -158,6 +162,8 @@ export const radius = {
   xxl: 24,
   full: 9999,
 } as const;
+
+export const radii = radius;
 
 export const fontFamilies = {
   frauncesBold: 'Fraunces_700Bold',

@@ -8,6 +8,8 @@ import { confirmPasswordReset, verifyPasswordResetCode } from 'firebase/auth';
 import { getFirebaseAuth } from '../../firebase/firebase';
 import { apiClient } from '../../api/client';
 import { AuthStackParamList, AuthNavigationProp } from '../../navigation/types';
+import { colors, radii, typography } from '../../theme/tokens';
+import { ArrowLeft, CheckCircle, Eye, EyeSlash, LockSimple, ShieldCheck } from 'phosphor-react-native';
 
 const resetPasswordSchema = z.object({
   newPassword: z
@@ -33,10 +35,13 @@ export default function ResetPasswordScreen() {
   const { token } = route.params;
   const [isPending, setIsPending] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const {
     control,
     handleSubmit,
+    watch,
     formState: { errors },
   } = useForm<ResetPasswordFormData>({
     resolver: zodResolver(resetPasswordSchema),
@@ -45,6 +50,14 @@ export default function ResetPasswordScreen() {
       confirmPassword: '',
     },
   });
+
+  const newPasswordValue = watch('newPassword') || '';
+
+  const requirements = [
+    { label: '8+ CHARACTERS', met: newPasswordValue.length >= 8 },
+    { label: 'UPPER & LOWER CASE', met: /[a-z]/.test(newPasswordValue) && /[A-Z]/.test(newPasswordValue) },
+    { label: 'NUMBER & SPECIAL CHAR (@$!%*?&)', met: /[0-9]/.test(newPasswordValue) && /[@$!%*?&]/.test(newPasswordValue) },
+  ];
 
   const onSubmit = async (data: ResetPasswordFormData) => {
     setIsPending(true);
@@ -86,58 +99,106 @@ export default function ResetPasswordScreen() {
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
     >
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => navigation.navigate('Login')}
+          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+          accessibilityRole="button"
+          accessibilityLabel="Back to login"
+        >
+          <ArrowLeft size={20} color={colors.textPrimary} weight="bold" />
+          <Text style={styles.backButtonText}>BACK TO LOGIN</Text>
+        </TouchableOpacity>
+
+        {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.logo}>LaptopMitra</Text>
-          <Text style={styles.subtitle}>Set new password</Text>
+          <View style={styles.badgePill}>
+            <ShieldCheck size={13} color={colors.accentDefault} weight="regular" />
+            <Text style={styles.badgePillText}>CREDENTIAL UPDATE // BENCH VAULT</Text>
+          </View>
+          <Text style={styles.brandTitle}>Set New Password</Text>
+          <Text style={styles.subtitle}>
+            Enter your new credentials below to restore authorized access to your account.
+          </Text>
         </View>
 
-        <View style={styles.formContainer}>
-          <View style={styles.description}>
-            <Text style={styles.descText}>
-              Enter your new password below. Make sure it&apos;s different from your previous password.
-            </Text>
-          </View>
-
+        {/* Form Card */}
+        <View style={styles.card}>
+          {/* New Password */}
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>New Password</Text>
+            <Text style={styles.label}>NEW PASSWORD</Text>
             <Controller
               control={control}
               name="newPassword"
               render={({ field: { onChange, onBlur, value } }) => (
-                <TextInput
-                  style={styles.input}
-                  placeholder="••••••••"
-                  secureTextEntry
-                  autoComplete="new-password"
-                  returnKeyType="next"
-                  onBlur={onBlur}
-                  onChangeText={onChange}
-                  value={value}
-                />
+                <View style={[styles.inputWrapper, errors.newPassword && styles.inputWrapperError]}>
+                  <LockSimple size={18} color={colors.textMuted} weight="light" style={styles.inputIcon} />
+                  <TextInput
+                    style={styles.input}
+                    placeholder="••••••••••••"
+                    placeholderTextColor={colors.textMuted}
+                    secureTextEntry={!showPassword}
+                    autoComplete="new-password"
+                    returnKeyType="next"
+                    onBlur={onBlur}
+                    onChangeText={onChange}
+                    value={value}
+                  />
+                  <TouchableOpacity
+                    onPress={() => setShowPassword(!showPassword)}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    style={styles.eyeButton}
+                  >
+                    {showPassword ? (
+                      <EyeSlash size={18} color={colors.textMuted} weight="regular" />
+                    ) : (
+                      <Eye size={18} color={colors.textMuted} weight="regular" />
+                    )}
+                  </TouchableOpacity>
+                </View>
               )}
             />
             {errors.newPassword && <Text style={styles.errorText}>{errors.newPassword.message}</Text>}
           </View>
 
+          {/* Confirm Password */}
           <View style={styles.inputGroup}>
-            <Text style={styles.label}>Confirm New Password</Text>
+            <Text style={styles.label}>CONFIRM NEW PASSWORD</Text>
             <Controller
               control={control}
               name="confirmPassword"
               render={({ field: { onChange, onBlur, value } }) => (
-                <TextInput
-                  style={styles.input}
-                  placeholder="••••••••"
-                  secureTextEntry
-                  autoComplete="new-password"
-                  returnKeyType="go"
-                  onBlur={onBlur}
-                  onChangeText={onChange}
-                  value={value}
-                />
+                <View style={[styles.inputWrapper, errors.confirmPassword && styles.inputWrapperError]}>
+                  <LockSimple size={18} color={colors.textMuted} weight="light" style={styles.inputIcon} />
+                  <TextInput
+                    style={styles.input}
+                    placeholder="••••••••••••"
+                    placeholderTextColor={colors.textMuted}
+                    secureTextEntry={!showConfirmPassword}
+                    autoComplete="new-password"
+                    returnKeyType="go"
+                    onBlur={onBlur}
+                    onChangeText={onChange}
+                    value={value}
+                  />
+                  <TouchableOpacity
+                    onPress={() => setShowConfirmPassword(!showConfirmPassword)}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    style={styles.eyeButton}
+                  >
+                    {showConfirmPassword ? (
+                      <EyeSlash size={18} color={colors.textMuted} weight="regular" />
+                    ) : (
+                      <Eye size={18} color={colors.textMuted} weight="regular" />
+                    )}
+                  </TouchableOpacity>
+                </View>
               )}
             />
             {errors.confirmPassword && (
@@ -145,29 +206,40 @@ export default function ResetPasswordScreen() {
             )}
           </View>
 
-          <View style={styles.passwordHint}>
-            <Text style={styles.hintText}>• At least 8 characters</Text>
-            <Text style={styles.hintText}>• One uppercase letter</Text>
-            <Text style={styles.hintText}>• One lowercase letter</Text>
-            <Text style={styles.hintText}>• One number</Text>
-            <Text style={styles.hintText}>• One special character (@$!%*?&)</Text>
+          {/* Password Bench Checklist */}
+          <View style={styles.checklistCard}>
+            <Text style={styles.checklistTitle}>BENCH PASSWORD CRITERIA</Text>
+            {requirements.map((req, idx) => (
+              <View key={idx} style={styles.checklistItem}>
+                <CheckCircle
+                  size={14}
+                  color={req.met ? colors.verifiedDefault : colors.textMuted}
+                  weight={req.met ? 'fill' : 'light'}
+                />
+                <Text style={[styles.checklistText, req.met && styles.checklistTextMet]}>
+                  {req.label}
+                </Text>
+              </View>
+            ))}
           </View>
 
+          {/* Submit Button */}
           <TouchableOpacity
-            style={[styles.button, isPending && styles.buttonDisabled]}
+            style={[styles.primaryButton, isPending && styles.buttonDisabled]}
             onPress={handleSubmit(onSubmit)}
             disabled={isPending}
-            activeOpacity={0.8}
+            activeOpacity={0.85}
+            accessibilityRole="button"
           >
             {isPending ? (
-              <ActivityIndicator color="#fff" size="small" />
+              <ActivityIndicator color={colors.paperWhite} size="small" />
             ) : (
-              <Text style={styles.buttonText}>Reset Password</Text>
+              <Text style={styles.primaryButtonText}>Update Password & Authorize</Text>
             )}
           </TouchableOpacity>
 
           {isSuccess && (
-            <View style={styles.successMessage}>
+            <View style={styles.successBanner}>
               <Text style={styles.successText}>Password updated! Redirecting to login...</Text>
             </View>
           )}
@@ -180,99 +252,179 @@ export default function ResetPasswordScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: colors.pageBg,
   },
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: 24,
-    paddingVertical: 40,
+    paddingHorizontal: 20,
+    paddingTop: Platform.OS === 'ios' ? 56 : 36,
+    paddingBottom: 40,
     justifyContent: 'center',
   },
-  header: {
+  backButton: {
+    flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 32,
+    gap: 8,
+    marginBottom: 24,
+    minHeight: 44,
+    alignSelf: 'flex-start',
   },
-  logo: {
+  backButtonText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    fontWeight: '600',
+    color: colors.textPrimary,
+    letterSpacing: 0.8,
+  },
+  header: {
+    marginBottom: 24,
+  },
+  badgePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    alignSelf: 'flex-start',
+    backgroundColor: colors.cardBg,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
+    marginBottom: 12,
+  },
+  badgePillText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
+    fontWeight: '700',
+    color: colors.textPrimary,
+    letterSpacing: 0.6,
+  },
+  brandTitle: {
+    fontFamily: typography.fontFamilies.serif,
     fontSize: 32,
     fontWeight: '800',
-    color: '#2563eb',
+    color: colors.textPrimary,
     letterSpacing: -0.5,
+    marginBottom: 6,
   },
   subtitle: {
-    fontSize: 16,
-    color: '#64748b',
-    marginTop: 4,
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 14,
+    color: colors.textSecondary,
+    lineHeight: 20,
   },
-  formContainer: {
-    width: '100%',
-    gap: 18,
-  },
-  description: {
-    marginBottom: 8,
-  },
-  descText: {
-    fontSize: 15,
-    color: '#64748b',
-    textAlign: 'center',
-    lineHeight: 22,
+  card: {
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
+    padding: 20,
+    gap: 16,
   },
   inputGroup: {
     gap: 6,
   },
   label: {
-    fontSize: 14,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
     fontWeight: '600',
-    color: '#1e293b',
+    color: colors.textSecondary,
+    letterSpacing: 0.6,
   },
-  input: {
-    height: 50,
+  inputWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 48,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
-    borderRadius: 10,
-    paddingHorizontal: 16,
-    fontSize: 16,
-    color: '#1e293b',
-    backgroundColor: '#fff',
+    borderColor: colors.borderDefault,
+    borderRadius: radii.sm,
+    paddingHorizontal: 12,
+    backgroundColor: colors.pageBg,
   },
-  errorText: {
-    fontSize: 12,
-    color: '#ef4444',
+  inputWrapperError: {
+    borderColor: colors.accentDefault,
   },
-  passwordHint: {
-    backgroundColor: '#eff6ff',
-    borderRadius: 8,
-    padding: 12,
-    marginTop: 4,
+  inputIcon: {
+    marginRight: 10,
   },
-  hintText: {
-    fontSize: 12,
-    color: '#2563eb',
-    marginBottom: 2,
-  },
-  button: {
-    height: 52,
-    borderRadius: 10,
-    backgroundColor: '#2563eb',
+  eyeButton: {
+    padding: 6,
+    minHeight: 44,
+    minWidth: 44,
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 8,
+  },
+  input: {
+    flex: 1,
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 15,
+    color: colors.textPrimary,
+    paddingVertical: 10,
+  },
+  errorText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    color: colors.accentDefault,
+  },
+  checklistCard: {
+    backgroundColor: colors.pageBg,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
+    padding: 12,
+    gap: 6,
+  },
+  checklistTitle: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
+    fontWeight: '700',
+    color: colors.textMuted,
+    letterSpacing: 0.8,
+    marginBottom: 2,
+  },
+  checklistItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  checklistText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
+    color: colors.textMuted,
+  },
+  checklistTextMet: {
+    color: colors.verifiedDefault,
+    fontWeight: '600',
+  },
+  primaryButton: {
+    minHeight: 50,
+    borderRadius: radii.sm,
+    backgroundColor: colors.accentDefault,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 4,
   },
   buttonDisabled: {
-    backgroundColor: '#93c5fd',
+    opacity: 0.5,
   },
-  buttonText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#fff',
+  primaryButtonText: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.paperWhite,
+    letterSpacing: 0.3,
   },
-  successMessage: {
-    backgroundColor: '#f0fdf4',
-    borderRadius: 8,
+  successBanner: {
+    backgroundColor: colors.paperCanvas,
+    borderRadius: radii.sm,
     padding: 12,
+    borderWidth: 1,
+    borderColor: colors.verifiedDefault,
   },
   successText: {
+    fontFamily: typography.fontFamilies.sans,
     fontSize: 13,
-    color: '#16a34a',
+    color: colors.verifiedDefault,
     textAlign: 'center',
   },
 });

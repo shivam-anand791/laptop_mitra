@@ -18,8 +18,19 @@ import { useAuth } from '../../providers/AuthProvider';
 import { useNavigation } from '@react-navigation/native';
 import { AuthNavigationProp } from '../../navigation/types';
 import CountryPicker, { Country, COUNTRIES } from '../../components/CountryPicker';
-import { Ionicons } from '@expo/vector-icons';
-import { colors, radius, spacing } from '../../theme/tokens';
+import {
+  Gift,
+  User,
+  EnvelopeSimple,
+  LockSimple,
+  Eye,
+  EyeSlash,
+  Tag,
+  WarningCircle,
+  ArrowRight,
+  ShieldCheck,
+} from 'phosphor-react-native';
+import { colors, radius, spacing, typography } from '../../theme/tokens';
 
 const registerSchema = z
   .object({
@@ -77,53 +88,63 @@ export default function RegisterScreen() {
   });
 
   const referralCodeValue = watch('referralCode');
-  const hasReferralCode = Boolean(referralCodeValue && referralCodeValue.trim().length > 0);
+  const hasReferralCode = Boolean(referralCodeValue && referralCodeValue.trim().length >= 4);
 
   const onSubmit = async (data: RegisterFormData) => {
-    const { confirmPassword: _confirmPassword, phone, referralCode, ...rest } = data;
-
-    // Build phone with country code: only if user entered a phone number
-    const fullPhone =
-      phone && phone.trim().length > 0
-        ? `${selectedCountry.dialCode}${phone.trim()}`
-        : undefined;
-
-    const registerPayload: {
-      name: string;
-      email: string;
-      password: string;
-      phone?: string | undefined;
-      referralCode?: string | undefined;
-    } = {
-      ...rest,
-      ...(fullPhone ? { phone: fullPhone } : {}),
-      ...(referralCode && referralCode.trim().length > 0
-        ? { referralCode: referralCode.trim().toUpperCase() }
-        : {}),
-    };
-
     setAuthError('');
     setIsPending(true);
     try {
-      await authRegister(registerPayload);
+      const fullPhone = data.phone?.trim()
+        ? `${selectedCountry.dialCode}${data.phone.trim()}`
+        : undefined;
+
+      await authRegister({
+        email: data.email,
+        password: data.password,
+        name: data.name,
+        phone: fullPhone,
+        referralCode: data.referralCode?.trim() || undefined,
+      });
+
       try {
-        const result = await sendVerificationEmail();
+        await sendVerificationEmail();
         Alert.alert(
-          result.alreadyVerified ? 'Email already verified' : 'Check your email',
-          result.alreadyVerified
-            ? 'Your account email is already verified.'
-            : 'We sent a verification link to ' + data.email.trim() + '.',
+          'Account Created & Verification Sent',
+          `Welcome to LaptopMitra, ${data.name}! We have sent a verification email to ${data.email}. Please verify your email to unlock all features.`,
+          [
+            {
+              text: 'OK',
+              onPress: () => {
+                if (navigation.canGoBack()) navigation.goBack();
+              },
+            },
+          ],
         );
       } catch {
         Alert.alert(
-          'Account created',
-          'Your account was created, but we could not send the verification email. Sign in and retry from Account.',
+          'Account Created',
+          `Welcome to LaptopMitra, ${data.name}! Your account is ready.`,
+          [
+            {
+              text: 'Start Browsing',
+              onPress: () => {
+                if (navigation.canGoBack()) navigation.goBack();
+              },
+            },
+          ],
         );
       }
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Registration failed. Please try again.';
-      setAuthError(message);
-      Alert.alert('Registration Failed', message);
+    } catch (err: any) {
+      const code = err?.code || '';
+      let msg = 'Failed to create account. Please try again.';
+      if (code === 'auth/email-already-in-use') {
+        msg = 'An account with this email address already exists. Please sign in instead.';
+      } else if (code === 'auth/weak-password') {
+        msg = 'Password does not meet minimum strength requirements.';
+      } else if (err?.message) {
+        msg = err.message;
+      }
+      setAuthError(msg);
     } finally {
       setIsPending(false);
     }
@@ -135,7 +156,6 @@ export default function RegisterScreen() {
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
     >
       <ScrollView
         contentContainerStyle={styles.scrollContent}
@@ -145,11 +165,11 @@ export default function RegisterScreen() {
         {/* Brand Header */}
         <View style={styles.header}>
           <View style={styles.badgePill}>
-            <Ionicons name="gift-outline" size={13} color="#16A34A" />
-            <Text style={styles.badgePillText}>₹500 Off First Purchase</Text>
+            <Gift size={13} color={colors.verifiedDefault} weight="regular" />
+            <Text style={styles.badgePillText}>₹500 OFF FIRST VERIFIED ORDER</Text>
           </View>
           <Text style={styles.brandTitle}>LaptopMitra</Text>
-          <Text style={styles.subtitle}>Enter your details to register.</Text>
+          <Text style={styles.subtitle}>Create your bench account to track warranties and orders.</Text>
         </View>
 
         {/* Form Card */}
@@ -157,13 +177,13 @@ export default function RegisterScreen() {
           <View style={styles.formContainer}>
             {/* Full Name */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Full Name *</Text>
+              <Text style={styles.label}>FULL NAME *</Text>
               <Controller
                 control={control}
                 name="name"
                 render={({ field: { onChange, onBlur, value } }) => (
                   <View style={[styles.inputWrapper, errors.name && styles.inputWrapperError]}>
-                    <Ionicons name="person-outline" size={18} color={colors.textMuted} style={styles.inputIcon} />
+                    <User size={18} color={colors.textMuted} weight="light" style={styles.inputIcon} />
                     <TextInput
                       style={styles.input}
                       placeholder="e.g. Priya Patel"
@@ -184,13 +204,13 @@ export default function RegisterScreen() {
 
             {/* Email */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Email Address *</Text>
+              <Text style={styles.label}>EMAIL ADDRESS *</Text>
               <Controller
                 control={control}
                 name="email"
                 render={({ field: { onChange, onBlur, value } }) => (
                   <View style={[styles.inputWrapper, errors.email && styles.inputWrapperError]}>
-                    <Ionicons name="mail-outline" size={18} color={colors.textMuted} style={styles.inputIcon} />
+                    <EnvelopeSimple size={18} color={colors.textMuted} weight="light" style={styles.inputIcon} />
                     <TextInput
                       style={styles.input}
                       placeholder="you@company.com"
@@ -212,7 +232,7 @@ export default function RegisterScreen() {
 
             {/* Phone Number */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Mobile Phone (Optional)</Text>
+              <Text style={styles.label}>MOBILE PHONE (OPTIONAL)</Text>
               <View style={[styles.phoneRow, errors.phone && styles.inputWrapperError]}>
                 <CountryPicker selectedCountry={selectedCountry} onSelect={setSelectedCountry} />
                 <Controller
@@ -241,13 +261,13 @@ export default function RegisterScreen() {
 
             {/* Password */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Password *</Text>
+              <Text style={styles.label}>PASSWORD *</Text>
               <Controller
                 control={control}
                 name="password"
                 render={({ field: { onChange, onBlur, value } }) => (
                   <View style={[styles.inputWrapper, errors.password && styles.inputWrapperError]}>
-                    <Ionicons name="lock-closed-outline" size={18} color={colors.textMuted} style={styles.inputIcon} />
+                    <LockSimple size={18} color={colors.textMuted} weight="light" style={styles.inputIcon} />
                     <TextInput
                       style={styles.input}
                       placeholder="••••••••"
@@ -265,11 +285,11 @@ export default function RegisterScreen() {
                       style={styles.eyeButton}
                       hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     >
-                      <Ionicons
-                        name={showPassword ? 'eye-off-outline' : 'eye-outline'}
-                        size={18}
-                        color={colors.textMuted}
-                      />
+                      {showPassword ? (
+                        <EyeSlash size={18} color={colors.textMuted} weight="light" />
+                      ) : (
+                        <Eye size={18} color={colors.textMuted} weight="light" />
+                      )}
                     </TouchableOpacity>
                   </View>
                 )}
@@ -279,13 +299,13 @@ export default function RegisterScreen() {
 
             {/* Confirm Password */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Confirm Password *</Text>
+              <Text style={styles.label}>CONFIRM PASSWORD *</Text>
               <Controller
                 control={control}
                 name="confirmPassword"
                 render={({ field: { onChange, onBlur, value } }) => (
                   <View style={[styles.inputWrapper, errors.confirmPassword && styles.inputWrapperError]}>
-                    <Ionicons name="lock-closed-outline" size={18} color={colors.textMuted} style={styles.inputIcon} />
+                    <LockSimple size={18} color={colors.textMuted} weight="light" style={styles.inputIcon} />
                     <TextInput
                       style={styles.input}
                       placeholder="••••••••"
@@ -303,11 +323,11 @@ export default function RegisterScreen() {
                       style={styles.eyeButton}
                       hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     >
-                      <Ionicons
-                        name={showConfirmPassword ? 'eye-off-outline' : 'eye-outline'}
-                        size={18}
-                        color={colors.textMuted}
-                      />
+                      {showConfirmPassword ? (
+                        <EyeSlash size={18} color={colors.textMuted} weight="light" />
+                      ) : (
+                        <Eye size={18} color={colors.textMuted} weight="light" />
+                      )}
                     </TouchableOpacity>
                   </View>
                 )}
@@ -317,20 +337,20 @@ export default function RegisterScreen() {
               )}
             </View>
 
-            {/* Password Requirement Notes */}
+            {/* Password Hint */}
             <View style={styles.passwordHint}>
-              <Text style={styles.hintTitle}>Password requirements:</Text>
-              <Text style={styles.hintItem}>• Minimum 8 characters with 1 number</Text>
-              <Text style={styles.hintItem}>• At least 1 uppercase & 1 special character (@$!%*?&)</Text>
+              <Text style={styles.hintTitle}>SECURITY CRITERIA:</Text>
+              <Text style={styles.hintItem}>• Minimum 8 characters with at least 1 number</Text>
+              <Text style={styles.hintItem}>• At least 1 uppercase letter & 1 symbol (@$!%*?&)</Text>
             </View>
 
             {/* Referral Code (Optional) */}
             <View style={styles.inputGroup}>
               <View style={styles.referralHeaderRow}>
-                <Text style={styles.label}>Mitra Referral Code (Optional)</Text>
+                <Text style={styles.label}>MITRA REFERRAL CODE (OPTIONAL)</Text>
                 {hasReferralCode && (
                   <View style={styles.appliedBadge}>
-                    <Text style={styles.appliedBadgeText}>₹500 Applied</Text>
+                    <Text style={styles.appliedBadgeText}>₹500 APPLIED</Text>
                   </View>
                 )}
               </View>
@@ -339,7 +359,7 @@ export default function RegisterScreen() {
                 name="referralCode"
                 render={({ field: { onChange, onBlur, value } }) => (
                   <View style={styles.inputWrapper}>
-                    <Ionicons name="pricetag-outline" size={18} color={colors.textMuted} style={styles.inputIcon} />
+                    <Tag size={18} color={colors.textMuted} weight="light" style={styles.inputIcon} />
                     <TextInput
                       style={[styles.input, styles.monoInput]}
                       placeholder="e.g. MITRA4521"
@@ -356,29 +376,34 @@ export default function RegisterScreen() {
                 )}
               />
               <Text style={styles.helperText}>
-                Entering a referral code gives you ₹500 instant discount on your first order.
+                Entering a referral code grants an instant ₹500 discount on your first certified laptop.
               </Text>
             </View>
 
             {/* API Error Box */}
             {authError ? (
               <View style={styles.apiError}>
-                <Ionicons name="alert-circle" size={18} color={colors.danger} />
+                <WarningCircle size={18} color={colors.danger} weight="fill" />
                 <Text style={styles.apiErrorText}>{authError}</Text>
               </View>
             ) : null}
 
-            {/* Submit Button */}
+            {/* Submit Button (44pt+ touch target) */}
             <TouchableOpacity
               style={[styles.primaryButton, isPending && styles.buttonDisabled]}
               onPress={handleSubmit(onSubmit)}
               disabled={isPending}
               activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityLabel="Create LaptopMitra account"
             >
               {isPending ? (
                 <ActivityIndicator color="#FFFFFF" size="small" />
               ) : (
-                <Text style={styles.primaryButtonText}>Create Account →</Text>
+                <View style={styles.btnContentRow}>
+                  <Text style={styles.primaryButtonText}>CREATE BENCH ACCOUNT</Text>
+                  <ArrowRight size={14} color="#FFFFFF" weight="bold" />
+                </View>
               )}
             </TouchableOpacity>
           </View>
@@ -387,7 +412,7 @@ export default function RegisterScreen() {
         {/* Footer Link */}
         <View style={styles.footer}>
           <Text style={styles.footerText}>Already have an account? </Text>
-          <TouchableOpacity onPress={goToLogin} disabled={isPending}>
+          <TouchableOpacity onPress={goToLogin} disabled={isPending} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
             <Text style={styles.linkText}>Sign in here →</Text>
           </TouchableOpacity>
         </View>
@@ -395,13 +420,12 @@ export default function RegisterScreen() {
         {/* Trust Badges */}
         <View style={styles.trustBadges}>
           <View style={styles.trustBadgeItem}>
-            <Ionicons name="shield-checkmark-outline" size={13} color="#16A34A" />
-            <Text style={styles.trustBadgeText}>32-Point Quality Certified</Text>
+            <ShieldCheck size={13} color={colors.verifiedDefault} weight="regular" />
+            <Text style={styles.trustBadgeText}>50-Point Quality Inspection</Text>
           </View>
           <Text style={styles.trustBadgeDot}>•</Text>
           <View style={styles.trustBadgeItem}>
-            <Ionicons name="lock-closed-outline" size={13} color={colors.textMuted} />
-            <Text style={styles.trustBadgeText}>256-Bit SSL Encrypted</Text>
+            <Text style={styles.trustBadgeText}>6-Month Warranty</Text>
           </View>
         </View>
       </ScrollView>
@@ -412,95 +436,79 @@ export default function RegisterScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.pageBg,
+    backgroundColor: colors.bgCanvas,
   },
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.xxl,
-    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
+    paddingTop: 36,
+    paddingBottom: 40,
   },
   header: {
     alignItems: 'center',
-    marginBottom: spacing.xl,
+    marginBottom: spacing.lg,
   },
   badgePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    backgroundColor: '#F0FDF4',
-    borderRadius: 999,
+    gap: 5,
+    backgroundColor: colors.verifiedSubtle,
     borderWidth: 1,
-    borderColor: '#BBF7D0',
-    marginBottom: spacing.xs,
+    borderColor: colors.verifiedDefault,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: radius.xs,
+    marginBottom: spacing.xs + 2,
   },
   badgePillText: {
-    fontSize: 11,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 8,
     fontWeight: '700',
-    color: '#15803D',
+    color: colors.verifiedDefault,
+    letterSpacing: 0.5,
   },
   brandTitle: {
+    fontFamily: typography.fontFamilies.serif,
     fontSize: 28,
-    fontWeight: '900',
-    color: colors.navy,
+    fontWeight: '700',
+    color: colors.textPrimary,
     letterSpacing: -0.5,
   },
   subtitle: {
-    fontSize: 13,
-    color: colors.textSecondary,
-    marginTop: 4,
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 12,
+    color: colors.textMuted,
     textAlign: 'center',
-    paddingHorizontal: spacing.md,
+    marginTop: 4,
   },
   card: {
     backgroundColor: colors.cardBg,
-    borderRadius: radius.xl,
+    borderRadius: radius.sm, // 4px
     borderWidth: 1,
-    borderColor: colors.cardBorder,
-    padding: spacing.xl,
+    borderColor: colors.borderDefault,
+    padding: spacing.lg,
   },
   formContainer: {
-    width: '100%',
-    gap: 15,
+    gap: 12,
   },
   inputGroup: {
-    gap: 5,
+    gap: 4,
   },
   label: {
-    fontSize: 11,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
     fontWeight: '700',
     color: colors.textPrimary,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  referralHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  appliedBadge: {
-    backgroundColor: '#F0FDF4',
-    borderWidth: 1,
-    borderColor: '#BBF7D0',
-    borderRadius: 999,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-  },
-  appliedBadgeText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: '#15803D',
+    letterSpacing: 0.4,
   },
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: 46,
+    height: 44, // 44pt
     borderWidth: 1,
-    borderColor: colors.cardBorder,
-    borderRadius: radius.md,
-    backgroundColor: '#FAF6EF',
+    borderColor: colors.borderDefault,
+    borderRadius: radius.xs,
+    backgroundColor: colors.bgCanvas,
     paddingHorizontal: 12,
   },
   inputWrapperError: {
@@ -513,62 +521,87 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     height: '100%',
-    fontSize: 14,
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 13,
     color: colors.textPrimary,
   },
   monoInput: {
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
-    fontWeight: '600',
-    letterSpacing: 1,
+    fontFamily: typography.fontFamilies.mono,
+    fontWeight: '700',
+    letterSpacing: 0.8,
   },
   eyeButton: {
-    padding: 4,
+    padding: 6,
   },
   phoneRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: 46,
+    height: 44, // 44pt
     borderWidth: 1,
-    borderColor: colors.cardBorder,
-    borderRadius: radius.md,
-    backgroundColor: '#FAF6EF',
+    borderColor: colors.borderDefault,
+    borderRadius: radius.xs,
+    backgroundColor: colors.bgCanvas,
     overflow: 'hidden',
   },
   phoneInput: {
     flex: 1,
     height: '100%',
-    fontSize: 14,
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 13,
     color: colors.textPrimary,
     paddingHorizontal: 12,
   },
   errorText: {
-    fontSize: 11,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
     color: colors.danger,
     marginTop: 2,
   },
   helperText: {
-    fontSize: 10,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 8,
     color: colors.textMuted,
     marginTop: 1,
   },
   passwordHint: {
-    backgroundColor: '#EFF6FF',
-    borderRadius: radius.sm,
+    backgroundColor: colors.bgCanvas,
+    borderRadius: radius.xs,
     borderWidth: 1,
-    borderColor: '#BFDBFE',
-    padding: 10,
+    borderColor: colors.borderHairline,
+    padding: 8,
     marginTop: 2,
+    gap: 2,
   },
   hintTitle: {
-    fontSize: 11,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 8,
     fontWeight: '700',
-    color: colors.primary,
-    marginBottom: 2,
+    color: colors.textPrimary,
+    letterSpacing: 0.4,
   },
   hintItem: {
-    fontSize: 10,
-    color: '#1E40AF',
-    lineHeight: 14,
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 9,
+    color: colors.textMuted,
+  },
+  referralHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  appliedBadge: {
+    backgroundColor: colors.accentSubtle,
+    borderWidth: 1,
+    borderColor: colors.accentDefault,
+    paddingHorizontal: 5,
+    paddingVertical: 1,
+    borderRadius: radius.xs,
+  },
+  appliedBadgeText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 8,
+    fontWeight: '700',
+    color: colors.accentDefault,
   },
   apiError: {
     flexDirection: 'row',
@@ -577,52 +610,62 @@ const styles = StyleSheet.create({
     backgroundColor: '#FEF2F2',
     borderColor: '#FECACA',
     borderWidth: 1,
-    borderRadius: radius.md,
-    padding: 12,
+    borderRadius: radius.xs,
+    padding: 10,
   },
   apiErrorText: {
     flex: 1,
-    fontSize: 12,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
     color: colors.dangerText,
-    fontWeight: '500',
+    fontWeight: '600',
   },
   primaryButton: {
-    height: 48,
-    borderRadius: radius.md,
-    backgroundColor: colors.primary,
+    height: 44, // 44pt
+    borderRadius: radius.xs,
+    backgroundColor: colors.accentDefault,
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 4,
+  },
+  btnContentRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   buttonDisabled: {
     opacity: 0.6,
   },
   primaryButtonText: {
-    fontSize: 14,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
     fontWeight: '700',
     color: '#FFFFFF',
+    letterSpacing: 0.5,
   },
   footer: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: spacing.xl,
-    gap: 4,
+    marginTop: spacing.lg,
+    gap: 6,
   },
   footerText: {
-    fontSize: 13,
-    color: colors.textSecondary,
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 12,
+    color: colors.textMuted,
   },
   linkText: {
-    fontSize: 13,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.accentDefault,
   },
   trustBadges: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: 6,
     marginTop: spacing.lg,
   },
   trustBadgeItem: {
@@ -631,12 +674,13 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   trustBadgeText: {
-    fontSize: 11,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
     color: colors.textMuted,
-    fontWeight: '500',
+    fontWeight: '600',
   },
   trustBadgeDot: {
     color: colors.textMuted,
-    fontSize: 11,
+    fontSize: 9,
   },
 });
