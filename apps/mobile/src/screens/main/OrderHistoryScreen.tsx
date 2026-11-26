@@ -12,7 +12,18 @@ import {
 } from 'react-native';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { Image } from 'expo-image';
-import { Ionicons } from '@expo/vector-icons';
+import {
+  MagnifyingGlass,
+  XCircle,
+  Copy,
+  Check,
+  Laptop,
+  Truck,
+  ArrowRight,
+  FileText,
+  ArrowsCounterClockwise,
+  Receipt,
+} from 'phosphor-react-native';
 import { useOrders, useOrderCounts, useCancelOrder, useReorder } from '../../hooks/useApi';
 import { Order } from '@laptopmitra/types';
 import { MainStackNavigationProp } from '../../navigation/types';
@@ -26,10 +37,10 @@ import {
   filterOrdersByStatus,
   filterOrdersBySearch,
 } from '../../utils/account-helpers';
-import { colors, radius, spacing, shadows } from '../../theme/tokens';
+import { colors, radii, typography } from '../../theme/tokens';
 
 const STATUS_TABS: { id: StatusTabId; label: string }[] = [
-  { id: 'ALL', label: 'All' },
+  { id: 'ALL', label: 'All Orders' },
   { id: 'IN_PROGRESS', label: 'In Progress' },
   { id: 'DELIVERED', label: 'Delivered' },
   { id: 'CANCELLED', label: 'Cancelled' },
@@ -174,18 +185,17 @@ export default function OrderHistoryScreen() {
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 style={styles.copyBtn}
               >
-                <Ionicons
-                  name={isCopied ? 'checkmark' : 'copy-outline'}
-                  size={14}
-                  color={isCopied ? colors.green : '#64748b'}
-                />
+                {isCopied ? (
+                  <Check size={14} color={colors.verifiedDefault} weight="bold" />
+                ) : (
+                  <Copy size={14} color={colors.textSecondary} weight="regular" />
+                )}
               </TouchableOpacity>
             </View>
             <Text style={styles.orderDate}>{formatDate(item.createdAt)}</Text>
           </View>
 
-          <View style={[styles.statusBadge, { backgroundColor: statusCfg.bg }]}>
-            <Ionicons name={statusCfg.icon as any} size={12} color={statusCfg.text} />
+          <View style={[styles.statusBadge, { borderColor: statusCfg.text }]}>
             <Text style={[styles.statusBadgeText, { color: statusCfg.text }]}>{statusCfg.label}</Text>
           </View>
         </View>
@@ -194,13 +204,13 @@ export default function OrderHistoryScreen() {
         <TouchableOpacity
           style={styles.productRow}
           onPress={() => navigation.navigate('OrderDetail', { orderId: item.id })}
-          activeOpacity={0.7}
+          activeOpacity={0.8}
         >
           <View style={styles.thumbnailContainer}>
             {primaryImage ? (
               <Image source={{ uri: primaryImage }} style={styles.thumbnail} contentFit="contain" />
             ) : (
-              <Ionicons name="laptop-outline" size={28} color="#94a3b8" />
+              <Laptop size={26} color={colors.textMuted} weight="light" />
             )}
             {itemCount > 1 ? (
               <View style={styles.itemCountBadge}>
@@ -220,9 +230,9 @@ export default function OrderHistoryScreen() {
               </Text>
             ) : null}
             <View style={styles.estimateRow}>
-              <Ionicons name="car-outline" size={13} color="#64748b" />
+              <Truck size={14} color={colors.textSecondary} weight="regular" />
               <Text style={styles.estimateText} numberOfLines={1}>
-                {item.trackingNumber ? `Tracking: ${item.trackingNumber}` : estimateText}
+                {item.trackingNumber ? `AWB: ${item.trackingNumber}` : estimateText}
               </Text>
             </View>
           </View>
@@ -230,12 +240,10 @@ export default function OrderHistoryScreen() {
 
         {/* Price & Summary */}
         <View style={styles.priceRow}>
-          <View>
-            <Text style={styles.paymentMethodText}>
-              {item.paymentMethod === 'cod' ? 'Cash on Delivery' : 'Online Prepaid'}
-              {item.paymentStatus === 'COMPLETED' ? ' (Paid)' : ''}
-            </Text>
-          </View>
+          <Text style={styles.paymentMethodText}>
+            {item.paymentMethod === 'cod' ? 'Cash on Delivery' : 'Online Prepaid (Razorpay)'}
+            {item.paymentStatus === 'COMPLETED' ? ' • Paid' : ''}
+          </Text>
           <Text style={styles.orderTotal}>{formatIndianRupees(item.finalAmount)}</Text>
         </View>
 
@@ -244,10 +252,10 @@ export default function OrderHistoryScreen() {
           <TouchableOpacity
             style={styles.primaryActionBtn}
             onPress={() => navigation.navigate('OrderDetail', { orderId: item.id })}
-            activeOpacity={0.8}
+            activeOpacity={0.85}
           >
             <Text style={styles.primaryActionBtnText}>Track & Details</Text>
-            <Ionicons name="arrow-forward" size={13} color="#fff" />
+            <ArrowRight size={14} color={colors.paperWhite} weight="bold" />
           </TouchableOpacity>
 
           {canInvoice ? (
@@ -256,7 +264,7 @@ export default function OrderHistoryScreen() {
               onPress={() => navigation.navigate('OrderDetail', { orderId: item.id })}
               activeOpacity={0.8}
             >
-              <Ionicons name="document-text-outline" size={14} color="#334155" />
+              <FileText size={14} color={colors.textPrimary} weight="bold" />
               <Text style={styles.secondaryActionBtnText}>Invoice</Text>
             </TouchableOpacity>
           ) : null}
@@ -268,19 +276,18 @@ export default function OrderHistoryScreen() {
               activeOpacity={0.8}
               disabled={cancelMutation.isPending}
             >
-              <Ionicons name="close-circle-outline" size={14} color="#dc2626" />
               <Text style={styles.cancelActionBtnText}>Cancel</Text>
             </TouchableOpacity>
           ) : null}
 
           <TouchableOpacity
-            style={styles.reorderActionBtn}
+            style={styles.secondaryActionBtn}
             onPress={() => handleBuyAgain(item)}
             activeOpacity={0.8}
             disabled={reorderMutation.isPending}
           >
-            <Ionicons name="cart-outline" size={14} color={colors.primary} />
-            <Text style={styles.reorderActionBtnText}>Buy Again</Text>
+            <ArrowsCounterClockwise size={14} color={colors.textPrimary} weight="bold" />
+            <Text style={styles.secondaryActionBtnText}>Buy Again</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -290,8 +297,8 @@ export default function OrderHistoryScreen() {
   if (isLoading && rawOrders.length === 0) {
     return (
       <View style={styles.centered}>
-        <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={styles.loadingText}>Loading your orders...</Text>
+        <ActivityIndicator size="large" color={colors.accentDefault} />
+        <Text style={styles.loadingText}>Fetching order manifest...</Text>
       </View>
     );
   }
@@ -301,11 +308,11 @@ export default function OrderHistoryScreen() {
       {/* Search Header */}
       <View style={styles.searchContainer}>
         <View style={styles.searchBar}>
-          <Ionicons name="search" size={18} color="#94a3b8" />
+          <MagnifyingGlass size={16} color={colors.textMuted} weight="bold" />
           <TextInput
             style={styles.searchInput}
             placeholder="Search by order # or laptop..."
-            placeholderTextColor="#94a3b8"
+            placeholderTextColor={colors.textMuted}
             value={searchQuery}
             onChangeText={setSearchQuery}
             returnKeyType="search"
@@ -313,7 +320,7 @@ export default function OrderHistoryScreen() {
           />
           {searchQuery.length > 0 ? (
             <TouchableOpacity onPress={() => setSearchQuery('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-              <Ionicons name="close-circle" size={18} color="#94a3b8" />
+              <XCircle size={16} color={colors.textSecondary} weight="fill" />
             </TouchableOpacity>
           ) : null}
         </View>
@@ -334,7 +341,7 @@ export default function OrderHistoryScreen() {
               <TouchableOpacity
                 style={[styles.tabChip, isActive && styles.tabChipActive]}
                 onPress={() => setSelectedStatus(item.id)}
-                activeOpacity={0.7}
+                activeOpacity={0.8}
               >
                 <Text style={[styles.tabChipText, isActive && styles.tabChipTextActive]}>
                   {item.label}
@@ -355,11 +362,7 @@ export default function OrderHistoryScreen() {
       {/* Orders List / Empty State */}
       {filteredOrders.length === 0 ? (
         <View style={styles.emptyContainer}>
-          <Ionicons
-            name={searchQuery ? 'search-outline' : 'receipt-outline'}
-            size={56}
-            color="#cbd5e1"
-          />
+          <Receipt size={48} color={colors.textMuted} weight="light" />
           <Text style={styles.emptyTitle}>
             {searchQuery ? 'No matching orders found' : 'No orders in this category'}
           </Text>
@@ -385,7 +388,7 @@ export default function OrderHistoryScreen() {
               onPress={() => navigation.navigate('MainTabs', { screen: 'Store' })}
               activeOpacity={0.8}
             >
-              <Text style={styles.emptyActionBtnText}>Explore Laptops</Text>
+              <Text style={styles.emptyActionBtnText}>Explore Certified Laptops</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -403,7 +406,7 @@ export default function OrderHistoryScreen() {
                 void refetch();
                 void refetchCounts();
               }}
-              tintColor={colors.primary}
+              tintColor={colors.accentDefault}
             />
           }
         />
@@ -415,113 +418,117 @@ export default function OrderHistoryScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: colors.pageBg,
   },
   centered: {
     flex: 1,
+    backgroundColor: colors.pageBg,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#fff',
     padding: 24,
-    gap: 12,
   },
   loadingText: {
-    fontSize: 14,
-    color: '#64748b',
-    marginTop: 8,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 12,
+    color: colors.textSecondary,
+    marginTop: 12,
   },
   searchContainer: {
-    backgroundColor: '#fff',
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.xs,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#e2e8f0',
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 8,
+    backgroundColor: colors.pageBg,
   },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#f1f5f9',
-    borderRadius: radius.md,
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.xs,
+    borderWidth: 1,
+    borderColor: colors.borderDefault,
     paddingHorizontal: 12,
-    height: 40,
+    minHeight: 44,
     gap: 8,
   },
   searchInput: {
     flex: 1,
+    fontFamily: typography.fontFamilies.sans,
     fontSize: 14,
-    color: '#0f172a',
-    paddingVertical: 0,
+    color: colors.textPrimary,
   },
   tabBarWrapper: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.pageBg,
     borderBottomWidth: 1,
-    borderBottomColor: '#f1f5f9',
+    borderBottomColor: colors.borderHairline,
+    paddingBottom: 8,
   },
   tabBar: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: 10,
+    paddingHorizontal: 16,
     gap: 8,
   },
   tabChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#f1f5f9',
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: radius.full,
     gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: radii.xs,
+    backgroundColor: colors.cardBg,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
+    minHeight: 44,
   },
   tabChipActive: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.textPrimary,
+    borderColor: colors.textPrimary,
   },
   tabChipText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#475569',
-  },
-  tabChipTextActive: {
-    color: '#fff',
-  },
-  tabBadge: {
-    backgroundColor: '#e2e8f0',
-    paddingHorizontal: 6,
-    paddingVertical: 1,
-    borderRadius: radius.full,
-  },
-  tabBadgeActive: {
-    backgroundColor: 'rgba(255, 255, 255, 0.25)',
-  },
-  tabBadgeText: {
+    fontFamily: typography.fontFamilies.mono,
     fontSize: 11,
     fontWeight: '700',
-    color: '#475569',
+    color: colors.textSecondary,
+    letterSpacing: 0.5,
+  },
+  tabChipTextActive: {
+    color: colors.paperWhite,
+  },
+  tabBadge: {
+    backgroundColor: colors.pageBg,
+    paddingHorizontal: 5,
+    paddingVertical: 1,
+    borderRadius: 2,
+  },
+  tabBadgeActive: {
+    backgroundColor: colors.cardBg,
+  },
+  tabBadgeText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
+    fontWeight: '700',
+    color: colors.textSecondary,
   },
   tabBadgeTextActive: {
-    color: '#fff',
+    color: colors.textPrimary,
   },
   list: {
-    padding: spacing.md,
-    paddingBottom: 40,
-    gap: 14,
+    padding: 16,
+    gap: 12,
   },
   orderCard: {
-    backgroundColor: '#fff',
-    borderRadius: radius.lg,
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.sm,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
-    overflow: 'hidden',
-    ...shadows.sm,
+    borderColor: colors.borderHairline,
+    padding: 14,
+    gap: 12,
   },
   orderHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    backgroundColor: '#f8fafc',
+    alignItems: 'flex-start',
     borderBottomWidth: 1,
-    borderBottomColor: '#f1f5f9',
+    borderBottomColor: colors.borderHairline,
+    paddingBottom: 8,
   },
   orderMeta: {
     gap: 2,
@@ -532,211 +539,203 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   orderNumber: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#0f172a',
-    fontFamily: 'monospace',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 13,
+    fontWeight: '800',
+    color: colors.textPrimary,
   },
   copyBtn: {
     padding: 2,
   },
   orderDate: {
-    fontSize: 11,
-    color: '#64748b',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
+    color: colors.textMuted,
   },
   statusBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: radius.full,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: radii.xs,
+    borderWidth: 1,
+    backgroundColor: colors.pageBg,
   },
   statusBadgeText: {
-    fontSize: 11,
-    fontWeight: '600',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 0.5,
   },
   productRow: {
     flexDirection: 'row',
-    padding: 14,
     gap: 12,
-    alignItems: 'center',
   },
   thumbnailContainer: {
-    width: 60,
-    height: 60,
-    borderRadius: radius.md,
-    backgroundColor: '#f8fafc',
+    width: 64,
+    height: 64,
+    backgroundColor: colors.pageBg,
+    borderRadius: radii.xs,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
-    alignItems: 'center',
+    borderColor: colors.borderHairline,
     justifyContent: 'center',
+    alignItems: 'center',
     position: 'relative',
   },
   thumbnail: {
     width: '100%',
     height: '100%',
-    borderRadius: radius.md,
   },
   itemCountBadge: {
     position: 'absolute',
-    bottom: -4,
-    right: -4,
-    backgroundColor: '#0f172a',
-    paddingHorizontal: 5,
+    bottom: 2,
+    right: 2,
+    backgroundColor: colors.textPrimary,
+    paddingHorizontal: 4,
     paddingVertical: 1,
-    borderRadius: 4,
+    borderRadius: 2,
   },
   itemCountText: {
-    color: '#fff',
-    fontSize: 10,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 8,
     fontWeight: '700',
+    color: colors.paperWhite,
   },
   productInfo: {
     flex: 1,
     gap: 3,
   },
   productTitle: {
+    fontFamily: typography.fontFamilies.sans,
     fontSize: 13,
-    fontWeight: '600',
-    color: '#0f172a',
+    fontWeight: '700',
+    color: colors.textPrimary,
     lineHeight: 18,
   },
   variantSpecs: {
-    fontSize: 12,
-    color: '#64748b',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    color: colors.textSecondary,
   },
   estimateRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: 6,
     marginTop: 2,
   },
   estimateText: {
+    fontFamily: typography.fontFamilies.sans,
     fontSize: 11,
-    color: '#64748b',
+    color: colors.textSecondary,
+    flex: 1,
   },
   priceRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    alignItems: 'baseline',
     borderTopWidth: 1,
-    borderTopColor: '#f1f5f9',
-    backgroundColor: '#fff',
+    borderTopColor: colors.borderHairline,
+    paddingTop: 8,
   },
   paymentMethodText: {
-    fontSize: 12,
-    color: '#64748b',
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 11,
+    color: colors.textMuted,
   },
   orderTotal: {
+    fontFamily: typography.fontFamilies.mono,
     fontSize: 15,
-    fontWeight: '700',
-    color: '#0f172a',
+    fontWeight: '800',
+    color: colors.textPrimary,
   },
   actionsRow: {
     flexDirection: 'row',
+    gap: 8,
     alignItems: 'center',
     flexWrap: 'wrap',
-    gap: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    backgroundColor: '#fafbfc',
-    borderTopWidth: 1,
-    borderTopColor: '#f1f5f9',
   },
   primaryActionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: colors.primary,
+    gap: 6,
+    backgroundColor: colors.accentDefault,
     paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: radius.md,
+    paddingVertical: 8,
+    borderRadius: radii.xs,
+    minHeight: 44,
   },
   primaryActionBtnText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#fff',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.paperWhite,
+    letterSpacing: 0.4,
   },
   secondaryActionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: '#fff',
+    gap: 6,
+    backgroundColor: colors.pageBg,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
+    borderColor: colors.borderDefault,
     paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: radius.md,
+    paddingVertical: 8,
+    borderRadius: radii.xs,
+    minHeight: 44,
   },
   secondaryActionBtnText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#334155',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.textPrimary,
   },
   cancelActionBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: '#fef2f2',
+    backgroundColor: colors.pageBg,
     borderWidth: 1,
-    borderColor: '#fecaca',
+    borderColor: colors.danger,
     paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: radius.md,
+    paddingVertical: 8,
+    borderRadius: radii.xs,
+    minHeight: 44,
+    justifyContent: 'center',
   },
   cancelActionBtnText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#dc2626',
-  },
-  reorderActionBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: '#eff6ff',
-    borderWidth: 1,
-    borderColor: '#bfdbfe',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: radius.md,
-  },
-  reorderActionBtnText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.primary,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.danger,
   },
   emptyContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
     padding: 32,
-    gap: 10,
+    alignItems: 'center',
+    gap: 12,
   },
   emptyTitle: {
-    fontSize: 16,
+    fontFamily: typography.fontFamilies.serif,
+    fontSize: 20,
     fontWeight: '700',
-    color: '#1e293b',
+    color: colors.textPrimary,
     textAlign: 'center',
   },
   emptySubtitle: {
+    fontFamily: typography.fontFamilies.sans,
     fontSize: 13,
-    color: '#64748b',
+    color: colors.textSecondary,
     textAlign: 'center',
     lineHeight: 18,
-    marginBottom: 8,
   },
   emptyActionBtn: {
-    backgroundColor: colors.primary,
-    paddingHorizontal: 18,
+    backgroundColor: colors.accentDefault,
+    paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: radius.md,
+    borderRadius: radii.xs,
+    marginTop: 8,
+    minHeight: 44,
+    justifyContent: 'center',
   },
   emptyActionBtnText: {
-    color: '#fff',
-    fontSize: 13,
-    fontWeight: '600',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 12,
+    fontWeight: '700',
+    color: colors.paperWhite,
+    letterSpacing: 0.5,
   },
 });

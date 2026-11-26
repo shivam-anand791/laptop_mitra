@@ -1,8 +1,30 @@
-import { useState, useCallback, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, ActivityIndicator, Modal, TextInput, RefreshControl } from 'react-native';
+import { useState, useCallback } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Alert,
+  ActivityIndicator,
+  Modal,
+  TextInput,
+  RefreshControl,
+} from 'react-native';
 import { useRoute, useNavigation, RouteProp, useFocusEffect } from '@react-navigation/native';
 import { Image } from 'expo-image';
-import { Ionicons } from '@expo/vector-icons';
+import {
+  ShieldCheck,
+  Truck,
+  CreditCard,
+  FileText,
+  ArrowsCounterClockwise,
+  ArrowUUpLeft,
+  Question,
+  Airplane,
+  Check,
+  Laptop,
+} from 'phosphor-react-native';
 import {
   useOrder,
   useCancelOrder,
@@ -35,12 +57,19 @@ import {
   getDeliveryEstimateText,
   getWarrantyDisplayText,
 } from '../../utils/account-helpers';
+import { colors, radii, typography } from '../../theme/tokens';
 
 type OrderDetailRouteProp = RouteProp<MainStackParamList, 'OrderDetail'>;
 
 const formatDate = (dateStr: string) => {
   const date = new Date(dateStr);
-  return date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return date.toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 };
 
 export default function OrderDetailScreen() {
@@ -58,14 +87,9 @@ export default function OrderDetailScreen() {
     useCallback(() => {
       void refetchOrder();
       void refetchTracking();
-    }, [refetchOrder, refetchTracking]),
+      void refetchInvoice();
+    }, [refetchOrder, refetchTracking, refetchInvoice]),
   );
-
-  const handleRefresh = useCallback(() => {
-    void refetchOrder();
-    void refetchInvoice();
-    void refetchTracking();
-  }, [refetchOrder, refetchInvoice, refetchTracking]);
 
   const cancelOrder = useCancelOrder();
   const returnOrder = useReturnOrder();
@@ -77,56 +101,30 @@ export default function OrderDetailScreen() {
   const requestRentalTermination = useRequestRentalTermination();
   const { data: profile } = useProfile();
 
-  // Return modal state
   const [isReturnModalOpen, setIsReturnModalOpen] = useState(false);
   const [returnReason, setReturnReason] = useState('');
-
-  // Invoice modal state
   const [isInvoiceModalOpen, setIsInvoiceModalOpen] = useState(false);
   const [selectedHelpItem, setSelectedHelpItem] = useState<any | null>(null);
 
-  // Razorpay retry & verifying state
+  // Razorpay payment state
   const [checkoutModalVisible, setCheckoutModalVisible] = useState(false);
   const [checkoutData, setCheckoutData] = useState<RazorpayCheckoutData | null>(null);
   const [isRetryingPayment, setIsRetryingPayment] = useState(false);
   const [paymentStartError, setPaymentStartError] = useState<string | null>(null);
   const [isConfirmingPayment, setIsConfirmingPayment] = useState(false);
 
-  useEffect(() => {
-    if (!isConfirmingPayment) return;
-    if (order?.paymentStatus === 'PAID' || order?.status === 'CONFIRMED') {
-      setIsConfirmingPayment(false);
-      return;
-    }
-    let cancelled = false;
-    let polls = 0;
-    const timer = setInterval(() => {
-      if (cancelled || polls >= 5) {
-        clearInterval(timer);
-        return;
-      }
-      polls += 1;
-      void refetchOrder();
-    }, 3000);
-    return () => {
-      cancelled = true;
-      clearInterval(timer);
-    };
-  }, [isConfirmingPayment, order?.paymentStatus, order?.status, refetchOrder]);
+  const handleRefresh = () => {
+    void refetchOrder();
+    void refetchTracking();
+    void refetchInvoice();
+  };
 
   const handleStartRazorpayPayment = async () => {
     if (!order || isRetryingPayment) return;
-    if (!nativePaymentsSupported) {
-      Alert.alert(
-        'Development Build Required',
-        'Push notifications and in-app payments need the full app build.',
-      );
-      return;
-    }
-    if (!isAuthenticated || isGuest || profile?.isGuest) {
+    if (!isAuthenticated || isGuest) {
       Alert.alert(
         'Sign In Required',
-        'Please sign in with a customer account before making a payment.',
+        'Please sign in with your customer account before completing payment.',
         [
           { text: 'Cancel', style: 'cancel' },
           { text: 'Sign In', onPress: () => { void logout(); } },
@@ -134,16 +132,24 @@ export default function OrderDetailScreen() {
       );
       return;
     }
+
+    if (!nativePaymentsSupported) {
+      Alert.alert(
+        'Development Build Required',
+        'In-app Razorpay payments require a native APK/device build. Please test with Cash on Delivery or build with EAS.',
+      );
+      return;
+    }
+
     setIsRetryingPayment(true);
     setPaymentStartError(null);
-    let modalOpened = false;
-    try {
-      const shipping = order.shippingAddress as Record<string, string> | null;
-      const customerName = shipping?.fullName || profile?.name || 'Valued Customer';
-      const customerEmail = profile?.email || '';
-      const customerPhone = shipping?.phone || profile?.phone || '';
 
-      const isLease = order.items?.some((it: any) => it.purchaseMode === 'lease');
+    try {
+      const isLease = order.items?.some((it: any) => it.purchaseMode === 'lease') ?? false;
+      const customerName = (order.shippingAddress as any)?.fullName || profile?.name || 'Customer';
+      const customerEmail = profile?.email || order.email || '';
+      const customerPhone = (order.shippingAddress as any)?.phone || profile?.phone || '';
+
       if (isLease) {
         const subscription = await createRazorpaySubscription.mutateAsync(order.id);
         if (!subscription.keyId) throw new Error('Payment gateway key is unavailable');
@@ -156,7 +162,7 @@ export default function OrderDetailScreen() {
           currency: subscription.currency || 'INR',
           keyId: subscription.keyId,
           customer: { name: customerName, email: customerEmail, phone: customerPhone },
-          description: `Rental authorization for order #${order.orderNumber || order.id.slice(-8)}`,
+          description: `Rental authorization for order #${order.orderNumber}`,
         });
       } else {
         const rzpOrder = await createRazorpayOrder.mutateAsync(order.id);
@@ -170,25 +176,17 @@ export default function OrderDetailScreen() {
           currency: rzpOrder.currency || 'INR',
           keyId: rzpOrder.keyId,
           customer: { name: customerName, email: customerEmail, phone: customerPhone },
-          description: `Order #${order.orderNumber || order.id.slice(-8)} - Certified Refurbished`,
+          description: `Order #${order.orderNumber} - Refurbished Laptop`,
         });
       }
-      modalOpened = true;
+
       setCheckoutModalVisible(true);
     } catch (err: any) {
-      const { message, orderWasReleased } = formatPaymentStartError(err);
+      const { message } = formatPaymentStartError(err);
       setPaymentStartError(message);
-      if (orderWasReleased) {
-        void refetchOrder();
-      }
-      Alert.alert('Payment Could Not Be Started', message, [
-        { text: 'Try Again', onPress: () => { void handleStartRazorpayPayment(); } },
-        { text: 'OK', style: 'cancel' },
-      ]);
+      Alert.alert('Unable to Start Payment', message);
     } finally {
-      if (!modalOpened) {
-        setIsRetryingPayment(false);
-      }
+      setIsRetryingPayment(false);
     }
   };
 
@@ -269,13 +267,14 @@ export default function OrderDetailScreen() {
         { text: 'Keep Rental', style: 'cancel' },
         {
           text: 'Submit Request',
-          onPress: () => requestRentalTermination.mutate(order.rentalSubscription!.id, {
-            onSuccess: () => {
-              Alert.alert('Request Submitted', 'Your rental termination request is awaiting admin review.');
-              void refetchOrder();
-            },
-            onError: (error) => Alert.alert('Request Failed', error.message),
-          }),
+          onPress: () =>
+            requestRentalTermination.mutate(order.rentalSubscription!.id, {
+              onSuccess: () => {
+                Alert.alert('Request Submitted', 'Your rental termination request is awaiting admin review.');
+                void refetchOrder();
+              },
+              onError: (error) => Alert.alert('Request Failed', error.message),
+            }),
         },
       ],
     );
@@ -295,9 +294,10 @@ export default function OrderDetailScreen() {
           setReturnReason('');
           Alert.alert(
             'Return Request Submitted',
-            res.message || (supportConfig?.firstResponseSlaHours
-              ? `Our team aims to review your request within ${supportConfig.firstResponseSlaHours} hours.`
-              : 'Our team will review your request.'),
+            res.message ||
+              (supportConfig?.firstResponseSlaHours
+                ? `Our team aims to review your request within ${supportConfig.firstResponseSlaHours} hours.`
+                : 'Our team will review your request.'),
           );
         },
         onError: (err) => Alert.alert('Error', err.message),
@@ -317,7 +317,7 @@ export default function OrderDetailScreen() {
   if (isLoading) {
     return (
       <View style={styles.centered}>
-        <ActivityIndicator size="large" color="#2563eb" />
+        <ActivityIndicator size="large" color={colors.accentDefault} />
       </View>
     );
   }
@@ -360,7 +360,7 @@ export default function OrderDetailScreen() {
         <RefreshControl
           refreshing={isRefetchingOrder}
           onRefresh={handleRefresh}
-          tintColor="#2563eb"
+          tintColor={colors.accentDefault}
         />
       }
     >
@@ -368,16 +368,15 @@ export default function OrderDetailScreen() {
       <View style={styles.headerSection}>
         <View style={styles.headerTopRow}>
           <Text style={styles.orderNumber}>#{order.orderNumber || order.id.slice(-8)}</Text>
-          <View style={[styles.statusBadge, { backgroundColor: statusCfg.bg }]}>
-            <Ionicons name={statusCfg.icon as any} size={12} color={statusCfg.text} />
+          <View style={[styles.statusBadge, { borderColor: statusCfg.text }]}>
             <Text style={[styles.statusBadgeText, { color: statusCfg.text }]}>{statusCfg.label}</Text>
           </View>
         </View>
-        <Text style={styles.orderDate}>Placed on {formatDate(order.createdAt)}</Text>
+        <Text style={styles.orderDate}>Authorized on {formatDate(order.createdAt)}</Text>
 
         {/* Estimated Delivery Banner */}
         <View style={styles.estimateBanner}>
-          <Ionicons name="calendar-outline" size={15} color="#2563eb" />
+          <Truck size={15} color={colors.verifiedDefault} weight="fill" />
           <Text style={styles.estimateBannerText}>{estimateText}</Text>
         </View>
 
@@ -385,7 +384,7 @@ export default function OrderDetailScreen() {
         {isConfirmingPayment && (
           <View style={styles.confirmingCard}>
             <View style={styles.pendingPaymentHeader}>
-              <ActivityIndicator size="small" color="#1d4ed8" />
+              <ActivityIndicator size="small" color={colors.accentDefault} />
               <Text style={styles.confirmingTitle}>We&apos;re confirming your payment</Text>
             </View>
             <Text style={styles.confirmingText}>{PAYMENT_CONFIRMING_MESSAGE}</Text>
@@ -417,25 +416,25 @@ export default function OrderDetailScreen() {
         {isPendingRazorpay && !isConfirmingPayment && (
           <View style={styles.pendingPaymentCard}>
             <View style={styles.pendingPaymentHeader}>
-              <Ionicons name="card" size={18} color="#b45309" />
+              <CreditCard size={18} color={colors.accentDefault} weight="bold" />
               <Text style={styles.pendingPaymentTitle}>Payment Incomplete</Text>
             </View>
             <Text style={styles.pendingPaymentText}>
-            {isLeaseOrder
-              ? 'Your rental item is reserved. Authorize the AutoPay mandate and pay the first month to confirm it.'
-              : 'Your order items are reserved. Complete your online payment via Razorpay to confirm the order.'}
+              {isLeaseOrder
+                ? 'Your rental equipment is reserved. Authorize the AutoPay mandate to confirm delivery.'
+                : 'Your order items are reserved. Complete online payment via Razorpay to confirm.'}
             </Text>
             <TouchableOpacity
               style={styles.payNowButton}
               onPress={handleStartRazorpayPayment}
               disabled={isRetryingPayment}
-              activeOpacity={0.8}
+              activeOpacity={0.85}
             >
               {isRetryingPayment ? (
-                <ActivityIndicator size="small" color="#fff" />
+                <ActivityIndicator size="small" color={colors.paperWhite} />
               ) : (
                 <>
-                  <Ionicons name="shield-checkmark" size={16} color="#fff" />
+                  <ShieldCheck size={16} color={colors.paperWhite} weight="fill" />
                   <Text style={styles.payNowButtonText}>
                     {isLeaseOrder ? 'Authorize & Pay' : 'Complete Payment'} ({formatIndianRupees(order.finalAmount)})
                   </Text>
@@ -452,15 +451,15 @@ export default function OrderDetailScreen() {
           <TouchableOpacity
             style={styles.secondaryButton}
             onPress={() => setIsInvoiceModalOpen(true)}
-            activeOpacity={0.7}
+            activeOpacity={0.8}
           >
-            <Ionicons name="document-text-outline" size={16} color="#2563eb" />
+            <FileText size={16} color={colors.textPrimary} weight="bold" />
             <Text style={styles.secondaryButtonText}>Tax Invoice</Text>
           </TouchableOpacity>
         ) : (
           <View style={[styles.secondaryButton, styles.buttonDisabled]}>
-            <Ionicons name="document-text-outline" size={16} color="#94a3b8" />
-            <Text style={[styles.secondaryButtonText, { color: '#94a3b8' }]}>Invoice</Text>
+            <FileText size={16} color={colors.textMuted} weight="light" />
+            <Text style={[styles.secondaryButtonText, { color: colors.textMuted }]}>Invoice</Text>
           </View>
         )}
 
@@ -468,13 +467,13 @@ export default function OrderDetailScreen() {
           style={styles.secondaryButton}
           onPress={handleReorder}
           disabled={reorder.isPending}
-          activeOpacity={0.7}
+          activeOpacity={0.8}
         >
           {reorder.isPending ? (
-            <ActivityIndicator size="small" color="#2563eb" />
+            <ActivityIndicator size="small" color={colors.accentDefault} />
           ) : (
             <>
-              <Ionicons name="repeat-outline" size={16} color="#2563eb" />
+              <ArrowsCounterClockwise size={16} color={colors.textPrimary} weight="bold" />
               <Text style={styles.secondaryButtonText}>Reorder</Text>
             </>
           )}
@@ -484,9 +483,9 @@ export default function OrderDetailScreen() {
           <TouchableOpacity
             style={styles.secondaryButton}
             onPress={() => setIsReturnModalOpen(true)}
-            activeOpacity={0.7}
+            activeOpacity={0.8}
           >
-            <Ionicons name="return-up-back-outline" size={16} color="#475569" />
+            <ArrowUUpLeft size={16} color={colors.textPrimary} weight="bold" />
             <Text style={styles.secondaryButtonText}>Return</Text>
           </TouchableOpacity>
         )}
@@ -500,25 +499,17 @@ export default function OrderDetailScreen() {
               navigation.navigate('GuidedSupportFlow', { orderId: order.id });
             }
           }}
-          activeOpacity={0.7}
+          activeOpacity={0.8}
         >
-          <Ionicons name="help-buoy-outline" size={16} color="#2563eb" />
+          <Question size={16} color={colors.accentDefault} weight="bold" />
           <Text style={styles.secondaryButtonText}>Need Help?</Text>
         </TouchableOpacity>
       </View>
 
-      {/* Invoice note when disabled */}
-      {!invoiceEligibility.canDownload && invoiceEligibility.note && (
-        <View style={styles.noticeBox}>
-          <Ionicons name="information-circle-outline" size={16} color="#64748b" />
-          <Text style={styles.noticeBoxText}>{invoiceEligibility.note}</Text>
-        </View>
-      )}
-
       {/* Real Data-Backed Status Timeline */}
       {!isCancelled && (
         <View style={styles.timelineCard}>
-          <Text style={styles.sectionTitle}>Delivery Progress</Text>
+          <Text style={styles.sectionTitle}>DELIVERY BENCH PROGRESS</Text>
           <View style={styles.timeline}>
             {realSteps.map((step, index) => (
               <View key={step.key} style={styles.timelineStep}>
@@ -530,7 +521,7 @@ export default function OrderDetailScreen() {
                       step.isCurrent && styles.timelineDotCurrent,
                     ]}
                   >
-                    {step.isCompleted && <Ionicons name="checkmark" size={12} color="#fff" />}
+                    {step.isCompleted && <Check size={11} color={colors.paperWhite} weight="bold" />}
                   </View>
                   {index < realSteps.length - 1 && (
                     <View
@@ -561,7 +552,7 @@ export default function OrderDetailScreen() {
           </View>
           {trackData?.carrier && (
             <View style={styles.trackInfo}>
-              <Ionicons name="airplane-outline" size={16} color="#2563eb" />
+              <Airplane size={15} color={colors.textPrimary} weight="bold" />
               <Text style={styles.trackInfoText}>
                 Shipped via {trackData.carrier} (AWB: {trackData.trackingNumber})
               </Text>
@@ -572,54 +563,37 @@ export default function OrderDetailScreen() {
 
       {/* Order Items */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Ordered Laptops & Items</Text>
+        <Text style={styles.sectionTitle}>ORDERED LAPTOPS & BENCH ASSETS</Text>
         {order.items?.map((item: any) => {
           const product = item.product;
           const primaryImage = product?.images?.find((img: any) => img.isPrimary) ?? product?.images?.[0];
           const isLease = item.purchaseMode === 'lease';
-          const lineUnitTotal = Number(item.price) + (item.hasWarranty && !isLease ? Number(item.warrantyPrice || 1999) : 0);
+          const lineUnitTotal =
+            Number(item.price) + (item.hasWarranty && !isLease ? Number(item.warrantyPrice || 1999) : 0);
           const warrantyLabel = getWarrantyDisplayText(item.warrantyMonths, item.hasWarranty);
 
           return (
             <View key={item.id} style={styles.orderItem}>
               <View style={styles.itemImage}>
                 {primaryImage ? (
-                  <Image source={{ uri: primaryImage.url }} style={styles.image} contentFit="cover" transition={200} />
+                  <Image source={{ uri: primaryImage.url }} style={styles.image} contentFit="contain" transition={200} />
                 ) : (
-                  <View style={styles.imagePlaceholder}>
-                    <Ionicons name="laptop-outline" size={24} color="#cbd5e1" />
-                  </View>
+                  <Laptop size={28} color={colors.textMuted} weight="light" />
                 )}
               </View>
               <View style={styles.itemInfo}>
-                <View style={{ flexDirection: 'row', gap: 4, alignItems: 'center', marginBottom: 2 }}>
-                  <View
-                    style={{
-                      paddingHorizontal: 5,
-                      paddingVertical: 1,
-                      borderRadius: 4,
-                      backgroundColor: isLease ? '#FEF3C7' : '#DCFCE7',
-                    }}
-                  >
-                    <Text
-                      style={{
-                        fontSize: 9,
-                        fontWeight: '800',
-                        textTransform: 'uppercase',
-                        color: isLease ? '#92400E' : '#15803D',
-                      }}
-                    >
-                      {isLease ? 'Rent / mo' : 'Buy'}
+                <View style={styles.itemBadgeRow}>
+                  <View style={[styles.modeBadge, isLease ? styles.modeBadgeLease : styles.modeBadgeBuy]}>
+                    <Text style={[styles.modeBadgeText, isLease ? styles.modeBadgeTextLease : styles.modeBadgeTextBuy]}>
+                      {isLease ? 'Rent / mo' : 'Direct Buy'}
                     </Text>
                   </View>
-                  {item.configuration === 'ram-16gb' && (
-                    <View style={{ paddingHorizontal: 5, paddingVertical: 1, borderRadius: 4, backgroundColor: '#EFF6FF' }}>
-                      <Text style={{ fontSize: 9, fontWeight: '700', color: '#1D4ED8' }}>16GB RAM</Text>
-                    </View>
-                  )}
+                  <View style={styles.gradeBadge}>
+                    <Text style={styles.gradeBadgeText}>GRADE A+</Text>
+                  </View>
                   {!isLease && (
-                    <View style={{ paddingHorizontal: 5, paddingVertical: 1, borderRadius: 4, backgroundColor: '#F3E8FF' }}>
-                      <Text style={{ fontSize: 9, fontWeight: '700', color: '#7E22CE' }}>{warrantyLabel}</Text>
+                    <View style={styles.warrantyBadge}>
+                      <Text style={styles.warrantyBadgeText}>{warrantyLabel}</Text>
                     </View>
                   )}
                 </View>
@@ -627,35 +601,8 @@ export default function OrderDetailScreen() {
                 <Text style={styles.itemName} numberOfLines={2}>{product?.name ?? 'Laptop Item'}</Text>
                 <Text style={styles.itemDetail}>
                   Qty: {item.quantity} × {formatIndianRupees(item.price)}
-                  {isLease && <Text style={{ color: '#92400E', fontWeight: '600' }}> (1st Month)</Text>}
                 </Text>
-                {isLease && (
-                  <Text style={{ fontSize: 10, color: '#92400E', fontWeight: '500', marginTop: 2 }}>
-                    First month charged now; subsequent monthly payments follow the AutoPay mandate.
-                  </Text>
-                )}
                 <Text style={styles.itemTotal}>{formatIndianRupees(lineUnitTotal * (item.quantity ?? 1))}</Text>
-                <TouchableOpacity
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 4,
-                    alignSelf: 'flex-start',
-                    marginTop: 8,
-                    paddingHorizontal: 8,
-                    paddingVertical: 4,
-                    borderRadius: 6,
-                    borderWidth: 1,
-                    borderColor: '#BFDBFE',
-                    backgroundColor: '#EFF6FF',
-                  }}
-                  onPress={() => setSelectedHelpItem(item)}
-                >
-                  <Ionicons name="help-circle-outline" size={14} color="#2563EB" />
-                  <Text style={{ fontSize: 11, fontWeight: '700', color: '#2563EB' }}>
-                    Need Help?
-                  </Text>
-                </TouchableOpacity>
               </View>
             </View>
           );
@@ -664,7 +611,7 @@ export default function OrderDetailScreen() {
 
       {/* Order Summary */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Price Breakdown</Text>
+        <Text style={styles.sectionTitle}>PRICE BREAKDOWN</Text>
         <View style={styles.summaryCard}>
           <View style={styles.summaryRow}>
             <Text style={styles.summaryLabel}>Subtotal</Text>
@@ -676,67 +623,18 @@ export default function OrderDetailScreen() {
               <Text style={styles.summaryDiscountValue}>- {formatIndianRupees(order.discountAmount)}</Text>
             </View>
           )}
-          {Number(order.referralDiscount ?? 0) > 0 && (
-            <View style={styles.summaryRow}>
-              <Text style={styles.summaryDiscountLabel}>Mitra Referral Discount</Text>
-              <Text style={styles.summaryDiscountValue}>- {formatIndianRupees(order.referralDiscount ?? 0)}</Text>
-            </View>
-          )}
           <View style={styles.summaryDivider} />
           <View style={styles.summaryRow}>
             <Text style={styles.summaryTotalLabel}>Grand Total</Text>
             <Text style={styles.summaryTotalValue}>{formatIndianRupees(order.finalAmount)}</Text>
           </View>
-          <View style={styles.summaryRow}>
-            <Text style={styles.summaryLabel}>
-              {order.taxRate
-                ? `Tax (${order.taxRate}%)${order.taxInclusive ? ' · included' : ''}`
-                : 'Tax not charged'}
-            </Text>
-            <Text style={styles.summaryValue}>{formatIndianRupees(order.taxAmount || 0)}</Text>
-          </View>
         </View>
       </View>
-
-      {isLeaseOrder && order.rentalSubscription && (
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Rental AutoPay</Text>
-          <View style={styles.summaryCard}>
-            <View style={styles.summaryRow}>
-              <Text style={styles.summaryLabel}>Rental term</Text>
-              <Text style={styles.summaryValue}>{order.rentalSubscription.tenureMonths} months</Text>
-            </View>
-            <View style={styles.summaryRow}>
-              <Text style={styles.summaryLabel}>Monthly charge</Text>
-              <Text style={styles.summaryValue}>{formatIndianRupees(order.rentalSubscription.monthlyAmount)}</Text>
-            </View>
-            <View style={styles.summaryRow}>
-              <Text style={styles.summaryLabel}>Total commitment</Text>
-              <Text style={styles.summaryValue}>{formatIndianRupees(order.rentalSubscription.totalCommitment)}</Text>
-            </View>
-            <View style={styles.summaryRow}>
-              <Text style={styles.summaryLabel}>Mandate / rental status</Text>
-              <Text style={styles.summaryValue}>{order.rentalSubscription.status}</Text>
-            </View>
-            {order.rentalSubscription.payments?.map((payment) => (
-              <View key={payment.id} style={styles.summaryRow}>
-                <Text style={styles.summaryLabel}>Cycle {payment.cycleNumber ?? '—'}</Text>
-                <Text style={styles.summaryValue}>
-                  {formatIndianRupees(payment.amount)} · {payment.status}
-                </Text>
-              </View>
-            ))}
-            {order.rentalSubscription.status === 'TERMINATION_REQUESTED' && (
-              <Text style={styles.pendingPaymentText}>Your termination request is awaiting admin review.</Text>
-            )}
-          </View>
-        </View>
-      )}
 
       {/* Shipping Address */}
       {shippingAddress && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Delivery Destination</Text>
+          <Text style={styles.sectionTitle}>DELIVERY DESTINATION</Text>
           <View style={styles.addressCard}>
             {shippingAddress.fullName && <Text style={styles.addressName}>{shippingAddress.fullName}</Text>}
             {shippingAddress.phone && <Text style={styles.addressPhone}>Phone: {shippingAddress.phone}</Text>}
@@ -744,49 +642,41 @@ export default function OrderDetailScreen() {
             <Text style={styles.addressText}>
               {[shippingAddress.city, shippingAddress.state, shippingAddress.pincode].filter(Boolean).join(', ')}
             </Text>
-            {shippingAddress.landmark ? (
-              <Text style={styles.addressLandmark}>Landmark: {shippingAddress.landmark}</Text>
-            ) : null}
           </View>
         </View>
       )}
 
       {/* Payment Information */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Payment Details</Text>
+        <Text style={styles.sectionTitle}>PAYMENT DETAILS</Text>
         <View style={styles.summaryCard}>
           <View style={styles.summaryRow}>
             <Text style={styles.summaryLabel}>Payment Status</Text>
-            <Text style={[styles.summaryValue, { fontWeight: '700', color: order.paymentStatus === 'PAID' || order.paymentStatus === 'COMPLETED' ? '#16a34a' : '#1e293b' }]}>
+            <Text
+              style={[
+                styles.summaryValue,
+                {
+                  fontWeight: '700',
+                  color:
+                    order.paymentStatus === 'PAID' || order.paymentStatus === 'COMPLETED'
+                      ? colors.verifiedDefault
+                      : colors.accentDefault,
+                },
+              ]}
+            >
               {order.paymentStatus === 'COMPLETED' ? 'Paid' : order.paymentStatus}
             </Text>
           </View>
           <View style={styles.summaryRow}>
             <Text style={styles.summaryLabel}>Payment Method</Text>
-            <Text style={styles.summaryValue}>{order.paymentMethod === 'cod' ? 'Cash on Delivery' : 'Razorpay Secure'}</Text>
+            <Text style={styles.summaryValue}>
+              {order.paymentMethod === 'cod' ? 'Cash on Delivery' : 'Razorpay Secure'}
+            </Text>
           </View>
         </View>
       </View>
 
-      {/* Need Help With This Order Banner */}
-      <View style={styles.helpBannerCard}>
-        <Ionicons name="chatbubbles-outline" size={24} color="#2563eb" />
-        <View style={styles.helpBannerContent}>
-          <Text style={styles.helpBannerTitle}>Need help with this order?</Text>
-          <Text style={styles.helpBannerDesc}>
-            Track delivery, review return eligibility, or connect with a specialist.
-          </Text>
-        </View>
-        <TouchableOpacity
-          style={styles.helpBannerButton}
-          onPress={() => navigation.navigate('GuidedSupportFlow', { orderId: order.id })}
-          activeOpacity={0.8}
-        >
-          <Text style={styles.helpBannerButtonText}>Get Help</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Cancel Button */}
+      {/* Cancel or Terminate Rental Button */}
       {canCancel && (
         <TouchableOpacity
           style={[styles.cancelButton, cancelOrder.isPending && styles.cancelButtonDisabled]}
@@ -795,23 +685,24 @@ export default function OrderDetailScreen() {
           activeOpacity={0.8}
         >
           {cancelOrder.isPending ? (
-            <ActivityIndicator size="small" color="#ef4444" />
+            <ActivityIndicator size="small" color={colors.danger} />
           ) : (
             <Text style={styles.cancelButtonText}>Cancel Order</Text>
           )}
-          {isLeaseOrder && order.rentalSubscription?.status === 'ACTIVE' && (
-            <TouchableOpacity
-              style={[styles.cancelButton, requestRentalTermination.isPending && styles.cancelButtonDisabled]}
-              onPress={handleRequestRentalTermination}
-              disabled={requestRentalTermination.isPending}
-              activeOpacity={0.8}
-            >
-              {requestRentalTermination.isPending ? (
-                <ActivityIndicator size="small" color="#ef4444" />
-              ) : (
-                <Text style={styles.cancelButtonText}>Request Rental Termination</Text>
-              )}
-            </TouchableOpacity>
+        </TouchableOpacity>
+      )}
+
+      {isLeaseOrder && order.rentalSubscription?.status === 'ACTIVE' && (
+        <TouchableOpacity
+          style={[styles.cancelButton, requestRentalTermination.isPending && styles.cancelButtonDisabled]}
+          onPress={handleRequestRentalTermination}
+          disabled={requestRentalTermination.isPending}
+          activeOpacity={0.8}
+        >
+          {requestRentalTermination.isPending ? (
+            <ActivityIndicator size="small" color={colors.danger} />
+          ) : (
+            <Text style={styles.cancelButtonText}>Request Rental Termination</Text>
           )}
         </TouchableOpacity>
       )}
@@ -831,7 +722,8 @@ export default function OrderDetailScreen() {
               style={styles.modalInput}
               value={returnReason}
               onChangeText={setReturnReason}
-              placeholder="e.g. Screen flickering or battery issue..."
+              placeholder="e.g. Screen flickering or battery diagnostic discrepancy..."
+              placeholderTextColor={colors.textMuted}
               multiline
               numberOfLines={4}
               textAlignVertical="top"
@@ -850,7 +742,7 @@ export default function OrderDetailScreen() {
                 disabled={returnOrder.isPending}
               >
                 {returnOrder.isPending ? (
-                  <ActivityIndicator size="small" color="#fff" />
+                  <ActivityIndicator size="small" color={colors.paperWhite} />
                 ) : (
                   <Text style={styles.modalSubmitButtonText}>Submit Request</Text>
                 )}
@@ -864,7 +756,7 @@ export default function OrderDetailScreen() {
       <Modal visible={isInvoiceModalOpen} transparent animationType="fade">
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Invoice</Text>
+            <Text style={styles.modalTitle}>Tax Invoice</Text>
             <Text style={styles.modalSubtitle}>
               Invoice #{invoiceData?.invoiceNumber || `INV-${order.orderNumber}`}
             </Text>
@@ -875,11 +767,7 @@ export default function OrderDetailScreen() {
                 <Text style={styles.summaryValue}>{formatIndianRupees(order.finalAmount - (order.taxAmount || 0))}</Text>
               </View>
               <View style={styles.summaryRow}>
-                <Text style={styles.summaryLabel}>
-                  {order.taxRate
-                    ? `Tax (${order.taxRate}%)${order.taxInclusive ? ' · included' : ''}`
-                    : 'Tax not charged'}
-                </Text>
+                <Text style={styles.summaryLabel}>GST Tax</Text>
                 <Text style={styles.summaryValue}>{formatIndianRupees(order.taxAmount || 0)}</Text>
               </View>
               <View style={styles.summaryDivider} />
@@ -939,20 +827,26 @@ export default function OrderDetailScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: colors.pageBg,
   },
   centered: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: colors.pageBg,
+  },
+  emptyText: {
+    fontFamily: typography.fontFamilies.serif,
+    fontSize: 16,
+    color: colors.textSecondary,
   },
   content: {
     padding: 16,
     paddingBottom: 40,
+    gap: 16,
   },
   headerSection: {
-    marginBottom: 16,
+    gap: 6,
   },
   headerTopRow: {
     flexDirection: 'row',
@@ -960,502 +854,521 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   orderNumber: {
+    fontFamily: typography.fontFamilies.mono,
     fontSize: 20,
     fontWeight: '800',
-    color: '#0f172a',
+    color: colors.textPrimary,
   },
   orderDate: {
-    fontSize: 13,
-    color: '#64748b',
-    marginTop: 4,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 12,
+    color: colors.textMuted,
   },
   estimateBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#eff6ff',
+    backgroundColor: colors.cardBg,
     borderWidth: 1,
-    borderColor: '#dbeafe',
-    borderRadius: 10,
+    borderColor: colors.borderHairline,
+    borderRadius: radii.sm,
     paddingHorizontal: 12,
-    paddingVertical: 8,
-    marginTop: 10,
+    paddingVertical: 10,
+    marginTop: 6,
   },
   estimateBannerText: {
+    fontFamily: typography.fontFamilies.sans,
     fontSize: 13,
     fontWeight: '700',
-    color: '#1d4ed8',
+    color: colors.verifiedDefault,
   },
   statusBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: radii.xs,
+    borderWidth: 1,
+    backgroundColor: colors.cardBg,
   },
   statusBadgeText: {
-    fontSize: 12,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+  },
+  confirmingCard: {
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.accentDefault,
+    padding: 12,
+    gap: 6,
+    marginTop: 8,
+  },
+  confirmingTitle: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 13,
     fontWeight: '700',
+    color: colors.textPrimary,
   },
-  actionButtonRow: {
+  confirmingText: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 12,
+    color: colors.textSecondary,
+    lineHeight: 16,
+  },
+  pendingPaymentCard: {
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.accentDefault,
+    padding: 14,
+    gap: 8,
+    marginTop: 8,
+  },
+  pendingPaymentHeader: {
     flexDirection: 'row',
-    gap: 10,
-    marginBottom: 16,
+    alignItems: 'center',
+    gap: 6,
   },
-  secondaryButton: {
-    flex: 1,
+  pendingPaymentTitle: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.textPrimary,
+  },
+  pendingPaymentText: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 12,
+    color: colors.textSecondary,
+    lineHeight: 16,
+  },
+  payNowButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    height: 42,
-    borderRadius: 10,
+    backgroundColor: colors.accentDefault,
+    borderRadius: radii.xs,
+    paddingVertical: 10,
+    minHeight: 44,
+  },
+  payNowButtonText: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 13,
+    fontWeight: '700',
+    color: colors.paperWhite,
+  },
+  paymentErrorCard: {
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.sm,
     borderWidth: 1,
-    borderColor: '#cbd5e1',
-    backgroundColor: '#f8fafc',
+    borderColor: colors.danger,
+    padding: 12,
+    marginTop: 8,
+  },
+  paymentErrorText: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 12,
+    color: colors.danger,
+  },
+  paymentErrorRetryButton: {
+    alignSelf: 'flex-start',
+    backgroundColor: colors.accentDefault,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: radii.xs,
+    marginTop: 6,
+  },
+  paymentErrorRetryText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.paperWhite,
+  },
+  actionButtonRow: {
+    flexDirection: 'row',
+    gap: 8,
+    flexWrap: 'wrap',
+  },
+  secondaryButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.cardBg,
+    borderWidth: 1,
+    borderColor: colors.borderDefault,
+    borderRadius: radii.xs,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    minHeight: 44,
   },
   secondaryButtonText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#1e293b',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.textPrimary,
   },
   buttonDisabled: {
     opacity: 0.5,
-    backgroundColor: '#f1f5f9',
-  },
-  noticeBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: '#f8fafc',
-    borderWidth: 1,
-    borderColor: '#e2e8f0',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    marginBottom: 16,
-  },
-  noticeBoxText: {
-    fontSize: 12,
-    color: '#64748b',
-    flex: 1,
   },
   timelineCard: {
-    backgroundColor: '#f8fafc',
-    borderRadius: 12,
-    padding: 14,
-    marginBottom: 20,
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.sm,
     borderWidth: 1,
-    borderColor: '#f1f5f9',
+    borderColor: colors.borderHairline,
+    padding: 16,
+    gap: 12,
   },
   timeline: {
-    marginTop: 10,
-    marginBottom: 10,
-    paddingLeft: 4,
+    gap: 12,
   },
   timelineStep: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
     gap: 12,
   },
   timelineDotRow: {
     alignItems: 'center',
-    width: 24,
+    width: 20,
   },
   timelineDot: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: '#e2e8f0',
-    backgroundColor: '#fff',
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: colors.pageBg,
+    borderWidth: 1.5,
+    borderColor: colors.borderDefault,
     justifyContent: 'center',
     alignItems: 'center',
   },
   timelineDotActive: {
-    backgroundColor: '#2563eb',
-    borderColor: '#2563eb',
+    backgroundColor: colors.verifiedDefault,
+    borderColor: colors.verifiedDefault,
   },
   timelineDotCurrent: {
-    backgroundColor: '#2563eb',
-    borderColor: '#2563eb',
-    width: 22,
-    height: 22,
-    borderRadius: 11,
+    borderColor: colors.accentDefault,
   },
   timelineLine: {
     width: 2,
-    height: 24,
-    backgroundColor: '#e2e8f0',
+    flex: 1,
+    backgroundColor: colors.borderHairline,
     marginVertical: 2,
   },
   timelineLineActive: {
-    backgroundColor: '#2563eb',
+    backgroundColor: colors.verifiedDefault,
   },
   timelineLabel: {
+    fontFamily: typography.fontFamilies.sans,
     fontSize: 13,
-    color: '#94a3b8',
+    color: colors.textSecondary,
   },
   timelineLabelActive: {
-    color: '#0f172a',
     fontWeight: '700',
+    color: colors.textPrimary,
   },
   timelineTimestamp: {
-    fontSize: 11,
-    color: '#64748b',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
+    color: colors.textMuted,
     marginTop: 2,
   },
   trackInfo: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    marginTop: 8,
-    paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: '#e2e8f0',
+    borderTopColor: colors.borderHairline,
+    paddingTop: 10,
   },
   trackInfoText: {
-    fontSize: 12,
-    color: '#2563eb',
-    fontWeight: '600',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    color: colors.textSecondary,
   },
   section: {
-    marginBottom: 20,
+    gap: 8,
   },
   sectionTitle: {
-    fontSize: 15,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
     fontWeight: '700',
-    color: '#0f172a',
-    marginBottom: 10,
+    color: colors.textPrimary,
+    letterSpacing: 0.8,
   },
   orderItem: {
     flexDirection: 'row',
-    gap: 12,
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
     padding: 12,
-    backgroundColor: '#f8fafc',
-    borderRadius: 10,
-    marginBottom: 8,
+    gap: 12,
   },
   itemImage: {
-    width: 56,
-    height: 56,
-    borderRadius: 8,
-    backgroundColor: '#e2e8f0',
-    overflow: 'hidden',
+    width: 64,
+    height: 64,
+    backgroundColor: colors.pageBg,
+    borderRadius: radii.xs,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   image: {
     width: '100%',
     height: '100%',
   },
-  imagePlaceholder: {
-    width: '100%',
-    height: '100%',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
   itemInfo: {
     flex: 1,
-    justifyContent: 'center',
+    gap: 2,
+  },
+  itemBadgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginBottom: 2,
+  },
+  modeBadge: {
+    paddingHorizontal: 4,
+    paddingVertical: 1,
+    borderRadius: 2,
+  },
+  modeBadgeBuy: {
+    backgroundColor: colors.pageBg,
+  },
+  modeBadgeLease: {
+    backgroundColor: colors.cardBg,
+    borderWidth: 1,
+    borderColor: colors.accentDefault,
+  },
+  modeBadgeText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
+    fontWeight: '700',
+  },
+  modeBadgeTextBuy: {
+    color: colors.textPrimary,
+  },
+  modeBadgeTextLease: {
+    color: colors.accentDefault,
+  },
+  gradeBadge: {
+    backgroundColor: colors.pageBg,
+    paddingHorizontal: 4,
+    paddingVertical: 1,
+    borderRadius: 2,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
+  },
+  gradeBadgeText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
+    fontWeight: '700',
+    color: colors.textPrimary,
+  },
+  warrantyBadge: {
+    backgroundColor: colors.pageBg,
+    paddingHorizontal: 4,
+    paddingVertical: 1,
+    borderRadius: 2,
+  },
+  warrantyBadgeText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
+    fontWeight: '700',
+    color: colors.verifiedDefault,
   },
   itemName: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#1e293b',
-  },
-  itemDetail: {
-    fontSize: 12,
-    color: '#64748b',
-    marginTop: 2,
-  },
-  itemTotal: {
+    fontFamily: typography.fontFamilies.sans,
     fontSize: 13,
     fontWeight: '700',
-    color: '#0f172a',
+    color: colors.textPrimary,
+  },
+  itemDetail: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    color: colors.textSecondary,
+  },
+  itemTotal: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 13,
+    fontWeight: '800',
+    color: colors.accentDefault,
     marginTop: 2,
   },
   summaryCard: {
-    backgroundColor: '#f8fafc',
-    borderRadius: 10,
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
     padding: 14,
+    gap: 8,
   },
   summaryRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 4,
+    alignItems: 'baseline',
   },
   summaryLabel: {
+    fontFamily: typography.fontFamilies.sans,
     fontSize: 13,
-    color: '#64748b',
+    color: colors.textSecondary,
   },
   summaryValue: {
+    fontFamily: typography.fontFamilies.mono,
     fontSize: 13,
-    fontWeight: '500',
-    color: '#1e293b',
+    fontWeight: '700',
+    color: colors.textPrimary,
   },
   summaryDiscountLabel: {
+    fontFamily: typography.fontFamilies.sans,
     fontSize: 13,
-    color: '#22c55e',
+    color: colors.accentDefault,
   },
   summaryDiscountValue: {
+    fontFamily: typography.fontFamilies.mono,
     fontSize: 13,
-    fontWeight: '600',
-    color: '#22c55e',
+    fontWeight: '700',
+    color: colors.accentDefault,
   },
   summaryDivider: {
     height: 1,
-    backgroundColor: '#e2e8f0',
-    marginVertical: 8,
+    backgroundColor: colors.borderHairline,
+    marginVertical: 2,
   },
   summaryTotalLabel: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#0f172a',
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 14,
+    fontWeight: '800',
+    color: colors.textPrimary,
   },
   summaryTotalValue: {
-    fontSize: 16,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 17,
     fontWeight: '800',
-    color: '#0f172a',
+    color: colors.accentDefault,
   },
   addressCard: {
-    backgroundColor: '#f8fafc',
-    borderRadius: 10,
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
     padding: 14,
+    gap: 2,
   },
   addressName: {
+    fontFamily: typography.fontFamilies.sans,
     fontSize: 14,
     fontWeight: '700',
-    color: '#1e293b',
+    color: colors.textPrimary,
   },
   addressPhone: {
-    fontSize: 13,
-    color: '#64748b',
-    marginTop: 2,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    color: colors.textMuted,
   },
   addressText: {
-    fontSize: 13,
-    color: '#374151',
-    marginTop: 4,
-  },
-  addressLandmark: {
+    fontFamily: typography.fontFamilies.sans,
     fontSize: 12,
-    color: '#64748b',
-    marginTop: 4,
+    color: colors.textSecondary,
+    lineHeight: 16,
   },
   cancelButton: {
-    height: 48,
-    borderRadius: 12,
-    borderWidth: 1.5,
-    borderColor: '#ef4444',
-    justifyContent: 'center',
+    backgroundColor: colors.cardBg,
+    borderWidth: 1,
+    borderColor: colors.danger,
+    borderRadius: radii.xs,
+    paddingVertical: 12,
     alignItems: 'center',
-    marginTop: 8,
+    minHeight: 48,
+    justifyContent: 'center',
   },
   cancelButtonDisabled: {
     opacity: 0.5,
   },
   cancelButtonText: {
-    fontSize: 15,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 12,
     fontWeight: '700',
-    color: '#ef4444',
-  },
-  emptyText: {
-    fontSize: 16,
-    color: '#64748b',
+    color: colors.danger,
+    letterSpacing: 0.5,
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: 'rgba(0,0,0,0.5)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
   },
   modalContent: {
-    width: '100%',
-    backgroundColor: '#fff',
-    borderRadius: 16,
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
     padding: 20,
+    width: '100%',
+    maxWidth: 400,
+    gap: 12,
   },
   modalTitle: {
+    fontFamily: typography.fontFamilies.serif,
     fontSize: 18,
-    fontWeight: '700',
-    color: '#0f172a',
-    marginBottom: 6,
+    fontWeight: '800',
+    color: colors.textPrimary,
   },
   modalSubtitle: {
-    fontSize: 13,
-    color: '#64748b',
-    marginBottom: 14,
-    lineHeight: 18,
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 12,
+    color: colors.textSecondary,
+    lineHeight: 16,
   },
   modalInput: {
-    height: 100,
+    backgroundColor: colors.pageBg,
+    borderRadius: radii.xs,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
-    borderRadius: 10,
-    padding: 12,
-    fontSize: 14,
-    color: '#1e293b',
-    backgroundColor: '#f8fafc',
-    marginBottom: 16,
+    borderColor: colors.borderDefault,
+    padding: 10,
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 13,
+    color: colors.textPrimary,
+    minHeight: 80,
   },
   modalActions: {
     flexDirection: 'row',
+    justifyContent: 'flex-end',
     gap: 10,
+    marginTop: 4,
   },
   modalCancelButton: {
-    flex: 1,
-    height: 44,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#cbd5e1',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    minHeight: 44,
     justifyContent: 'center',
-    alignItems: 'center',
   },
   modalCancelButtonText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#64748b',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.textSecondary,
   },
   modalSubmitButton: {
-    flex: 1,
-    height: 44,
-    borderRadius: 10,
-    backgroundColor: '#2563eb',
+    backgroundColor: colors.accentDefault,
+    borderRadius: radii.xs,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    minHeight: 44,
     justifyContent: 'center',
     alignItems: 'center',
   },
   modalSubmitButtonText: {
-    fontSize: 14,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
     fontWeight: '700',
-    color: '#fff',
+    color: colors.paperWhite,
   },
   invoiceBreakdown: {
-    backgroundColor: '#f8fafc',
-    borderRadius: 10,
-    padding: 14,
-    marginBottom: 16,
-  },
-  helpBannerCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#eff6ff',
-    borderRadius: 14,
-    padding: 14,
-    borderWidth: 1.5,
-    borderColor: '#bfdbfe',
-    marginBottom: 16,
-    gap: 12,
-  },
-  helpBannerContent: {
-    flex: 1,
-  },
-  helpBannerTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#1e293b',
-  },
-  helpBannerDesc: {
-    fontSize: 11,
-    color: '#64748b',
-    marginTop: 2,
-    lineHeight: 15,
-  },
-  helpBannerButton: {
-    backgroundColor: '#2563eb',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-  },
-  helpBannerButtonText: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  pendingPaymentCard: {
-    backgroundColor: '#fffbeb',
-    borderWidth: 1.5,
-    borderColor: '#fde68a',
-    borderRadius: 12,
-    padding: 14,
-    marginTop: 10,
-    gap: 8,
-  },
-  pendingPaymentHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  pendingPaymentTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#92400e',
-  },
-  pendingPaymentText: {
-    fontSize: 12,
-    color: '#78350f',
-    lineHeight: 17,
-  },
-  payNowButton: {
-    backgroundColor: '#2563eb',
-    borderRadius: 10,
-    height: 42,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    marginTop: 4,
-  },
-  payNowButtonText: {
-    color: '#ffffff',
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  confirmingCard: {
-    backgroundColor: '#eff6ff',
-    borderWidth: 1.5,
-    borderColor: '#bfdbfe',
-    borderRadius: 12,
-    padding: 14,
-    marginTop: 10,
-    gap: 8,
-  },
-  confirmingTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#1e3a8a',
-  },
-  confirmingText: {
-    fontSize: 12,
-    color: '#1e40af',
-    lineHeight: 17,
-  },
-  paymentErrorCard: {
-    backgroundColor: '#fef2f2',
-    borderWidth: 1,
-    borderColor: '#fecaca',
-    borderRadius: 12,
+    backgroundColor: colors.pageBg,
+    borderRadius: radii.xs,
     padding: 12,
-    marginTop: 10,
     gap: 8,
-  },
-  paymentErrorText: {
-    fontSize: 12,
-    color: '#991b1b',
-    fontWeight: '600',
-    lineHeight: 17,
-  },
-  paymentErrorRetryButton: {
-    alignSelf: 'flex-start',
-    backgroundColor: '#dc2626',
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 8,
-  },
-  paymentErrorRetryText: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: '700',
   },
 });

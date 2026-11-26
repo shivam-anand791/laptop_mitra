@@ -13,7 +13,21 @@ import {
   Platform,
 } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { Ionicons } from '@expo/vector-icons';
+import {
+  ShieldCheck,
+  CheckCircle,
+  WarningCircle,
+  Tag,
+  CreditCard,
+  MapPin,
+  Plus,
+  Info,
+  Sparkle,
+  XCircle,
+  LockSimple,
+  Receipt,
+  Clock,
+} from 'phosphor-react-native';
 import {
   useCart,
   useCreateOrder,
@@ -43,6 +57,7 @@ import {
   rotateMobileCheckoutAttempt,
 } from '../../utils/checkout-helpers';
 import CouponOffersModal from '../../components/CouponOffersModal';
+import { colors, radii, typography } from '../../theme/tokens';
 
 type PaymentMethod = 'razorpay' | 'cod';
 
@@ -175,7 +190,7 @@ export default function CheckoutScreen() {
   const isDelhiNcr = !!(pincodeVerification?.valid && pincodeVerification.serviceable && pincodeVerification.isDelhiNcr);
   const codAvailable = isDelhiNcr;
 
-  const formatPrice = (price: number) => `₹${price.toLocaleString('en-IN')}`;
+  const formatPrice = (price: number) => `₹${Math.round(price).toLocaleString('en-IN')}`;
 
   const checkoutSignature = useMemo(
     () =>
@@ -321,7 +336,7 @@ export default function CheckoutScreen() {
   const promptSignInRequired = () => {
     Alert.alert(
       'Sign In Required',
-      'Please sign in with a customer account before placing an order or making a payment.',
+      'Please sign in with a verified account before placing an order or making a payment.',
       [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Sign In', onPress: () => { void logout(); } },
@@ -593,6 +608,7 @@ export default function CheckoutScreen() {
       key={address.id}
       style={[styles.addressCard, selectedAddressId === address.id && styles.addressCardSelected]}
       onPress={() => setSelectedAddressId(address.id)}
+      activeOpacity={0.8}
     >
       <View style={styles.addressRadio}>
         <View style={[styles.radioOuter, selectedAddressId === address.id && styles.radioOuterSelected]}>
@@ -600,14 +616,21 @@ export default function CheckoutScreen() {
         </View>
       </View>
       <View style={styles.addressInfo}>
-        <Text style={styles.addressName}>{address.fullName || 'No name'}</Text>
+        <View style={styles.addressHeaderRow}>
+          <Text style={styles.addressName}>{address.fullName || 'Recipient'}</Text>
+          {address.isDefault && (
+            <View style={styles.defaultBadge}>
+              <Text style={styles.defaultBadgeText}>DEFAULT</Text>
+            </View>
+          )}
+        </View>
         <Text style={styles.addressText}>{address.address}</Text>
         {address.city && address.state && (
           <Text style={styles.addressText}>
-            {address.city}, {address.state} {address.pincode}
+            {address.city}, {address.state} — {address.pincode}
           </Text>
         )}
-        {address.phone && <Text style={styles.addressPhone}>{address.phone}</Text>}
+        {address.phone && <Text style={styles.addressPhone}>Phone: {address.phone}</Text>}
       </View>
     </TouchableOpacity>
   );
@@ -618,30 +641,44 @@ export default function CheckoutScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+        {/* Editorial Bench Header */}
+        <View style={styles.header}>
+          <Text style={styles.brandTag}>[SECURE CHECKOUT // DISPATCH BENCH]</Text>
+          <Text style={styles.headerTitle}>Order Authorization</Text>
+        </View>
+
         {(!isAuthenticated || isGuest) && (
-          <View style={[styles.section, { backgroundColor: '#eff6ff', borderWidth: 1, borderColor: '#bfdbfe' }]}>
-            <Text style={[styles.sectionTitle, { marginBottom: 4 }]}>Sign in required before payment</Text>
-            <Text style={[styles.addressText, { marginBottom: 10 }]}>
-              Guest sessions cannot complete checkout. Sign in or upgrade your account to place orders and pay via Razorpay.
+          <View style={styles.authAlertCard}>
+            <View style={styles.authAlertHeader}>
+              <LockSimple size={18} color={colors.accentDefault} weight="bold" />
+              <Text style={styles.authAlertTitle}>Sign In Required to Authorize</Text>
+            </View>
+            <Text style={styles.authAlertBody}>
+              Guest sessions cannot finalize transactions. Sign in to link your warranty certificate and pay securely.
             </Text>
-            <TouchableOpacity style={styles.addAddressButton} onPress={() => { void logout(); }}>
-              <Ionicons name="log-in-outline" size={18} color="#2563eb" />
-              <Text style={styles.addAddressText}>Sign In to Continue</Text>
+            <TouchableOpacity style={styles.authAlertBtn} onPress={() => { void logout(); }}>
+              <Text style={styles.authAlertBtnText}>Sign In / Upgrade Account</Text>
             </TouchableOpacity>
           </View>
         )}
+
         {/* Shipping Address */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Shipping Address</Text>
+          <View style={styles.sectionHeaderRow}>
+            <MapPin size={16} color={colors.textPrimary} weight="bold" />
+            <Text style={styles.sectionTitle}>DELIVERY ADDRESS</Text>
+          </View>
+
           {addresses && addresses.length > 0 ? (
             addresses.map(renderAddressItem)
           ) : (
             <TouchableOpacity
               style={styles.addAddressButton}
               onPress={() => navigation.navigate('AddAddress', {})}
+              activeOpacity={0.8}
             >
-              <Ionicons name="add-circle-outline" size={20} color="#2563eb" />
-              <Text style={styles.addAddressText}>Add New Address</Text>
+              <Plus size={18} color={colors.accentDefault} weight="bold" />
+              <Text style={styles.addAddressText}>Add New Delivery Address</Text>
             </TouchableOpacity>
           )}
 
@@ -650,25 +687,25 @@ export default function CheckoutScreen() {
             <View style={styles.pincodeStatusContainer}>
               {isVerifyingPincode ? (
                 <View style={styles.pincodeVerifyingRow}>
-                  <ActivityIndicator size="small" color="#2563eb" />
-                  <Text style={styles.pincodeVerifyingText}>Checking pincode delivery coverage...</Text>
+                  <ActivityIndicator size="small" color={colors.accentDefault} />
+                  <Text style={styles.pincodeVerifyingText}>Verifying Indian postal serviceability...</Text>
                 </View>
               ) : pincodeError ? (
                 <View style={styles.pincodeErrorRow}>
-                  <Ionicons name="alert-circle" size={16} color="#ef4444" />
+                  <WarningCircle size={16} color={colors.danger} weight="fill" />
                   <Text style={styles.pincodeErrorText}>{pincodeError}</Text>
                 </View>
               ) : pincodeVerification ? (
                 <View style={styles.pincodeSuccessRow}>
-                  <Ionicons
-                    name={isDelhiNcr ? 'checkmark-circle' : 'information-circle'}
+                  <CheckCircle
                     size={16}
-                    color={isDelhiNcr ? '#16a34a' : '#0284c7'}
+                    color={isDelhiNcr ? colors.verifiedDefault : colors.textPrimary}
+                    weight="fill"
                   />
                   <Text style={styles.pincodeSuccessText}>
                     {isDelhiNcr
-                      ? 'Delhi NCR: COD and Razorpay Prepaid available'
-                      : 'Outside Delhi NCR: Prepaid via Razorpay only'}
+                      ? 'Delhi NCR Hub: Cash on Delivery & Razorpay Prepaid Available'
+                      : 'Pan-India Serviceable: Insured Delivery via Razorpay Prepaid'}
                   </Text>
                 </View>
               ) : null}
@@ -680,27 +717,30 @@ export default function CheckoutScreen() {
         {hasLeaseItem && (
           <View style={styles.rentalNoticeCard}>
             <View style={styles.rentalNoticeHeader}>
-              <Ionicons name="repeat" size={18} color="#2563eb" />
-              <Text style={styles.rentalNoticeTitle}>Rental AutoPay Subscription</Text>
+              <Clock size={16} color={colors.accentDefault} weight="bold" />
+              <Text style={styles.rentalNoticeTitle}>RENTAL AUTOPAY MANDATE</Text>
             </View>
             <Text style={styles.rentalNoticeBody}>
-              • First month&apos;s rent is collected today at checkout.{'\n'}
-              • No security deposit required (₹0 deposit).{'\n'}
-              • Subsequent monthly rental will be charged via Razorpay AutoPay mandate.{'\n'}
-              • Cancel anytime with hassle-free device return.
+              • First month rental collected at checkout.{'\n'}
+              • ₹0 Security Deposit with verified ID.{'\n'}
+              • Future monthly rentals charged via Razorpay AutoPay mandate.{'\n'}
+              • 30-day notice period for equipment return.
             </Text>
           </View>
         )}
 
         {/* Payment Method */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Payment Method</Text>
+          <View style={styles.sectionHeaderRow}>
+            <CreditCard size={16} color={colors.textPrimary} weight="bold" />
+            <Text style={styles.sectionTitle}>PAYMENT PROTOCOL</Text>
+          </View>
 
           {isExpoGo && (
             <View style={styles.expoGoPaymentBanner}>
-              <Ionicons name="information-circle-outline" size={16} color="#0369a1" />
+              <Info size={16} color={colors.textSecondary} weight="bold" />
               <Text style={styles.expoGoPaymentBannerText}>
-                Push notifications and in-app payments need the full app build.
+                Production Razorpay payments require a native device build.
               </Text>
             </View>
           )}
@@ -714,38 +754,38 @@ export default function CheckoutScreen() {
             ]}
             onPress={() => {
               if (isExpoGo) {
-                Alert.alert(
-                  'Development Build Required',
-                  'Push notifications and in-app payments need the full app build.',
-                );
+                Alert.alert('Development Build Required', 'Razorpay native SDK requires a standalone APK/EAS build.');
                 return;
               }
               setPaymentMethod('razorpay');
             }}
+            activeOpacity={0.8}
           >
             <View style={styles.paymentRadio}>
               <View style={[styles.radioOuter, paymentMethod === 'razorpay' && styles.radioOuterSelected]}>
                 {paymentMethod === 'razorpay' && <View style={styles.radioInner} />}
               </View>
             </View>
-            <View style={{ flex: 1 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Text style={styles.paymentLabel}>Online Payment</Text>
+            <View style={{ flex: 1, gap: 2 }}>
+              <View style={styles.paymentMethodHeaderRow}>
+                <Text style={styles.paymentLabel}>Online Prepaid (Instant Dispatch)</Text>
                 <View style={styles.secureBadge}>
-                  <Ionicons name="shield-checkmark" size={12} color="#16a34a" />
-                  <Text style={styles.secureBadgeText}>Razorpay Secure</Text>
+                  <ShieldCheck size={12} color={colors.verifiedDefault} weight="fill" />
+                  <Text style={styles.secureBadgeText}>RAZORPAY</Text>
                 </View>
               </View>
               <Text style={styles.paymentSubtext}>
                 {hasLeaseItem
-                  ? 'First Month Rent + AutoPay Mandate (UPI, Cards, Netbanking)'
-                  : 'UPI, Debit/Credit Card, Netbanking'}
+                  ? 'First Month Rent + AutoPay Mandate (UPI, Cards, NetBanking)'
+                  : 'UPI (GPay / PhonePe / Paytm), Credit / Debit Cards, NetBanking, EMI'}
               </Text>
             </View>
           </TouchableOpacity>
 
           {!hasLeaseItem && (() => {
-            const isCouponOnlineOnly = appliedDiscount?.allowedPaymentMethods === 'ONLINE_ONLY' || appliedDiscount?.allowedPaymentMethods === 'PREPAID';
+            const isCouponOnlineOnly =
+              appliedDiscount?.allowedPaymentMethods === 'ONLINE_ONLY' ||
+              appliedDiscount?.allowedPaymentMethods === 'PREPAID';
             const isCodAllowed = codAvailable && !isCouponOnlineOnly;
 
             return (
@@ -759,7 +799,7 @@ export default function CheckoutScreen() {
                   if (isCouponOnlineOnly) {
                     Alert.alert(
                       'Prepaid Only Coupon',
-                      `Coupon ${appliedDiscount.code} is valid on online prepaid payments only. Remove the coupon to select Cash on Delivery.`
+                      `Coupon ${appliedDiscount.code} is valid on online prepaid payments only. Remove the coupon to select Cash on Delivery.`,
                     );
                     return;
                   }
@@ -772,206 +812,220 @@ export default function CheckoutScreen() {
                   }
                   setPaymentMethod('cod');
                 }}
+                activeOpacity={0.8}
               >
-            <View style={styles.paymentRadio}>
-              <View
-                style={[
-                  styles.radioOuter,
-                  paymentMethod === 'cod' && styles.radioOuterSelected,
-                  !codAvailable && styles.radioOuterDisabled,
-                ]}
-              >
-                {paymentMethod === 'cod' && <View style={styles.radioInner} />}
-              </View>
-            </View>
-            <View style={{ flex: 1 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <Text style={[styles.paymentLabel, !codAvailable && styles.paymentLabelDisabled]}>
-                  Cash on Delivery
-                </Text>
-                <View style={codAvailable ? styles.ncrBadge : styles.disabledBadge}>
-                  <Text style={codAvailable ? styles.ncrBadgeText : styles.disabledBadgeText}>
-                    {codAvailable ? 'Delhi NCR' : 'Delhi NCR Only'}
+                <View style={styles.paymentRadio}>
+                  <View
+                    style={[
+                      styles.radioOuter,
+                      paymentMethod === 'cod' && styles.radioOuterSelected,
+                      !codAvailable && styles.radioOuterDisabled,
+                    ]}
+                  >
+                    {paymentMethod === 'cod' && <View style={styles.radioInner} />}
+                  </View>
+                </View>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <View style={styles.paymentMethodHeaderRow}>
+                    <Text style={[styles.paymentLabel, !codAvailable && styles.paymentLabelDisabled]}>
+                      Cash on Delivery (Doorstep Verification)
+                    </Text>
+                    <View style={codAvailable ? styles.ncrBadge : styles.disabledBadge}>
+                      <Text style={codAvailable ? styles.ncrBadgeText : styles.disabledBadgeText}>
+                        {codAvailable ? 'DELHI-NCR' : 'NCR ONLY'}
+                      </Text>
+                    </View>
+                  </View>
+                  <Text style={styles.paymentSubtext}>
+                    {isCouponOnlineOnly
+                      ? `Coupon ${appliedDiscount.code} requires prepaid payment`
+                      : codAvailable
+                        ? 'Inspect sealed bench package and pay courier upon delivery'
+                        : 'Unavailable for this pincode. Please select Online Payment.'}
                   </Text>
                 </View>
-              </View>
-              <Text style={styles.paymentSubtext}>
-                {isCouponOnlineOnly
-                  ? `Coupon ${appliedDiscount.code} requires prepaid payment`
-                  : codAvailable
-                  ? 'Pay cash upon receiving your order at your doorstep'
-                  : 'Unavailable for this pincode. Please select Online Payment.'}
-              </Text>
-            </View>
-          </TouchableOpacity>
+              </TouchableOpacity>
             );
           })()}
         </View>
 
         {/* Discount & Referral Codes */}
-        {!hasLeaseItem && <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Discount Code</Text>
-          {appliedDiscount ? (
-            <View style={styles.appliedRow}>
-              <View style={styles.appliedInfo}>
-                <Ionicons name="pricetag" size={16} color="#22c55e" />
-                <Text style={styles.appliedText}>{appliedDiscount.code.toUpperCase()} applied</Text>
-                {appliedDiscount.badgeText && (
-                  <View style={{ backgroundColor: '#dcfce7', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
-                    <Text style={{ fontSize: 9, fontWeight: '800', color: '#15803d' }}>{appliedDiscount.badgeText}</Text>
-                  </View>
-                )}
-                <Text style={styles.appliedAmount}>- {formatPrice(appliedDiscount.amount)}</Text>
-              </View>
-              <TouchableOpacity onPress={handleRemoveDiscount}>
-                <Ionicons name="close-circle" size={20} color="#ef4444" />
-              </TouchableOpacity>
+        {!hasLeaseItem && (
+          <View style={styles.section}>
+            <View style={styles.sectionHeaderRow}>
+              <Tag size={16} color={colors.textPrimary} weight="bold" />
+              <Text style={styles.sectionTitle}>COUPON & DISCOUNTS</Text>
             </View>
-          ) : (
-            <View style={{ gap: 8 }}>
-              <TouchableOpacity
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  padding: 10,
-                  borderRadius: 10,
-                  borderWidth: 1,
-                  borderStyle: 'dashed',
-                  borderColor: '#93c5fd',
-                  backgroundColor: '#eff6ff',
-                }}
-                onPress={() => setOffersModalVisible(true)}
-              >
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <Ionicons name="sparkles" size={16} color="#2563eb" />
-                  <Text style={{ fontSize: 12, fontWeight: '700', color: '#1d4ed8' }}>View Available Offers &amp; Coupons</Text>
-                </View>
-                <Text style={{ fontSize: 11, fontWeight: '700', color: '#2563eb' }}>Select →</Text>
-              </TouchableOpacity>
 
-              <View style={styles.inputRow}>
-                <TextInput
-                  style={styles.codeInput}
-                  placeholder="Enter code"
-                  value={discountCode}
-                  onChangeText={setDiscountCode}
-                  autoCapitalize="characters"
-                  returnKeyType="done"
-                />
-                <TouchableOpacity
-                  style={[styles.applyButton, (previewCoupon.isPending || validateDiscount.isPending) && styles.applyButtonDisabled]}
-                  onPress={handleApplyDiscount}
-                  disabled={previewCoupon.isPending || validateDiscount.isPending || !discountCode.trim()}
-                >
-                  {previewCoupon.isPending || validateDiscount.isPending ? (
-                    <ActivityIndicator size="small" color="#fff" />
-                  ) : (
-                    <Text style={styles.applyButtonText}>Apply</Text>
+            {appliedDiscount ? (
+              <View style={styles.appliedRow}>
+                <View style={styles.appliedInfo}>
+                  <CheckCircle size={16} color={colors.verifiedDefault} weight="fill" />
+                  <Text style={styles.appliedText}>{appliedDiscount.code.toUpperCase()}</Text>
+                  {appliedDiscount.badgeText && (
+                    <View style={styles.appliedBadgePill}>
+                      <Text style={styles.appliedBadgeText}>{appliedDiscount.badgeText}</Text>
+                    </View>
                   )}
+                  <Text style={styles.appliedAmount}>- {formatPrice(appliedDiscount.amount)}</Text>
+                </View>
+                <TouchableOpacity onPress={handleRemoveDiscount} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                  <XCircle size={18} color={colors.textSecondary} weight="fill" />
                 </TouchableOpacity>
               </View>
-            </View>
-          )}
+            ) : (
+              <View style={{ gap: 8 }}>
+                <TouchableOpacity
+                  style={styles.offersBtn}
+                  onPress={() => setOffersModalVisible(true)}
+                  activeOpacity={0.8}
+                >
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <Sparkle size={15} color={colors.accentDefault} weight="fill" />
+                    <Text style={styles.offersBtnText}>View Available Bench Coupons</Text>
+                  </View>
+                  <Text style={styles.offersBtnArrow}>Select →</Text>
+                </TouchableOpacity>
 
-          <Text style={[styles.sectionTitle, { marginTop: 16 }]}>Referral Code</Text>
-          <TextInput
-            style={styles.codeInputFull}
-            placeholder="Enter referral code (optional)"
-            value={referralCode}
-            onChangeText={setReferralCode}
-            autoCapitalize="characters"
-            returnKeyType="done"
-          />
-        </View>}
+                <View style={styles.inputRow}>
+                  <TextInput
+                    style={styles.codeInput}
+                    placeholder="Enter Coupon Code"
+                    placeholderTextColor={colors.textMuted}
+                    value={discountCode}
+                    onChangeText={setDiscountCode}
+                    autoCapitalize="characters"
+                    returnKeyType="done"
+                  />
+                  <TouchableOpacity
+                    style={[
+                      styles.applyButton,
+                      (previewCoupon.isPending || validateDiscount.isPending || !discountCode.trim()) &&
+                        styles.applyButtonDisabled,
+                    ]}
+                    onPress={handleApplyDiscount}
+                    disabled={previewCoupon.isPending || validateDiscount.isPending || !discountCode.trim()}
+                    activeOpacity={0.8}
+                  >
+                    {previewCoupon.isPending || validateDiscount.isPending ? (
+                      <ActivityIndicator size="small" color={colors.paperWhite} />
+                    ) : (
+                      <Text style={styles.applyButtonText}>APPLY</Text>
+                    )}
+                  </TouchableOpacity>
+                </View>
+              </View>
+            )}
 
-        {/* Notes */}
+            <Text style={[styles.subLabel, { marginTop: 12 }]}>REFERRAL CODE (OPTIONAL)</Text>
+            <TextInput
+              style={styles.codeInputFull}
+              placeholder="e.g. MITRA-REF"
+              placeholderTextColor={colors.textMuted}
+              value={referralCode}
+              onChangeText={setReferralCode}
+              autoCapitalize="characters"
+              returnKeyType="done"
+            />
+          </View>
+        )}
+
+        {/* Order Notes */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Order Notes (optional)</Text>
+          <Text style={styles.sectionTitle}>SPECIAL INSTRUCTIONS</Text>
           <TextInput
             style={styles.notesInput}
-            placeholder="Any special instructions..."
+            placeholder="Delivery gate codes, preferred time slot, etc."
+            placeholderTextColor={colors.textMuted}
             value={notes}
             onChangeText={setNotes}
             multiline
-            numberOfLines={3}
+            numberOfLines={2}
             textAlignVertical="top"
           />
         </View>
 
         {/* Order Summary */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Order Summary</Text>
-          {items.map((item) => (
-            <View key={item.id} style={styles.summaryItem}>
-              <View style={{ flex: 1, marginRight: 12 }}>
-                <Text style={styles.summaryItemName} numberOfLines={1}>
-                  {item.product?.name ?? 'Product'} × {item.quantity}
-                </Text>
-                {item.purchaseMode === 'lease' && (
-                  <Text style={styles.summaryItemBadge}>Rental Plan (Monthly)</Text>
-                )}
-              </View>
-              <Text style={styles.summaryItemPrice}>
-                {formatPrice(
-                  (typeof item.priceAtAdd === 'string' ? parseFloat(item.priceAtAdd) : item.priceAtAdd) *
-                    item.quantity,
-                )}
-              </Text>
-            </View>
-          ))}
-          <View style={styles.summaryDivider} />
-          <View style={styles.summaryRow}>
-            <Text style={styles.summaryLabel}>Subtotal</Text>
-            <Text style={styles.summaryValue}>{formatPrice(subtotal)}</Text>
+          <View style={styles.sectionHeaderRow}>
+            <Receipt size={16} color={colors.textPrimary} weight="bold" />
+            <Text style={styles.sectionTitle}>ORDER COMMERCIAL BREAKDOWN</Text>
           </View>
-          {appliedDiscount && (
-            <View style={styles.summaryRow}>
-              <Text style={styles.discountLabel}>Discount</Text>
-              <Text style={styles.discountValue}>- {formatPrice(discountAmount)}</Text>
-            </View>
-          )}
-          {hasLeaseItem && (
-            <View style={styles.summaryRow}>
-              <Text style={styles.summaryLabel}>Security Deposit</Text>
-              <Text style={[styles.summaryValue, { color: '#16a34a' }]}>₹0 (Zero Deposit)</Text>
-            </View>
-          )}
-          <View style={styles.summaryDivider} />
-          <View style={styles.summaryRow}>
-            <Text style={styles.totalLabel}>{hasLeaseItem ? 'First month payment' : 'Estimated total'}</Text>
-            {!hasLeaseItem && <Text style={styles.totalValue}>{formatPrice(total)}</Text>}
-          </View>
-          <Text style={{ color: '#64748b', fontSize: 11 }}>
-            Applicable tax is calculated by the server before payment.
-          </Text>
 
-          {/* Legal and Buyback Links */}
-          <View style={{ marginTop: 14, paddingHorizontal: 4 }}>
-            <Text style={{ fontSize: 11, color: '#64748b', textAlign: 'center', lineHeight: 16 }}>
-              By placing this order, you agree to LaptopMitra&apos;s{' '}
-              <Text
-                style={{ color: '#2563eb', fontWeight: '700' }}
-                onPress={() => navigation.navigate('Terms')}
-              >
-                Terms
-              </Text>
-              ,{' '}
-              <Text
-                style={{ color: '#2563eb', fontWeight: '700' }}
-                onPress={() => navigation.navigate('Privacy')}
-              >
-                Privacy Policy
-              </Text>
-              , and{' '}
-              <Text
-                style={{ color: '#0284c7', fontWeight: '700' }}
-                onPress={() => navigation.navigate('BuybackGuarantee')}
-              >
-                36-Month Buyback Guarantee
-              </Text>
-              .
+          <View style={styles.card}>
+            {items.map((item) => (
+              <View key={item.id} style={styles.summaryItem}>
+                <View style={{ flex: 1, marginRight: 12 }}>
+                  <Text style={styles.summaryItemName} numberOfLines={1}>
+                    {item.product?.name ?? 'Certified Laptop'} × {item.quantity}
+                  </Text>
+                  {item.purchaseMode === 'lease' && (
+                    <Text style={styles.summaryItemBadge}>Rental Plan (Monthly)</Text>
+                  )}
+                </View>
+                <Text style={styles.summaryItemPrice}>
+                  {formatPrice(
+                    (typeof item.priceAtAdd === 'string' ? parseFloat(item.priceAtAdd) : item.priceAtAdd) *
+                      item.quantity,
+                  )}
+                </Text>
+              </View>
+            ))}
+
+            <View style={styles.summaryDivider} />
+
+            <View style={styles.summaryRow}>
+              <Text style={styles.summaryLabel}>Equipment Subtotal</Text>
+              <Text style={styles.summaryValue}>{formatPrice(subtotal)}</Text>
+            </View>
+
+            {appliedDiscount && (
+              <View style={styles.summaryRow}>
+                <Text style={styles.discountLabel}>Coupon Savings</Text>
+                <Text style={styles.discountValue}>- {formatPrice(discountAmount)}</Text>
+              </View>
+            )}
+
+            {hasLeaseItem && (
+              <View style={styles.summaryRow}>
+                <Text style={styles.summaryLabel}>Security Deposit</Text>
+                <Text style={[styles.summaryValue, { color: colors.verifiedDefault }]}>₹0 (Zero Deposit)</Text>
+              </View>
+            )}
+
+            <View style={styles.summaryRow}>
+              <Text style={styles.summaryLabel}>Insured Logistics</Text>
+              <Text style={[styles.summaryValue, { color: colors.verifiedDefault }]}>FREE</Text>
+            </View>
+
+            <View style={styles.summaryDivider} />
+
+            <View style={styles.summaryRow}>
+              <Text style={styles.totalLabel}>{hasLeaseItem ? 'First Month Due' : 'Total Payable'}</Text>
+              {!hasLeaseItem && <Text style={styles.totalValue}>{formatPrice(total)}</Text>}
+            </View>
+            <Text style={styles.taxNote}>
+              Statutory GST itemized on official tax invoice.
             </Text>
+
+            {/* Legal Notice */}
+            <View style={styles.legalNoticeWrap}>
+              <Text style={styles.legalNoticeText}>
+                By placing this order, you agree to LaptopMitra&apos;s{' '}
+                <Text style={styles.legalLink} onPress={() => navigation.navigate('Terms')}>
+                  Terms
+                </Text>
+                ,{' '}
+                <Text style={styles.legalLink} onPress={() => navigation.navigate('Privacy')}>
+                  Privacy
+                </Text>
+                , and{' '}
+                <Text style={styles.legalLink} onPress={() => navigation.navigate('BuybackGuarantee')}>
+                  36-Month Buyback Guarantee
+                </Text>
+                .
+              </Text>
+            </View>
           </View>
         </View>
       </ScrollView>
@@ -1004,8 +1058,8 @@ export default function CheckoutScreen() {
         {confirmingOrderId ? (
           <View style={styles.confirmingCard}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <ActivityIndicator size="small" color="#1d4ed8" />
-              <Text style={styles.confirmingTitle}>We&apos;re confirming your payment</Text>
+              <ActivityIndicator size="small" color={colors.accentDefault} />
+              <Text style={styles.confirmingTitle}>Confirming payment with banking network...</Text>
             </View>
             <Text style={styles.confirmingText}>{PAYMENT_CONFIRMING_MESSAGE}</Text>
             <TouchableOpacity
@@ -1029,16 +1083,18 @@ export default function CheckoutScreen() {
               style={[styles.placeOrderButton, (isSubmitting || hasMixedCart) && styles.placeOrderButtonDisabled]}
               onPress={handlePlaceOrder}
               disabled={isSubmitting || hasMixedCart}
-              activeOpacity={0.8}
+              activeOpacity={0.85}
             >
               {isSubmitting ? (
-                <ActivityIndicator size="small" color="#fff" />
+                <ActivityIndicator size="small" color={colors.paperWhite} />
               ) : (
                 <>
                   <Text style={styles.placeOrderText}>
                     {hasLeaseItem
                       ? 'Continue to AutoPay Setup'
-                      : paymentMethod === 'razorpay' ? 'Continue to Payment' : 'Place Order'}
+                      : paymentMethod === 'razorpay'
+                        ? 'Authorize & Pay with Razorpay'
+                        : 'Confirm Cash on Delivery Order'}
                   </Text>
                   {!hasLeaseItem && <Text style={styles.placeOrderTotal}>{formatPrice(total)}</Text>}
                 </>
@@ -1063,222 +1119,415 @@ export default function CheckoutScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: colors.pageBg,
   },
   scroll: {
     flex: 1,
   },
   scrollContent: {
     padding: 16,
-    paddingBottom: 100,
+    paddingBottom: 120,
+    gap: 16,
+  },
+  header: {
+    marginBottom: 4,
+    gap: 2,
+  },
+  brandTag: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
+    fontWeight: '700',
+    color: colors.accentDefault,
+    letterSpacing: 0.8,
+  },
+  headerTitle: {
+    fontFamily: typography.fontFamilies.serif,
+    fontSize: 26,
+    fontWeight: '800',
+    color: colors.textPrimary,
+    letterSpacing: -0.4,
+  },
+  authAlertCard: {
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.accentDefault,
+    padding: 14,
+    gap: 8,
+  },
+  authAlertHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  authAlertTitle: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.textPrimary,
+  },
+  authAlertBody: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 12,
+    color: colors.textSecondary,
+    lineHeight: 18,
+  },
+  authAlertBtn: {
+    alignSelf: 'flex-start',
+    backgroundColor: colors.accentDefault,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: radii.xs,
+    marginTop: 4,
+  },
+  authAlertBtnText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.paperWhite,
+    letterSpacing: 0.5,
   },
   section: {
-    marginBottom: 24,
+    gap: 8,
+  },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 2,
   },
   sectionTitle: {
-    fontSize: 16,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
     fontWeight: '700',
-    color: '#0f172a',
-    marginBottom: 12,
+    color: colors.textPrimary,
+    letterSpacing: 0.8,
+  },
+  card: {
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
+    padding: 14,
+    gap: 10,
   },
   addressCard: {
     flexDirection: 'row',
     padding: 14,
-    borderRadius: 12,
-    borderWidth: 1.5,
-    borderColor: '#e2e8f0',
-    marginBottom: 8,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
+    backgroundColor: colors.cardBg,
     gap: 12,
   },
   addressCardSelected: {
-    borderColor: '#2563eb',
-    backgroundColor: '#eff6ff',
+    borderColor: colors.accentDefault,
   },
   addressRadio: {
     paddingTop: 2,
+  },
+  radioOuter: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    borderWidth: 1.5,
+    borderColor: colors.borderDefault,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  radioOuterSelected: {
+    borderColor: colors.accentDefault,
+  },
+  radioOuterDisabled: {
+    borderColor: colors.borderHairline,
+    backgroundColor: colors.pageBg,
+  },
+  radioInner: {
+    width: 9,
+    height: 9,
+    borderRadius: 4.5,
+    backgroundColor: colors.accentDefault,
   },
   addressInfo: {
     flex: 1,
     gap: 2,
   },
+  addressHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
   addressName: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#1e293b',
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.textPrimary,
+  },
+  defaultBadge: {
+    backgroundColor: colors.pageBg,
+    paddingHorizontal: 4,
+    paddingVertical: 1,
+    borderRadius: 2,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
+  },
+  defaultBadgeText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
+    fontWeight: '700',
+    color: colors.textSecondary,
   },
   addressText: {
-    fontSize: 13,
-    color: '#64748b',
-    lineHeight: 18,
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 12,
+    color: colors.textSecondary,
+    lineHeight: 16,
   },
   addressPhone: {
-    fontSize: 13,
-    color: '#64748b',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    color: colors.textMuted,
     marginTop: 2,
   },
   addAddressButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    padding: 16,
-    borderRadius: 12,
-    borderWidth: 1.5,
-    borderColor: '#2563eb',
-    borderStyle: 'dashed',
     gap: 8,
+    padding: 14,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: colors.borderDefault,
+    backgroundColor: colors.cardBg,
+    justifyContent: 'center',
+    minHeight: 48,
   },
   addAddressText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#2563eb',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 12,
+    fontWeight: '700',
+    color: colors.accentDefault,
+    letterSpacing: 0.5,
   },
   pincodeStatusContainer: {
-    marginTop: 6,
-    paddingHorizontal: 4,
+    marginTop: 4,
   },
   pincodeVerifyingRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    paddingVertical: 6,
   },
   pincodeVerifyingText: {
-    fontSize: 12,
-    color: '#64748b',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    color: colors.textSecondary,
   },
   pincodeErrorRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    paddingVertical: 6,
   },
   pincodeErrorText: {
-    fontSize: 12,
-    color: '#ef4444',
-    fontWeight: '500',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    color: colors.danger,
   },
   pincodeSuccessRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    paddingVertical: 6,
   },
   pincodeSuccessText: {
-    fontSize: 12,
-    color: '#334155',
-    fontWeight: '500',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    color: colors.verifiedDefault,
   },
   rentalNoticeCard: {
-    backgroundColor: '#f0f9ff',
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.sm,
     borderWidth: 1,
-    borderColor: '#bae6fd',
-    borderRadius: 12,
-    padding: 14,
-    marginBottom: 20,
+    borderColor: colors.borderHairline,
+    padding: 12,
     gap: 6,
   },
   rentalNoticeHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
   },
   rentalNoticeTitle: {
-    fontSize: 14,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
     fontWeight: '700',
-    color: '#0369a1',
+    color: colors.accentDefault,
+    letterSpacing: 0.6,
   },
   rentalNoticeBody: {
+    fontFamily: typography.fontFamilies.sans,
     fontSize: 12,
-    color: '#0c4a6e',
+    color: colors.textSecondary,
     lineHeight: 18,
+  },
+  expoGoPaymentBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: colors.cardBg,
+    padding: 10,
+    borderRadius: radii.xs,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
+  },
+  expoGoPaymentBannerText: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 11,
+    color: colors.textSecondary,
+    flex: 1,
   },
   paymentOption: {
     flexDirection: 'row',
-    alignItems: 'center',
     padding: 14,
-    borderRadius: 12,
-    borderWidth: 1.5,
-    borderColor: '#e2e8f0',
-    marginBottom: 8,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
+    backgroundColor: colors.cardBg,
     gap: 12,
   },
   paymentOptionSelected: {
-    borderColor: '#2563eb',
-    backgroundColor: '#eff6ff',
+    borderColor: colors.accentDefault,
   },
   paymentOptionDisabled: {
-    opacity: 0.6,
-    backgroundColor: '#f8fafc',
+    opacity: 0.5,
   },
   paymentRadio: {
     paddingTop: 2,
   },
+  paymentMethodHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   paymentLabel: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#1e293b',
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.textPrimary,
   },
   paymentLabelDisabled: {
-    color: '#94a3b8',
-  },
-  paymentSubtext: {
-    fontSize: 12,
-    color: '#64748b',
-    marginTop: 2,
-  },
-  radioOuter: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: '#cbd5e1',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  radioOuterSelected: {
-    borderColor: '#2563eb',
-  },
-  radioOuterDisabled: {
-    borderColor: '#e2e8f0',
-  },
-  radioInner: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: '#2563eb',
+    color: colors.textMuted,
   },
   secureBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#dcfce7',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
+    backgroundColor: colors.pageBg,
+    paddingHorizontal: 4,
+    paddingVertical: 1,
+    borderRadius: 2,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
   },
   secureBadgeText: {
-    fontSize: 10,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
     fontWeight: '700',
-    color: '#15803d',
+    color: colors.verifiedDefault,
   },
   ncrBadge: {
-    backgroundColor: '#e0f2fe',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
+    backgroundColor: colors.pageBg,
+    paddingHorizontal: 4,
+    paddingVertical: 1,
+    borderRadius: 2,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
   },
   ncrBadgeText: {
-    fontSize: 10,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
     fontWeight: '700',
-    color: '#0369a1',
+    color: colors.textPrimary,
   },
   disabledBadge: {
-    backgroundColor: '#f1f5f9',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 4,
+    backgroundColor: colors.pageBg,
+    paddingHorizontal: 4,
+    paddingVertical: 1,
+    borderRadius: 2,
   },
   disabledBadgeText: {
-    fontSize: 10,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
+    color: colors.textMuted,
+  },
+  paymentSubtext: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 12,
+    color: colors.textSecondary,
+    lineHeight: 16,
+  },
+  appliedRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.verifiedDefault,
+    padding: 12,
+  },
+  appliedInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flex: 1,
+  },
+  appliedText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 12,
     fontWeight: '700',
-    color: '#64748b',
+    color: colors.textPrimary,
+  },
+  appliedBadgePill: {
+    backgroundColor: colors.pageBg,
+    paddingHorizontal: 4,
+    paddingVertical: 2,
+    borderRadius: 2,
+  },
+  appliedBadgeText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
+    color: colors.verifiedDefault,
+  },
+  appliedAmount: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 12,
+    fontWeight: '700',
+    color: colors.accentDefault,
+  },
+  offersBtn: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 12,
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
+    minHeight: 44,
+  },
+  offersBtnText: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.textPrimary,
+  },
+  offersBtnArrow: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.accentDefault,
   },
   inputRow: {
     flexDirection: 'row',
@@ -1286,236 +1535,237 @@ const styles = StyleSheet.create({
   },
   codeInput: {
     flex: 1,
-    height: 44,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 13,
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.xs,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    fontSize: 14,
-    color: '#1e293b',
-    backgroundColor: '#f8fafc',
-  },
-  codeInputFull: {
-    height: 44,
-    borderWidth: 1,
-    borderColor: '#e2e8f0',
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    fontSize: 14,
-    color: '#1e293b',
-    backgroundColor: '#f8fafc',
+    borderColor: colors.borderDefault,
+    paddingHorizontal: 12,
+    minHeight: 44,
+    color: colors.textPrimary,
   },
   applyButton: {
-    height: 44,
-    paddingHorizontal: 20,
-    borderRadius: 10,
-    backgroundColor: '#2563eb',
+    backgroundColor: colors.textPrimary,
+    borderRadius: radii.xs,
+    paddingHorizontal: 16,
     justifyContent: 'center',
     alignItems: 'center',
+    minHeight: 44,
   },
   applyButtonDisabled: {
-    backgroundColor: '#93c5fd',
+    opacity: 0.5,
   },
   applyButtonText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#fff',
-  },
-  appliedRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: 12,
-    backgroundColor: '#f0fdf4',
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#bbf7d0',
-  },
-  appliedInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  appliedText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#16a34a',
-  },
-  appliedAmount: {
-    fontSize: 13,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
     fontWeight: '700',
-    color: '#16a34a',
+    color: colors.paperWhite,
+    letterSpacing: 0.6,
+  },
+  subLabel: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
+    fontWeight: '600',
+    color: colors.textSecondary,
+    letterSpacing: 0.5,
+  },
+  codeInputFull: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 13,
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.xs,
+    borderWidth: 1,
+    borderColor: colors.borderDefault,
+    paddingHorizontal: 12,
+    minHeight: 44,
+    color: colors.textPrimary,
   },
   notesInput: {
-    height: 80,
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 13,
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.xs,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingTop: 12,
-    fontSize: 14,
-    color: '#1e293b',
-    backgroundColor: '#f8fafc',
+    borderColor: colors.borderDefault,
+    padding: 12,
+    color: colors.textPrimary,
+    minHeight: 64,
   },
   summaryItem: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 8,
+    alignItems: 'center',
   },
   summaryItemName: {
+    fontFamily: typography.fontFamilies.sans,
     fontSize: 13,
-    color: '#64748b',
+    fontWeight: '600',
+    color: colors.textPrimary,
   },
   summaryItemBadge: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#0284c7',
-    marginTop: 2,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
+    color: colors.accentDefault,
   },
   summaryItemPrice: {
+    fontFamily: typography.fontFamilies.mono,
     fontSize: 13,
-    fontWeight: '600',
-    color: '#1e293b',
+    fontWeight: '700',
+    color: colors.textPrimary,
   },
   summaryDivider: {
     height: 1,
-    backgroundColor: '#f1f5f9',
-    marginVertical: 8,
+    backgroundColor: colors.borderHairline,
+    marginVertical: 4,
   },
   summaryRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 8,
+    alignItems: 'baseline',
   },
   summaryLabel: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#64748b',
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 13,
+    color: colors.textSecondary,
   },
   summaryValue: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#1e293b',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 13,
+    fontWeight: '700',
+    color: colors.textPrimary,
   },
   discountLabel: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#22c55e',
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 13,
+    color: colors.accentDefault,
   },
   discountValue: {
-    fontSize: 14,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 13,
     fontWeight: '700',
-    color: '#22c55e',
+    color: colors.accentDefault,
   },
   totalLabel: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#0f172a',
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 15,
+    fontWeight: '800',
+    color: colors.textPrimary,
   },
   totalValue: {
-    fontSize: 18,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 19,
     fontWeight: '800',
-    color: '#0f172a',
+    color: colors.accentDefault,
   },
-  bottomBar: {
-    padding: 16,
-    paddingBottom: 32,
+  taxNote: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
+    color: colors.textMuted,
+  },
+  legalNoticeWrap: {
     borderTopWidth: 1,
-    borderTopColor: '#f1f5f9',
-    backgroundColor: '#fff',
+    borderTopColor: colors.borderHairline,
+    paddingTop: 10,
+    marginTop: 4,
   },
-  placeOrderButton: {
-    height: 52,
-    borderRadius: 12,
-    backgroundColor: '#2563eb',
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: 12,
-  },
-  placeOrderButtonDisabled: {
-    backgroundColor: '#93c5fd',
-  },
-  placeOrderText: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#fff',
-  },
-  placeOrderTotal: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#fff',
-    opacity: 0.9,
-  },
-  paymentErrorBanner: {
-    backgroundColor: '#fef2f2',
-    borderWidth: 1,
-    borderColor: '#fecaca',
-    borderRadius: 10,
-    padding: 10,
-    marginBottom: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
-  },
-  paymentErrorText: {
-    flex: 1,
-    fontSize: 12,
-    color: '#991b1b',
-    fontWeight: '600',
-  },
-  paymentErrorRetry: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#2563eb',
-  },
-  confirmingCard: {
-    backgroundColor: '#eff6ff',
-    borderWidth: 1,
-    borderColor: '#bfdbfe',
-    borderRadius: 12,
-    padding: 12,
-    gap: 6,
-  },
-  confirmingTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#1e3a8a',
-  },
-  confirmingText: {
-    fontSize: 12,
-    color: '#1e40af',
+  legalNoticeText: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 11,
+    color: colors.textMuted,
+    textAlign: 'center',
     lineHeight: 16,
   },
-  expoGoPaymentBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: '#f0f9ff',
-    borderWidth: 1,
-    borderColor: '#bae6fd',
-    borderRadius: 8,
-    padding: 10,
-    marginBottom: 12,
+  legalLink: {
+    color: colors.accentDefault,
+    fontWeight: '700',
   },
-  expoGoPaymentBannerText: {
-    flex: 1,
+  bottomBar: {
+    backgroundColor: colors.cardBg,
+    borderTopWidth: 1,
+    borderTopColor: colors.borderHairline,
+    padding: 16,
+  },
+  placeOrderButton: {
+    backgroundColor: colors.accentDefault,
+    borderRadius: radii.sm,
+    minHeight: 50,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+  },
+  placeOrderButtonDisabled: {
+    opacity: 0.5,
+  },
+  placeOrderText: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.paperWhite,
+    letterSpacing: 0.3,
+  },
+  placeOrderTotal: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 16,
+    fontWeight: '800',
+    color: colors.paperWhite,
+  },
+  confirmingCard: {
+    backgroundColor: colors.pageBg,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.accentDefault,
+    padding: 14,
+    gap: 8,
+  },
+  confirmingTitle: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 13,
+    fontWeight: '700',
+    color: colors.textPrimary,
+  },
+  confirmingText: {
+    fontFamily: typography.fontFamilies.sans,
     fontSize: 12,
-    color: '#0369a1',
-    fontWeight: '500',
+    color: colors.textSecondary,
     lineHeight: 16,
   },
   confirmingButton: {
-    marginTop: 4,
-    backgroundColor: '#2563eb',
-    borderRadius: 8,
-    paddingVertical: 10,
+    backgroundColor: colors.textPrimary,
+    borderRadius: radii.xs,
+    paddingVertical: 8,
     alignItems: 'center',
+    marginTop: 4,
   },
   confirmingButtonText: {
-    color: '#fff',
-    fontSize: 13,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
     fontWeight: '700',
+    color: colors.paperWhite,
+  },
+  paymentErrorBanner: {
+    backgroundColor: colors.pageBg,
+    borderWidth: 1,
+    borderColor: colors.danger,
+    borderRadius: radii.xs,
+    padding: 10,
+    marginBottom: 8,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  paymentErrorText: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 11,
+    color: colors.danger,
+    flex: 1,
+  },
+  paymentErrorRetry: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.accentDefault,
+    marginLeft: 8,
   },
 });

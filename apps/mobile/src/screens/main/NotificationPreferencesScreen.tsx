@@ -10,12 +10,19 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { Ionicons } from '@expo/vector-icons';
+import {
+  Bell,
+  EnvelopeSimple,
+  ChatText,
+  Truck,
+  Info,
+  LockSimple,
+} from 'phosphor-react-native';
 import { useNotificationPreferences, useUpdateNotificationPreferences } from '../../hooks/useApi';
 import { useAuth } from '../../providers/AuthProvider';
 import { NotificationPreferences } from '@laptopmitra/types';
 import { MainStackNavigationProp } from '../../navigation/types';
-import { colors, radius, spacing, shadows } from '../../theme/tokens';
+import { colors, radii, typography } from '../../theme/tokens';
 import { isExpoGo } from '../../utils/capabilities';
 
 export default function NotificationPreferencesScreen() {
@@ -61,15 +68,19 @@ export default function NotificationPreferencesScreen() {
   if (!isAuthenticated || isGuest) {
     return (
       <View style={styles.centered}>
-        <Ionicons name="notifications-off-outline" size={56} color="#94a3b8" />
-        <Text style={styles.emptyTitle}>Sign in for notifications</Text>
-        <Text style={styles.emptySubtitle}>Log in to manage your order, deal, and SMS alerts.</Text>
+        <View style={styles.emptyIconCircle}>
+          <LockSimple size={36} color={colors.accentDefault} weight="regular" />
+        </View>
+        <Text style={styles.emptyTitle}>Sign In for Dispatch Alerts</Text>
+        <Text style={styles.emptySubtitle}>
+          Log in with your verified citizen account to manage diagnostic, courier, and price drop notifications.
+        </Text>
         <TouchableOpacity
           style={styles.primaryBtn}
           onPress={() => navigation.navigate('Auth' as any)}
-          activeOpacity={0.8}
+          activeOpacity={0.85}
         >
-          <Text style={styles.primaryBtnText}>Log In / Register</Text>
+          <Text style={styles.primaryBtnText}>SIGN IN / REGISTER</Text>
         </TouchableOpacity>
       </View>
     );
@@ -78,145 +89,156 @@ export default function NotificationPreferencesScreen() {
   if (isLoading) {
     return (
       <View style={styles.centered}>
-        <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={styles.loadingText}>Loading preferences...</Text>
+        <ActivityIndicator size="large" color={colors.accentDefault} />
+        <Text style={styles.loadingText}>Fetching notification channels...</Text>
       </View>
     );
   }
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      {/* Informational Header */}
+      {/* Header Banner */}
       <View style={styles.banner}>
-        <Ionicons name="notifications-outline" size={24} color={colors.primary} />
-        <View style={{ flex: 1 }}>
-          <Text style={styles.bannerTitle}>Notification Channels</Text>
+        <Bell size={20} color={colors.accentDefault} weight="bold" />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={styles.bannerTitle}>NOTIFICATION CHANNELS</Text>
           <Text style={styles.bannerSubtitle}>
-            Choose how you receive dispatch alerts, price drops, and special affiliate deals.
+            Configure automated courier dispatch tracking, inspection reports, and verified price alerts.
           </Text>
         </View>
       </View>
 
       {isExpoGo && (
         <View style={styles.expoGoBanner}>
-          <Ionicons name="information-circle-outline" size={20} color="#0284c7" />
+          <Info size={16} color={colors.textSecondary} weight="bold" />
           <Text style={styles.expoGoBannerText}>
-            Push notifications and in-app payments need the full app build.
+            Push notification delivery requires a standalone device build.
           </Text>
         </View>
       )}
 
-      {/* Group: Order & Delivery Updates */}
-      <View style={styles.groupCard}>
-        <View style={styles.groupHeader}>
-          <Ionicons name="cube-outline" size={18} color="#0f172a" />
-          <Text style={styles.groupTitle}>Orders &amp; Shipments</Text>
+      {/* Email Notifications */}
+      <View style={styles.section}>
+        <View style={styles.sectionHeaderRow}>
+          <EnvelopeSimple size={16} color={colors.textPrimary} weight="bold" />
+          <Text style={styles.sectionTitle}>EMAIL NOTIFICATIONS</Text>
         </View>
-
-        <View style={styles.row}>
-          <View style={styles.rowInfo}>
-            <Text style={styles.rowTitle}>Email Order Updates</Text>
-            <Text style={styles.rowSubtitle}>Order confirmations and digital invoice receipts</Text>
+        <View style={styles.card}>
+          <View style={styles.prefRow}>
+            <View style={styles.prefInfo}>
+              <Text style={styles.prefLabel}>Order & Inspection Certificates</Text>
+              <Text style={styles.prefDescription}>
+                Receive 50-point diagnostic sheets, purchase receipts, and delivery updates.
+              </Text>
+            </View>
+            <Switch
+              value={preferences.emailOrderUpdates}
+              onValueChange={() => handleToggle('emailOrderUpdates')}
+              trackColor={{ false: colors.pageBg, true: colors.accentDefault }}
+              thumbColor={colors.paperWhite}
+            />
           </View>
-          <Switch
-            value={preferences.emailOrderUpdates}
-            onValueChange={() => handleToggle('emailOrderUpdates')}
-            trackColor={{ false: '#e2e8f0', true: '#93c5fd' }}
-            thumbColor={preferences.emailOrderUpdates ? colors.primary : '#f8fafc'}
-          />
-        </View>
 
-        <View style={styles.divider} />
+          <View style={styles.divider} />
 
-        <View style={styles.row}>
-          <View style={styles.rowInfo}>
-            <Text style={styles.rowTitle}>SMS Order Alerts</Text>
-            <Text style={styles.rowSubtitle}>Critical OTP and delivery verification PINs</Text>
+          <View style={styles.prefRow}>
+            <View style={styles.prefInfo}>
+              <Text style={styles.prefLabel}>Editorial Deals & New Batches</Text>
+              <Text style={styles.prefDescription}>
+                Periodic digest of newly graded enterprise inventory and affiliate offers.
+              </Text>
+            </View>
+            <Switch
+              value={preferences.emailPromotions}
+              onValueChange={() => handleToggle('emailPromotions')}
+              trackColor={{ false: colors.pageBg, true: colors.accentDefault }}
+              thumbColor={colors.paperWhite}
+            />
           </View>
-          <Switch
-            value={preferences.smsOrderUpdates}
-            onValueChange={() => handleToggle('smsOrderUpdates')}
-            trackColor={{ false: '#e2e8f0', true: '#93c5fd' }}
-            thumbColor={preferences.smsOrderUpdates ? colors.primary : '#f8fafc'}
-          />
-        </View>
-
-        <View style={styles.divider} />
-
-        <View style={styles.row}>
-          <View style={styles.rowInfo}>
-            <Text style={styles.rowTitle}>SMS Delivery Tracking</Text>
-            <Text style={styles.rowSubtitle}>Live courier out-for-delivery milestone SMS</Text>
-          </View>
-          <Switch
-            value={preferences.smsDeliveryTracking}
-            onValueChange={() => handleToggle('smsDeliveryTracking')}
-            trackColor={{ false: '#e2e8f0', true: '#93c5fd' }}
-            thumbColor={preferences.smsDeliveryTracking ? colors.primary : '#f8fafc'}
-          />
         </View>
       </View>
 
-      {/* Group: Alerts & Restocks */}
-      <View style={styles.groupCard}>
-        <View style={styles.groupHeader}>
-          <Ionicons name="pricetag-outline" size={18} color="#0f172a" />
-          <Text style={styles.groupTitle}>Wishlist &amp; Catalog Alerts</Text>
+      {/* SMS Logistics */}
+      <View style={styles.section}>
+        <View style={styles.sectionHeaderRow}>
+          <ChatText size={16} color={colors.textPrimary} weight="bold" />
+          <Text style={styles.sectionTitle}>SMS & COURIER DISPATCH</Text>
         </View>
-
-        <View style={styles.row}>
-          <View style={styles.rowInfo}>
-            <Text style={styles.rowTitle}>Price Drop Alerts</Text>
-            <Text style={styles.rowSubtitle}>
-              {isExpoGo ? 'Push alerts require full app build (disabled in Expo Go)' : 'Push notification when a saved laptop gets discounted'}
-            </Text>
+        <View style={styles.card}>
+          <View style={styles.prefRow}>
+            <View style={styles.prefInfo}>
+              <Text style={styles.prefLabel}>SMS Order Dispatch Alerts</Text>
+              <Text style={styles.prefDescription}>
+                Instant transactional SMS when your package leaves the bench.
+              </Text>
+            </View>
+            <Switch
+              value={preferences.smsOrderUpdates}
+              onValueChange={() => handleToggle('smsOrderUpdates')}
+              trackColor={{ false: colors.pageBg, true: colors.accentDefault }}
+              thumbColor={colors.paperWhite}
+            />
           </View>
-          <Switch
-            disabled={isExpoGo}
-            value={isExpoGo ? false : preferences.pushPriceDrops}
-            onValueChange={() => handleToggle('pushPriceDrops')}
-            trackColor={{ false: '#e2e8f0', true: '#93c5fd' }}
-            thumbColor={!isExpoGo && preferences.pushPriceDrops ? colors.primary : '#f8fafc'}
-          />
-        </View>
 
-        <View style={styles.divider} />
+          <View style={styles.divider} />
 
-        <View style={styles.row}>
-          <View style={styles.rowInfo}>
-            <Text style={styles.rowTitle}>New Arrivals in Segment</Text>
-            <Text style={styles.rowSubtitle}>
-              {isExpoGo ? 'Push alerts require full app build (disabled in Expo Go)' : 'Push notification when enterprise laptops arrive in stock'}
-            </Text>
+          <View style={styles.prefRow}>
+            <View style={styles.prefInfo}>
+              <Text style={styles.prefLabel}>Doorstep Delivery Tracking</Text>
+              <Text style={styles.prefDescription}>
+                Out-for-delivery notification and courier OTP handoff prompts.
+              </Text>
+            </View>
+            <Switch
+              value={preferences.smsDeliveryTracking}
+              onValueChange={() => handleToggle('smsDeliveryTracking')}
+              trackColor={{ false: colors.pageBg, true: colors.accentDefault }}
+              thumbColor={colors.paperWhite}
+            />
           </View>
-          <Switch
-            disabled={isExpoGo}
-            value={isExpoGo ? false : preferences.pushNewArrivals}
-            onValueChange={() => handleToggle('pushNewArrivals')}
-            trackColor={{ false: '#e2e8f0', true: '#93c5fd' }}
-            thumbColor={!isExpoGo && preferences.pushNewArrivals ? colors.primary : '#f8fafc'}
-          />
-        </View>
-
-        <View style={styles.divider} />
-
-        <View style={styles.row}>
-          <View style={styles.rowInfo}>
-            <Text style={styles.rowTitle}>Email Promotional Deals</Text>
-            <Text style={styles.rowSubtitle}>Occasional festive discount vouchers and Mitra bonuses</Text>
-          </View>
-          <Switch
-            value={preferences.emailPromotions}
-            onValueChange={() => handleToggle('emailPromotions')}
-            trackColor={{ false: '#e2e8f0', true: '#93c5fd' }}
-            thumbColor={preferences.emailPromotions ? colors.primary : '#f8fafc'}
-          />
         </View>
       </View>
 
-      <Text style={styles.footerNote}>
-        Transactional SMS and critical account security alerts will always be sent regardless of preferences.
-      </Text>
+      {/* Mobile Push */}
+      <View style={styles.section}>
+        <View style={styles.sectionHeaderRow}>
+          <Truck size={16} color={colors.textPrimary} weight="bold" />
+          <Text style={styles.sectionTitle}>DEVICE PUSH ALERTS</Text>
+        </View>
+        <View style={styles.card}>
+          <View style={styles.prefRow}>
+            <View style={styles.prefInfo}>
+              <Text style={styles.prefLabel}>Price Drop Tracker</Text>
+              <Text style={styles.prefDescription}>
+                Alerts when wishlisted laptops drop in price or receive new coupon eligibility.
+              </Text>
+            </View>
+            <Switch
+              value={preferences.pushPriceDrops}
+              onValueChange={() => handleToggle('pushPriceDrops')}
+              trackColor={{ false: colors.pageBg, true: colors.accentDefault }}
+              thumbColor={colors.paperWhite}
+            />
+          </View>
+
+          <View style={styles.divider} />
+
+          <View style={styles.prefRow}>
+            <View style={styles.prefInfo}>
+              <Text style={styles.prefLabel}>Rare Enterprise Inventory Arrivals</Text>
+              <Text style={styles.prefDescription}>
+                Instant notifications for freshly tested ThinkPads, MacBooks, and Dell Latitudes.
+              </Text>
+            </View>
+            <Switch
+              value={preferences.pushNewArrivals}
+              onValueChange={() => handleToggle('pushNewArrivals')}
+              trackColor={{ false: colors.pageBg, true: colors.accentDefault }}
+              thumbColor={colors.paperWhite}
+            />
+          </View>
+        </View>
+      </View>
     </ScrollView>
   );
 }
@@ -224,139 +246,157 @@ export default function NotificationPreferencesScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: colors.pageBg,
   },
   content: {
-    padding: spacing.md,
-    gap: spacing.md,
+    padding: 16,
     paddingBottom: 40,
-  },
-  banner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    backgroundColor: '#eff6ff',
-    padding: spacing.md,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: '#bfdbfe',
-  },
-  bannerTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#1e3a8a',
-  },
-  bannerSubtitle: {
-    fontSize: 12,
-    color: '#3b82f6',
-    marginTop: 2,
-    lineHeight: 16,
-  },
-  groupCard: {
-    backgroundColor: '#ffffff',
-    borderRadius: radius.lg,
-    padding: spacing.md,
-    borderWidth: 1,
-    borderColor: '#e2e8f0',
-    ...shadows.sm,
-  },
-  groupHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: spacing.sm,
-  },
-  groupTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#0f172a',
-  },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: spacing.xs + 2,
-  },
-  rowInfo: {
-    flex: 1,
-    paddingRight: spacing.md,
-  },
-  rowTitle: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#1e293b',
-  },
-  rowSubtitle: {
-    fontSize: 11,
-    color: '#64748b',
-    marginTop: 1,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: '#f1f5f9',
-    marginVertical: 4,
-  },
-  footerNote: {
-    fontSize: 11,
-    color: '#94a3b8',
-    textAlign: 'center',
-    marginTop: spacing.sm,
-    paddingHorizontal: spacing.lg,
-    lineHeight: 16,
+    gap: 16,
   },
   centered: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: spacing.xl,
+    backgroundColor: colors.pageBg,
+    padding: 24,
   },
-  loadingText: {
-    marginTop: spacing.sm,
-    fontSize: 13,
-    color: '#64748b',
-    fontWeight: '500',
+  emptyIconCircle: {
+    width: 64,
+    height: 64,
+    borderRadius: radii.sm,
+    backgroundColor: colors.cardBg,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 16,
   },
   emptyTitle: {
-    fontSize: 16,
+    fontFamily: typography.fontFamilies.serif,
+    fontSize: 22,
     fontWeight: '700',
-    color: '#1e293b',
-    marginTop: spacing.md,
+    color: colors.textPrimary,
+    textAlign: 'center',
+    marginBottom: 8,
   },
   emptySubtitle: {
+    fontFamily: typography.fontFamilies.sans,
     fontSize: 13,
-    color: '#64748b',
+    color: colors.textSecondary,
     textAlign: 'center',
-    marginTop: 4,
-    maxWidth: 240,
+    lineHeight: 18,
+    marginBottom: 16,
   },
   primaryBtn: {
-    marginTop: spacing.lg,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.accentDefault,
+    borderRadius: radii.xs,
     paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: radius.md,
+    paddingVertical: 12,
+    minHeight: 48,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   primaryBtnText: {
-    fontSize: 14,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 12,
     fontWeight: '700',
-    color: '#ffffff',
+    color: colors.paperWhite,
+    letterSpacing: 0.5,
+  },
+  loadingText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 12,
+    color: colors.textSecondary,
+    marginTop: 12,
+  },
+  banner: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
+    padding: 14,
+  },
+  bannerTitle: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.textPrimary,
+    letterSpacing: 0.8,
+  },
+  bannerSubtitle: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 12,
+    color: colors.textSecondary,
+    lineHeight: 16,
   },
   expoGoBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: '#f0f9ff',
+    gap: 8,
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.xs,
     borderWidth: 1,
-    borderColor: '#bae6fd',
-    borderRadius: radius.md,
-    padding: spacing.md,
-    marginBottom: spacing.md,
+    borderColor: colors.borderHairline,
+    padding: 10,
   },
   expoGoBannerText: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 11,
+    color: colors.textSecondary,
     flex: 1,
-    fontSize: 12,
-    color: '#0369a1',
-    fontWeight: '500',
-    lineHeight: 17,
+  },
+  section: {
+    gap: 8,
+  },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 4,
+  },
+  sectionTitle: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
+    fontWeight: '700',
+    color: colors.textMuted,
+    letterSpacing: 0.8,
+  },
+  card: {
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
+    padding: 14,
+  },
+  prefRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 6,
+    gap: 12,
+  },
+  prefInfo: {
+    flex: 1,
+    gap: 2,
+  },
+  prefLabel: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 13,
+    fontWeight: '700',
+    color: colors.textPrimary,
+  },
+  prefDescription: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 11,
+    color: colors.textSecondary,
+    lineHeight: 15,
+  },
+  divider: {
+    height: 1,
+    backgroundColor: colors.borderHairline,
+    marginVertical: 10,
   },
 });

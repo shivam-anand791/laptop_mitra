@@ -1,12 +1,52 @@
 import { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, ActivityIndicator, Modal, TextInput, Linking } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Alert,
+  ActivityIndicator,
+  Modal,
+  TextInput,
+  Linking,
+} from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { Ionicons } from '@expo/vector-icons';
+import {
+  User,
+  Receipt,
+  ArrowsCounterClockwise,
+  Laptop,
+  Wrench,
+  MapPin,
+  CreditCard,
+  Tag,
+  Wallet,
+  Bell,
+  LockKey,
+  Question,
+  ChatTeardropText,
+  Sparkle,
+  Buildings,
+  Phone,
+  WhatsappLogo,
+  ShieldCheck,
+  FileText,
+  LockSimple,
+  Info,
+  SignOut,
+  Trash,
+  Palette,
+  CaretRight,
+  DeviceMobile,
+  CheckCircle,
+} from 'phosphor-react-native';
 import { useProfile, useSignoutEverywhere, useDeleteAccount } from '../../hooks/useApi';
 import { useAuth } from '../../providers/AuthProvider';
 import { MainStackNavigationProp } from '../../navigation/types';
 import { API_BASE_URL, SUPPORT_PHONE, SUPPORT_PHONE_DISPLAY, WHATSAPP_NUMBER } from '../../config';
 import CorporateQuoteModal from '../../components/CorporateQuoteModal';
+import { colors, radii, typography } from '../../theme/tokens';
 
 export default function AccountScreen() {
   const navigation = useNavigation<MainStackNavigationProp>();
@@ -34,7 +74,7 @@ export default function AccountScreen() {
   const [isVerificationPending, setIsVerificationPending] = useState(false);
   const [verificationMessage, setVerificationMessage] = useState<string | null>(null);
 
-  // Delete confirmation modal (cross-platform alternative to Alert.prompt)
+  // Delete confirmation modal
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
 
@@ -61,10 +101,10 @@ export default function AccountScreen() {
   };
 
   const handleLogout = () => {
-    Alert.alert('Logout', 'Are you sure you want to log out of this device?', [
+    Alert.alert('Sign Out', 'Sign out of your account on this device?', [
       { text: 'Cancel', style: 'cancel' },
       {
-        text: 'Logout',
+        text: 'Sign Out',
         style: 'destructive',
         onPress: () => logout(),
       },
@@ -142,61 +182,61 @@ export default function AccountScreen() {
   if (isLoading) {
     return (
       <View style={styles.centered}>
-        <ActivityIndicator size="large" color="#2563eb" />
+        <ActivityIndicator size="large" color={colors.accentDefault} />
       </View>
     );
   }
 
   const menuSections = [
     {
-      title: 'Orders & Deliveries',
+      title: 'ORDERS & FULFILLMENT',
       items: [
-        { icon: 'receipt-outline' as const, label: 'My Orders', route: 'OrderHistory' as const },
-        { icon: 'repeat-outline' as const, label: 'My Returns & Refunds', route: 'ReturnsList' as const },
-        { icon: 'laptop-outline' as const, label: 'My Laptops & Service', route: 'MyLaptops' as const },
-        { icon: 'construct-outline' as const, label: 'Service Bookings', route: 'ServiceJobsList' as const },
-        { icon: 'location-outline' as const, label: 'Saved Addresses', route: 'AddressBook' as const },
+        { icon: Receipt, label: 'Order History & Tracking', route: 'OrderHistory' as const },
+        { icon: ArrowsCounterClockwise, label: 'Returns & Replacement Manifest', route: 'ReturnsList' as const },
+        { icon: Laptop, label: 'Registered Laptops & Diagnostic Certificates', route: 'MyLaptops' as const },
+        { icon: Wrench, label: 'Bench Service Bookings', route: 'ServiceJobsList' as const },
+        { icon: MapPin, label: 'Saved Delivery Addresses', route: 'AddressBook' as const },
       ],
     },
     {
-      title: 'Payments & Rewards',
+      title: 'PAYMENTS & BENCH REWARDS',
       items: [
-        { icon: 'card-outline' as const, label: 'Payment History', route: 'PaymentHistory' as const },
-        { icon: 'pricetag-outline' as const, label: 'My Coupons & Offers', route: 'MyCoupons' as const },
-        { icon: 'wallet-outline' as const, label: 'Mitra Affiliate Program', route: 'MitraDashboard' as const },
+        { icon: CreditCard, label: 'Payment Ledger & Razorpay Receipts', route: 'PaymentHistory' as const },
+        { icon: Tag, label: 'Available Coupons & Offers', route: 'MyCoupons' as const },
+        { icon: Wallet, label: 'Mitra Affiliate Dashboard', route: 'MitraDashboard' as const },
       ],
     },
     {
-      title: 'Account Settings',
+      title: 'ACCOUNT CONFIGURATION',
       items: [
-        { icon: 'person-circle-outline' as const, label: 'Personal Information', route: 'Profile' as const },
-        { icon: 'notifications-outline' as const, label: 'Notification Settings', route: 'NotificationPreferences' as const },
-        { icon: 'lock-closed-outline' as const, label: 'Change Password', route: 'ChangePassword' as const },
+        { icon: User, label: 'Personal Information & Profile', route: 'Profile' as const },
+        { icon: Bell, label: 'Dispatch & Price Drop Notifications', route: 'NotificationPreferences' as const },
+        { icon: LockKey, label: 'Credential & Password Management', route: 'ChangePassword' as const },
       ],
     },
     {
-      title: 'Help & Customer Care',
+      title: 'SPECIALIST ASSISTANCE & CARE',
       items: [
-        { icon: 'help-buoy-outline' as const, label: 'Help Center & Knowledge Base', route: 'HelpHome' as const },
-        { icon: 'chatbubbles-outline' as const, label: 'My Support Tickets', route: 'TicketList' as const },
-        { icon: 'sparkles-outline' as const, label: 'Guided Support', route: 'GuidedSupportFlow' as const },
+        { icon: Question, label: 'Bench Knowledge Base & Guides', route: 'HelpHome' as const },
+        { icon: ChatTeardropText, label: 'My Support Tickets', route: 'TicketList' as const },
+        { icon: Sparkle, label: 'Guided Troubleshooting Flow', route: 'GuidedSupportFlow' as const },
         {
-          icon: 'business-outline' as const,
-          label: 'Corporate Leasing & Fleet Quote',
+          icon: Buildings,
+          label: 'Corporate Leasing & Enterprise Fleet Quote',
           onPress: () => {
             setCorporateModalVisible(true);
           },
         },
         {
-          icon: 'call-outline' as const,
-          label: `Call Specialist (${SUPPORT_PHONE_DISPLAY})`,
+          icon: Phone,
+          label: `Call Certified Specialist (${SUPPORT_PHONE_DISPLAY})`,
           onPress: () => {
             Linking.openURL(`tel:${SUPPORT_PHONE}`);
           },
         },
         {
-          icon: 'logo-whatsapp' as const,
-          label: 'Chat on WhatsApp',
+          icon: WhatsappLogo,
+          label: 'Specialist Chat on WhatsApp',
           onPress: () => {
             Linking.openURL(`https://wa.me/${WHATSAPP_NUMBER}?text=Hi%20LaptopMitra,%20I%20need%20assistance.`);
           },
@@ -204,21 +244,21 @@ export default function AccountScreen() {
       ],
     },
     {
-      title: 'Policies & Information',
+      title: 'BENCH POLICIES & COMPLIANCE',
       items: [
-        { icon: 'shield-checkmark-outline' as const, label: '36-Month Buyback Guarantee', route: 'BuybackGuarantee' as const },
-        { icon: 'document-text-outline' as const, label: 'Terms & Conditions', route: 'Terms' as const },
-        { icon: 'lock-closed-outline' as const, label: 'Privacy Policy', route: 'Privacy' as const },
-        { icon: 'information-circle-outline' as const, label: 'About LaptopMitra', route: 'About' as const },
+        { icon: ShieldCheck, label: '36-Month Buyback Guarantee', route: 'BuybackGuarantee' as const },
+        { icon: FileText, label: 'Terms of Service', route: 'Terms' as const },
+        { icon: LockSimple, label: 'Privacy & Data Protection Policy', route: 'Privacy' as const },
+        { icon: Info, label: 'About LaptopMitra & Inspection Protocol', route: 'About' as const },
       ],
     },
     ...(__DEV__
       ? [
           {
-            title: 'Design System & Dev Tools',
+            title: 'BENCH DESIGN SYSTEM',
             items: [
               {
-                icon: 'color-palette-outline' as const,
+                icon: Palette,
                 label: 'Certified Bench System Gallery',
                 route: 'DesignSystemGallery' as const,
               },
@@ -230,33 +270,12 @@ export default function AccountScreen() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      {/* Dev API URL Banner (dev builds only) */}
+      {/* Dev API URL Banner */}
       {__DEV__ && (
         <View style={styles.devBanner}>
-          <Ionicons name="server-outline" size={14} color="#64748b" />
           <Text style={styles.devBannerText} numberOfLines={1}>
-            API Endpoint: {API_BASE_URL}
+            [DEV NODE: {API_BASE_URL}]
           </Text>
-        </View>
-      )}
-
-      {/* Welcome / Sign In Banner for Unauthenticated Visitors */}
-      {!isAuthenticated && !isGuest && (
-        <View style={styles.guestBanner}>
-          <View style={styles.guestBannerLeft}>
-            <Ionicons name="person-circle-outline" size={28} color="#2563eb" />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.guestBannerTitle}>Welcome to LaptopMitra</Text>
-              <Text style={styles.guestBannerSubtitle}>Sign in to view your orders, warranty & rewards</Text>
-            </View>
-          </View>
-          <TouchableOpacity
-            style={styles.guestBannerButton}
-            onPress={() => navigation.navigate('Auth' as any)}
-            activeOpacity={0.8}
-          >
-            <Text style={styles.guestBannerButtonText}>Log In / Register</Text>
-          </TouchableOpacity>
         </View>
       )}
 
@@ -264,10 +283,12 @@ export default function AccountScreen() {
       {isGuest && (
         <View style={styles.guestBanner}>
           <View style={styles.guestBannerLeft}>
-            <Ionicons name="information-circle" size={20} color="#b45309" />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.guestBannerTitle}>Browsing as Guest</Text>
-              <Text style={styles.guestBannerSubtitle}>Save your addresses and orders across all devices.</Text>
+            <Info size={18} color={colors.accentDefault} weight="bold" />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={styles.guestBannerTitle}>Active Guest Session</Text>
+              <Text style={styles.guestBannerSubtitle}>
+                Save your addresses and orders across devices by linking your email.
+              </Text>
             </View>
           </View>
           <TouchableOpacity
@@ -275,16 +296,17 @@ export default function AccountScreen() {
             onPress={() => setIsLinkModalOpen(true)}
             activeOpacity={0.8}
           >
-            <Text style={styles.guestBannerButtonText}>Save Account</Text>
+            <Text style={styles.guestBannerButtonText}>LINK ACCOUNT</Text>
           </TouchableOpacity>
         </View>
       )}
 
+      {/* Verification Notice */}
       {!!firebaseUser?.email && !firebaseUser.emailVerified && (
         <View style={styles.verificationBanner}>
-          <Text style={styles.verificationTitle}>Verify your email</Text>
+          <Text style={styles.verificationTitle}>EMAIL VERIFICATION REQUIRED</Text>
           <Text style={styles.verificationSubtitle}>
-            We will send the verification link to {firebaseUser.email}.
+            Verification link sent to {firebaseUser.email}. Confirm to activate full warranty certificates.
           </Text>
           {verificationMessage ? <Text style={styles.verificationMessage}>{verificationMessage}</Text> : null}
           <View style={styles.verificationActions}>
@@ -293,16 +315,18 @@ export default function AccountScreen() {
               onPress={() => void handleVerificationAction('resend')}
               disabled={isVerificationPending}
             >
-              {isVerificationPending
-                ? <ActivityIndicator color="#fff" size="small" />
-                : <Text style={styles.verificationButtonText}>Resend email</Text>}
+              {isVerificationPending ? (
+                <ActivityIndicator color={colors.paperWhite} size="small" />
+              ) : (
+                <Text style={styles.verificationButtonText}>RESEND LINK</Text>
+              )}
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.verificationRefreshButton}
               onPress={() => void handleVerificationAction('refresh')}
               disabled={isVerificationPending}
             >
-              <Text style={styles.verificationRefreshText}>I verified</Text>
+              <Text style={styles.verificationRefreshText}>I VERIFIED</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -315,12 +339,15 @@ export default function AccountScreen() {
             <Text style={styles.avatarText}>{profile?.name?.charAt(0)?.toUpperCase() || 'U'}</Text>
           </View>
           <View style={styles.profileInfo}>
-            <Text style={styles.profileName}>{profile?.name || (isGuest ? 'Guest Shopper' : 'User')}</Text>
-            <Text style={styles.profileEmail}>{profile?.email || (isGuest ? 'Guest session' : '')}</Text>
+            <View style={styles.profileNameRow}>
+              <Text style={styles.profileName}>{profile?.name || (isGuest ? 'Guest Shopper' : 'Citizen')}</Text>
+              <CheckCircle size={15} color={colors.verifiedDefault} weight="fill" />
+            </View>
+            <Text style={styles.profileEmail}>{profile?.email || (isGuest ? 'Temporary guest session' : '')}</Text>
             {profile?.phone ? <Text style={styles.profilePhone}>{profile.phone}</Text> : null}
             <View style={styles.tierPill}>
               <Text style={styles.tierPillText}>
-                {profile?.referralTier ? `${profile.referralTier} Mitra Affiliate` : 'Mitra Affiliate'}
+                {profile?.referralTier ? `AFFILIATE: ${profile.referralTier.toUpperCase()}` : 'BENCH VERIFIED PASS'}
               </Text>
             </View>
           </View>
@@ -332,46 +359,49 @@ export default function AccountScreen() {
         <View key={section.title} style={styles.menuSection}>
           <Text style={styles.sectionTitle}>{section.title}</Text>
           <View style={styles.menuCard}>
-            {section.items.map((item, index) => (
-              <TouchableOpacity
-                key={item.label}
-                style={[styles.menuRow, index < section.items.length - 1 && styles.menuRowBorder]}
-                onPress={() => {
-                  if ('onPress' in item && typeof item.onPress === 'function') {
-                    item.onPress();
-                  } else if ('route' in item && item.route) {
-                    if (
-                      !isAuthenticated &&
-                      !isGuest &&
-                      [
-                        'OrderHistory',
-                        'ReturnsList',
-                        'MyLaptops',
-                        'ServiceJobsList',
-                        'AddressBook',
-                        'PaymentHistory',
-                        'Profile',
-                        'NotificationPreferences',
-                        'ChangePassword',
-                        'MitraDashboard',
-                      ].includes(item.route)
-                    ) {
-                      Alert.alert('Login Required', 'Please sign in to access ' + item.label + '.', [
-                        { text: 'Cancel', style: 'cancel' },
-                        { text: 'Login', onPress: () => navigation.navigate('Auth' as any) },
-                      ]);
-                      return;
+            {section.items.map((item, index) => {
+              const IconComp = item.icon;
+              return (
+                <TouchableOpacity
+                  key={item.label}
+                  style={[styles.menuRow, index < section.items.length - 1 && styles.menuRowBorder]}
+                  onPress={() => {
+                    if ('onPress' in item && typeof item.onPress === 'function') {
+                      item.onPress();
+                    } else if ('route' in item && item.route) {
+                      if (
+                        !isAuthenticated &&
+                        !isGuest &&
+                        [
+                          'OrderHistory',
+                          'ReturnsList',
+                          'MyLaptops',
+                          'ServiceJobsList',
+                          'AddressBook',
+                          'PaymentHistory',
+                          'Profile',
+                          'NotificationPreferences',
+                          'ChangePassword',
+                          'MitraDashboard',
+                        ].includes(item.route)
+                      ) {
+                        Alert.alert('Login Required', 'Please sign in to access ' + item.label + '.', [
+                          { text: 'Cancel', style: 'cancel' },
+                          { text: 'Login', onPress: () => navigation.navigate('Auth' as any) },
+                        ]);
+                        return;
+                      }
+                      (navigation as any).navigate(item.route);
                     }
-                    (navigation as any).navigate(item.route);
-                  }
-                }}
-                activeOpacity={0.6}
-              >
-                <Ionicons name={item.icon} size={22} color="#64748b" style={styles.menuIcon} />
-                <Text style={styles.menuLabel}>{item.label}</Text>
-                <Ionicons name="chevron-forward" size={18} color="#cbd5e1" />
-              </TouchableOpacity>
-            ))}
+                  }}
+                  activeOpacity={0.7}
+                >
+                  <IconComp size={18} color={colors.textPrimary} weight="regular" style={styles.menuIcon} />
+                  <Text style={styles.menuLabel}>{item.label}</Text>
+                  <CaretRight size={14} color={colors.textMuted} weight="bold" />
+                </TouchableOpacity>
+              );
+            })}
           </View>
         </View>
       ))}
@@ -379,26 +409,26 @@ export default function AccountScreen() {
       {/* Security & Multi-Device Sessions */}
       {(isAuthenticated || isGuest) && (
         <View style={styles.menuSection}>
-          <Text style={styles.sectionTitle}>Security & Privacy</Text>
+          <Text style={styles.sectionTitle}>DEVICE SECURITY & VAULT</Text>
           <View style={styles.menuCard}>
             <TouchableOpacity
               style={[styles.menuRow, styles.menuRowBorder]}
               onPress={handleSignoutEverywhere}
-              activeOpacity={0.6}
+              activeOpacity={0.7}
             >
-              <Ionicons name="phone-portrait-outline" size={22} color="#64748b" style={styles.menuIcon} />
-              <Text style={styles.menuLabel}>Sign Out Everywhere</Text>
-              <Ionicons name="chevron-forward" size={18} color="#cbd5e1" />
+              <DeviceMobile size={18} color={colors.textPrimary} weight="regular" style={styles.menuIcon} />
+              <Text style={styles.menuLabel}>Revoke All Other Device Sessions</Text>
+              <CaretRight size={14} color={colors.textMuted} weight="bold" />
             </TouchableOpacity>
 
             <TouchableOpacity
               style={styles.menuRow}
               onPress={handleDeleteAccount}
-              activeOpacity={0.6}
+              activeOpacity={0.7}
             >
-              <Ionicons name="trash-outline" size={22} color="#ef4444" style={styles.menuIcon} />
-              <Text style={[styles.menuLabel, { color: '#ef4444' }]}>Delete Account & Anonymize</Text>
-              <Ionicons name="chevron-forward" size={18} color="#cbd5e1" />
+              <Trash size={18} color={colors.danger} weight="regular" style={styles.menuIcon} />
+              <Text style={[styles.menuLabel, { color: colors.danger }]}>Delete Account & Erase Data</Text>
+              <CaretRight size={14} color={colors.danger} weight="bold" />
             </TouchableOpacity>
           </View>
         </View>
@@ -406,18 +436,18 @@ export default function AccountScreen() {
 
       {/* Logout / Login Button */}
       {isAuthenticated || isGuest ? (
-        <TouchableOpacity style={styles.logoutButton} onPress={handleLogout} activeOpacity={0.7}>
-          <Ionicons name="log-out-outline" size={20} color="#ef4444" />
-          <Text style={styles.logoutText}>Log Out</Text>
+        <TouchableOpacity style={styles.logoutButton} onPress={handleLogout} activeOpacity={0.85}>
+          <SignOut size={16} color={colors.danger} weight="bold" />
+          <Text style={styles.logoutText}>SIGN OUT OF THIS DEVICE</Text>
         </TouchableOpacity>
       ) : (
         <TouchableOpacity
-          style={[styles.logoutButton, { backgroundColor: '#eff6ff', borderColor: '#bfdbfe' }]}
+          style={styles.loginButton}
           onPress={() => navigation.navigate('Auth' as any)}
-          activeOpacity={0.7}
+          activeOpacity={0.85}
         >
-          <Ionicons name="log-in-outline" size={20} color="#2563eb" />
-          <Text style={[styles.logoutText, { color: '#2563eb' }]}>Log In or Register</Text>
+          <User size={16} color={colors.paperWhite} weight="bold" />
+          <Text style={styles.loginText}>SIGN IN / CREATE ACCOUNT</Text>
         </TouchableOpacity>
       )}
 
@@ -425,55 +455,58 @@ export default function AccountScreen() {
       <Modal visible={isLinkModalOpen} transparent animationType="slide">
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Save & Link Your Account</Text>
+            <Text style={styles.modalTitle}>Link & Save Account</Text>
             <Text style={styles.modalSubtitle}>
-              Link your guest session to an email and password to permanently save your orders and addresses.
+              Permanently associate your guest session with an email and password.
             </Text>
 
-            <Text style={styles.inputLabel}>Full Name (Optional)</Text>
+            <Text style={styles.inputLabel}>FULL NAME</Text>
             <TextInput
               style={styles.modalInput}
               value={linkName}
               onChangeText={setLinkName}
               placeholder="Your full name"
+              placeholderTextColor={colors.textMuted}
             />
 
-            <Text style={styles.inputLabel}>Email Address *</Text>
+            <Text style={styles.inputLabel}>EMAIL ADDRESS</Text>
             <TextInput
               style={styles.modalInput}
               value={linkEmail}
               onChangeText={setLinkEmail}
-              placeholder="name@example.com"
+              placeholder="name@company.com"
+              placeholderTextColor={colors.textMuted}
               keyboardType="email-address"
               autoCapitalize="none"
             />
 
-            <Text style={styles.inputLabel}>Set Password *</Text>
+            <Text style={styles.inputLabel}>SET PASSWORD</Text>
             <TextInput
               style={styles.modalInput}
               value={linkPassword}
               onChangeText={setLinkPassword}
-              placeholder="Create a password (min 6 characters)"
+              placeholder="••••••••"
+              placeholderTextColor={colors.textMuted}
               secureTextEntry
             />
 
             <View style={styles.modalActions}>
               <TouchableOpacity
-                style={styles.modalCancelButton}
+                style={styles.modalCancelBtn}
                 onPress={() => setIsLinkModalOpen(false)}
                 disabled={isLinking}
               >
-                <Text style={styles.modalCancelButtonText}>Cancel</Text>
+                <Text style={styles.modalCancelBtnText}>CANCEL</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.modalSubmitButton, isLinking && styles.buttonDisabled]}
+                style={styles.modalSaveBtn}
                 onPress={handleLinkGuestSubmit}
                 disabled={isLinking}
               >
                 {isLinking ? (
-                  <ActivityIndicator size="small" color="#fff" />
+                  <ActivityIndicator size="small" color={colors.paperWhite} />
                 ) : (
-                  <Text style={styles.modalSubmitButtonText}>Link Account</Text>
+                  <Text style={styles.modalSaveBtnText}>SAVE ACCOUNT</Text>
                 )}
               </TouchableOpacity>
             </View>
@@ -481,49 +514,40 @@ export default function AccountScreen() {
         </View>
       </Modal>
 
-      {/* Delete Account Confirmation Modal */}
+      {/* Delete Account Modal */}
       <Modal visible={isDeleteModalOpen} transparent animationType="fade">
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
-            <View style={styles.deleteHeader}>
-              <Ionicons name="warning-outline" size={24} color="#ef4444" />
-              <Text style={styles.deleteModalTitle}>Delete Account Permanently</Text>
-            </View>
+            <Text style={[styles.modalTitle, { color: colors.danger }]}>Confirm Erasure</Text>
             <Text style={styles.modalSubtitle}>
-              This action is permanent and irreversible. Your personal data will be erased and your account anonymized.
-            </Text>
-            <Text style={styles.deletePromptText}>
-              To confirm, type <Text style={{ fontWeight: '800', color: '#ef4444' }}>DELETE</Text> in the box below:
+              This will permanently delete your account, warranty certificates, and orders. Type &quot;DELETE&quot; below to confirm.
             </Text>
 
             <TextInput
-              style={[styles.modalInput, styles.deleteInput]}
+              style={styles.modalInput}
               value={deleteConfirmText}
               onChangeText={setDeleteConfirmText}
               placeholder="Type DELETE"
+              placeholderTextColor={colors.textMuted}
               autoCapitalize="characters"
             />
 
             <View style={styles.modalActions}>
               <TouchableOpacity
-                style={styles.modalCancelButton}
+                style={styles.modalCancelBtn}
                 onPress={() => setIsDeleteModalOpen(false)}
-                disabled={deleteAccount.isPending}
               >
-                <Text style={styles.modalCancelButtonText}>Cancel</Text>
+                <Text style={styles.modalCancelBtnText}>CANCEL</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[
-                  styles.modalDeleteButton,
-                  (deleteConfirmText.trim() !== 'DELETE' || deleteAccount.isPending) && styles.buttonDisabled,
-                ]}
+                style={[styles.modalSaveBtn, { backgroundColor: colors.danger }]}
                 onPress={handleConfirmDelete}
-                disabled={deleteConfirmText.trim() !== 'DELETE' || deleteAccount.isPending}
+                disabled={deleteAccount.isPending}
               >
                 {deleteAccount.isPending ? (
-                  <ActivityIndicator size="small" color="#fff" />
+                  <ActivityIndicator size="small" color={colors.paperWhite} />
                 ) : (
-                  <Text style={styles.modalDeleteButtonText}>Delete Permanently</Text>
+                  <Text style={styles.modalSaveBtnText}>PERMANENTLY DELETE</Text>
                 )}
               </TouchableOpacity>
             </View>
@@ -542,358 +566,361 @@ export default function AccountScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f7fb',
+    backgroundColor: colors.pageBg,
+  },
+  content: {
+    padding: 16,
+    paddingBottom: 40,
+    gap: 16,
   },
   centered: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f5f7fb',
-  },
-  content: {
-    padding: 16,
-    paddingBottom: 40,
+    backgroundColor: colors.pageBg,
   },
   devBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: '#e2e8f0',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
-    marginBottom: 12,
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.xs,
+    padding: 6,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
   },
   devBannerText: {
-    fontSize: 11,
-    color: '#475569',
-    fontFamily: 'monospace',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
+    color: colors.textMuted,
+    textAlign: 'center',
   },
   guestBanner: {
-    backgroundColor: '#fef3c7',
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.sm,
     borderWidth: 1,
-    borderColor: '#fde68a',
-    borderRadius: 14,
+    borderColor: colors.borderHairline,
     padding: 14,
-    marginBottom: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
     gap: 10,
   },
-  verificationBanner: {
-    backgroundColor: '#fff8e7',
-    borderWidth: 1,
-    borderColor: '#fde68a',
-    borderRadius: 14,
-    padding: 14,
-    marginBottom: 16,
+  guestBannerLeft: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
   },
-  verificationTitle: {
+  guestBannerTitle: {
+    fontFamily: typography.fontFamilies.sans,
     fontSize: 14,
     fontWeight: '700',
-    color: '#92400e',
+    color: colors.textPrimary,
+  },
+  guestBannerSubtitle: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 12,
+    color: colors.textSecondary,
+    lineHeight: 16,
+  },
+  guestBannerButton: {
+    backgroundColor: colors.pageBg,
+    borderWidth: 1,
+    borderColor: colors.borderDefault,
+    borderRadius: radii.xs,
+    paddingVertical: 8,
+    alignItems: 'center',
+    minHeight: 44,
+    justifyContent: 'center',
+  },
+  guestBannerButtonText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.textPrimary,
+    letterSpacing: 0.5,
+  },
+  verificationBanner: {
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.accentDefault,
+    padding: 14,
+    gap: 6,
+  },
+  verificationTitle: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
+    fontWeight: '700',
+    color: colors.accentDefault,
+    letterSpacing: 0.6,
   },
   verificationSubtitle: {
+    fontFamily: typography.fontFamilies.sans,
     fontSize: 12,
-    color: '#76501b',
-    marginTop: 4,
+    color: colors.textSecondary,
+    lineHeight: 16,
   },
   verificationMessage: {
-    fontSize: 12,
-    color: '#334155',
-    marginTop: 8,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    color: colors.verifiedDefault,
   },
   verificationActions: {
     flexDirection: 'row',
     gap: 8,
-    marginTop: 12,
+    marginTop: 4,
   },
   verificationButton: {
-    minWidth: 110,
-    height: 38,
-    borderRadius: 8,
-    backgroundColor: '#1d6ff2',
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 12,
-  },
-  verificationButtonText: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  verificationRefreshButton: {
-    height: 38,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#d97706',
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 12,
-  },
-  verificationRefreshText: {
-    color: '#92400e',
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  guestBannerLeft: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  guestBannerTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#92400e',
-  },
-  guestBannerSubtitle: {
-    fontSize: 12,
-    color: '#b45309',
-    marginTop: 1,
-  },
-  guestBannerButton: {
-    backgroundColor: '#d97706',
+    backgroundColor: colors.accentDefault,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 8,
+    borderRadius: radii.xs,
+    minHeight: 44,
+    justifyContent: 'center',
   },
-  guestBannerButtonText: {
-    fontSize: 12,
+  verificationButtonText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
     fontWeight: '700',
-    color: '#fff',
+    color: colors.paperWhite,
+  },
+  verificationRefreshButton: {
+    backgroundColor: colors.pageBg,
+    borderWidth: 1,
+    borderColor: colors.borderDefault,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: radii.xs,
+    minHeight: 44,
+    justifyContent: 'center',
+  },
+  verificationRefreshText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
+    fontWeight: '700',
+    color: colors.textPrimary,
   },
   profileCard: {
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
+    padding: 16,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
-    borderRadius: 16,
-    padding: 18,
-    marginBottom: 20,
-    shadowColor: '#000',
-    shadowOpacity: 0.04,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2,
     gap: 14,
   },
   avatar: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: '#eff6ff',
+    width: 52,
+    height: 52,
+    borderRadius: radii.xs,
+    backgroundColor: colors.pageBg,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 2,
-    borderColor: '#bfdbfe',
   },
   avatarText: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: '#2563eb',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 20,
+    fontWeight: '800',
+    color: colors.textPrimary,
   },
   profileInfo: {
     flex: 1,
+    gap: 2,
+  },
+  profileNameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   profileName: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#111827',
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 16,
+    fontWeight: '800',
+    color: colors.textPrimary,
   },
   profileEmail: {
-    fontSize: 14,
-    color: '#64748b',
-    marginTop: 2,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    color: colors.textSecondary,
+  },
+  profilePhone: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    color: colors.textMuted,
   },
   tierPill: {
     alignSelf: 'flex-start',
-    backgroundColor: '#f1f5f9',
-    borderColor: '#e2e8f0',
-    borderWidth: 1,
-    borderRadius: 6,
-    paddingHorizontal: 8,
+    backgroundColor: colors.pageBg,
+    paddingHorizontal: 6,
     paddingVertical: 2,
-    marginTop: 6,
+    borderRadius: 2,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
+    marginTop: 4,
   },
   tierPillText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#334155',
-  },
-  profilePhone: {
-    fontSize: 14,
-    color: '#64748b',
-    marginTop: 1,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
+    fontWeight: '700',
+    color: colors.accentDefault,
+    letterSpacing: 0.5,
   },
   menuSection: {
-    marginBottom: 16,
+    gap: 6,
   },
   sectionTitle: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#94a3b8',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    marginBottom: 8,
-    marginLeft: 4,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
+    fontWeight: '700',
+    color: colors.textMuted,
+    letterSpacing: 0.8,
+    paddingHorizontal: 4,
   },
   menuCard: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
     overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOpacity: 0.04,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 1,
   },
   menuRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 14,
-    paddingHorizontal: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    minHeight: 48,
+    gap: 10,
   },
   menuRowBorder: {
     borderBottomWidth: 1,
-    borderBottomColor: '#f1f5f9',
+    borderBottomColor: colors.borderHairline,
   },
   menuIcon: {
-    marginRight: 12,
+    marginRight: 2,
   },
   menuLabel: {
     flex: 1,
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#1e293b',
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.textPrimary,
   },
   logoutButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    paddingVertical: 14,
-    marginTop: 8,
+    backgroundColor: colors.cardBg,
     borderWidth: 1,
-    borderColor: '#fee2e2',
+    borderColor: colors.danger,
+    borderRadius: radii.sm,
+    paddingVertical: 12,
+    minHeight: 48,
+    marginTop: 4,
   },
   logoutText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#ef4444',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.danger,
+    letterSpacing: 0.5,
+  },
+  loginButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: colors.accentDefault,
+    borderRadius: radii.sm,
+    paddingVertical: 12,
+    minHeight: 48,
+    marginTop: 4,
+  },
+  loginText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.paperWhite,
+    letterSpacing: 0.5,
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: 'rgba(0,0,0,0.5)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
   },
   modalContent: {
-    width: '100%',
-    backgroundColor: '#fff',
-    borderRadius: 16,
+    backgroundColor: colors.cardBg,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
     padding: 20,
+    width: '100%',
+    maxWidth: 400,
+    gap: 10,
   },
   modalTitle: {
+    fontFamily: typography.fontFamilies.serif,
     fontSize: 18,
-    fontWeight: '700',
-    color: '#0f172a',
-    marginBottom: 6,
-  },
-  deleteHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 6,
-  },
-  deleteModalTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#ef4444',
+    fontWeight: '800',
+    color: colors.textPrimary,
   },
   modalSubtitle: {
-    fontSize: 13,
-    color: '#64748b',
-    marginBottom: 12,
-    lineHeight: 18,
-  },
-  deletePromptText: {
-    fontSize: 13,
-    color: '#334155',
-    marginBottom: 12,
-    fontWeight: '500',
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 12,
+    color: colors.textSecondary,
+    lineHeight: 16,
   },
   inputLabel: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#64748b',
-    marginBottom: 4,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
+    fontWeight: '700',
+    color: colors.textMuted,
+    letterSpacing: 0.5,
+    marginTop: 4,
   },
   modalInput: {
-    height: 46,
+    backgroundColor: colors.pageBg,
+    borderRadius: radii.xs,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
-    borderRadius: 10,
+    borderColor: colors.borderDefault,
     paddingHorizontal: 12,
-    fontSize: 14,
-    color: '#1e293b',
-    backgroundColor: '#f8fafc',
-    marginBottom: 12,
-  },
-  deleteInput: {
-    borderColor: '#fca5a5',
-    backgroundColor: '#fff',
-    fontWeight: '700',
+    paddingVertical: 8,
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 13,
+    color: colors.textPrimary,
+    minHeight: 44,
   },
   modalActions: {
     flexDirection: 'row',
+    justifyContent: 'flex-end',
     gap: 10,
     marginTop: 8,
   },
-  modalCancelButton: {
-    flex: 1,
-    height: 44,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#cbd5e1',
+  modalCancelBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    minHeight: 44,
     justifyContent: 'center',
-    alignItems: 'center',
   },
-  modalCancelButtonText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#64748b',
-  },
-  modalSubmitButton: {
-    flex: 1,
-    height: 44,
-    borderRadius: 10,
-    backgroundColor: '#2563eb',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  modalSubmitButtonText: {
-    fontSize: 14,
+  modalCancelBtnText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
     fontWeight: '700',
-    color: '#fff',
+    color: colors.textSecondary,
   },
-  modalDeleteButton: {
-    flex: 1,
-    height: 44,
-    borderRadius: 10,
-    backgroundColor: '#ef4444',
+  modalSaveBtn: {
+    backgroundColor: colors.accentDefault,
+    borderRadius: radii.xs,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    minHeight: 44,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  modalDeleteButtonText: {
-    fontSize: 14,
+  modalSaveBtnText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
     fontWeight: '700',
-    color: '#fff',
-  },
-  buttonDisabled: {
-    opacity: 0.5,
+    color: colors.paperWhite,
   },
 });
