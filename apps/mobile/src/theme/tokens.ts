@@ -71,6 +71,18 @@ export const colors = {
   surfaceSubtle: benchTokens.paperSubtle,
   pureWhite: '#FFFFFF',
 
+  // Certified Bench Aliases
+  bgCanvas: benchTokens.paperCanvas,
+  bgSurface: benchTokens.paperSurface,
+  paperElevated: benchTokens.paperElevated,
+  inkBase: benchTokens.inkPrimary,
+  accentDefault: benchTokens.vermilion,
+  accentSubtle: benchTokens.vermilionSubtle,
+  accentBorder: benchTokens.vermilionBorder,
+  borderDefault: benchTokens.greyBorder,
+  borderHairline: benchTokens.greyHairline,
+  verifiedDefault: benchTokens.tealDefault,
+
   // Text Hierarchy — Ink Primary (#111110)
   textPrimary: benchTokens.inkPrimary,
   textSecondary: benchTokens.greyDark,
@@ -240,6 +252,16 @@ export const typography = {
     fontFamily: fontFamilies.jetbrainsMonoBold,
     fontSize: 10,
     letterSpacing: 0.5,
+  },
+  fontFamilies: {
+    serif: fontFamilies.frauncesBold,
+    serifItalic: fontFamilies.frauncesItalic,
+    sans: fontFamilies.instrumentSansRegular,
+    sansMedium: fontFamilies.instrumentSansMedium,
+    sansSemiBold: fontFamilies.instrumentSansSemiBold,
+    sansBold: fontFamilies.instrumentSansBold,
+    mono: fontFamilies.jetbrainsMonoRegular,
+    monoBold: fontFamilies.jetbrainsMonoBold,
   },
 } as const;
 

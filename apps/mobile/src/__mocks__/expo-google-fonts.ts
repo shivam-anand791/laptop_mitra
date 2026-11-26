@@ -1,0 +1,10 @@
+export const useFonts = (_map?: Record<string, any>) => [true, null];
+export const Fraunces_700Bold = 'Fraunces_700Bold';
+export const Fraunces_400Regular = 'Fraunces_400Regular';
+export const Fraunces_400Regular_Italic = 'Fraunces_400Regular_Italic';
+export const InstrumentSans_400Regular = 'InstrumentSans_400Regular';
+export const InstrumentSans_500Medium = 'InstrumentSans_500Medium';
+export const InstrumentSans_600SemiBold = 'InstrumentSans_600SemiBold';
+export const InstrumentSans_700Bold = 'InstrumentSans_700Bold';
+export const JetBrainsMono_400Regular = 'JetBrainsMono_400Regular';
+export const JetBrainsMono_500Medium = 'JetBrainsMono_500Medium';

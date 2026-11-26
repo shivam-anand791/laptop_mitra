@@ -29,6 +29,7 @@ import PaymentHistoryScreen from '../screens/main/PaymentHistoryScreen';
 import NotificationPreferencesScreen from '../screens/main/NotificationPreferencesScreen';
 import ReturnsListScreen from '../screens/main/ReturnsListScreen';
 import ServiceJobsListScreen from '../screens/main/ServiceJobsListScreen';
+import DesignSystemGalleryScreen from '../screens/dev/DesignSystemGalleryScreen';
 
 const Stack = createNativeStackNavigator<MainStackParamList>();
 
@@ -201,6 +202,16 @@ export default function MainStack() {
         name="ServiceJobsList"
         component={ServiceJobsListScreen}
         options={{ headerShown: true, title: 'Service Bookings', headerTintColor: '#2563eb' }}
+      />
+      <Stack.Screen
+        name="DesignSystemGallery"
+        component={DesignSystemGalleryScreen}
+        options={{
+          headerShown: true,
+          title: 'Certified Bench System',
+          headerTintColor: '#FF4B1F',
+          headerStyle: { backgroundColor: '#F4F1EA' },
+        }}
       />
     </Stack.Navigator>
   );

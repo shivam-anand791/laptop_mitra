@@ -3,10 +3,10 @@ import { colors } from '../theme/tokens';
 describe('Phase 9: Expo Mobile Motion & Interaction Enhancement Tests', () => {
   describe('1. Shared Brand Tokens & Native Style Invariants', () => {
     it('enforces brand identity colors for canvas, cards, and primary accents', () => {
-      expect(colors.pageBg).toBe('#F7F4EE');
-      expect(colors.cardBg).toBe('#FFFDF9');
-      expect(colors.primary).toBe('#2563EB');
-      expect(colors.navy).toBe('#0B1F4B');
+      expect(colors.pageBg).toBe('#F4F1EA');
+      expect(colors.cardBg).toBe('#FDFCF8');
+      expect(colors.primary).toBe('#FF4B1F');
+      expect(colors.navy).toBe('#111110');
     });
 
     it('formats Indian Rupee prices cleanly as Decimal without cent/paise corruption', () => {

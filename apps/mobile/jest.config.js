@@ -13,5 +13,9 @@ module.exports = {
     '^expo-device$': '<rootDir>/src/__mocks__/expo-device.ts',
     '^expo-secure-store$': '<rootDir>/src/__mocks__/expo-secure-store.ts',
     '^expo-notifications$': '<rootDir>/src/__mocks__/expo-notifications.ts',
+    '^@expo-google-fonts/(.*)$': '<rootDir>/src/__mocks__/expo-google-fonts.ts',
+    '^expo-font$': '<rootDir>/src/__mocks__/expo-google-fonts.ts',
+    '^phosphor-react-native$': '<rootDir>/src/__mocks__/phosphor-react-native.ts',
+    '^react-native-svg$': '<rootDir>/src/__mocks__/react-native-svg.ts',
   },
 };

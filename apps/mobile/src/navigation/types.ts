@@ -52,6 +52,7 @@ export type MainStackParamList = {
   PaymentHistory: undefined;
   NotificationPreferences: undefined;
   ReturnsList: undefined;
+  DesignSystemGallery: undefined;
 };
 
 export type RootNavigationProp = NativeStackNavigationProp<RootStackParamList>;

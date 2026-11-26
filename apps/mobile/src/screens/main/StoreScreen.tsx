@@ -12,8 +12,24 @@ import {
 } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
-import { useProducts, useAddToCart, useProductFilters, useCartSyncState, MOBILE_CART_ERROR_MESSAGE } from '../../hooks/useApi';
+import {
+  MagnifyingGlass,
+  Faders,
+  ArrowsDownUp,
+  SquaresFour,
+  ListDashes,
+  X,
+  XCircle,
+  FolderSimple,
+  Laptop,
+} from 'phosphor-react-native';
+import {
+  useProducts,
+  useAddToCart,
+  useProductFilters,
+  useCartSyncState,
+  MOBILE_CART_ERROR_MESSAGE,
+} from '../../hooks/useApi';
 import { useAuth } from '../../providers/AuthProvider';
 
 import { Product } from '@laptopmitra/types';
@@ -24,14 +40,14 @@ import ProductCard from '../../components/ProductCard';
 import FilterModal, { FilterState } from '../../components/FilterModal';
 import Button from '../../components/ui/Button';
 import { DataErrorView } from '../../components/DataErrorView';
-import { colors, radius, shadows, spacing, typography } from '../../theme/tokens';
+import { colors, radius, spacing, typography } from '../../theme/tokens';
 
 const PAGE_SIZE = 50;
 
 type SortOption = 'newest' | 'price_asc' | 'price_desc';
 
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
-  { value: 'newest', label: 'Newest' },
+  { value: 'newest', label: 'Newest Arrivals' },
   { value: 'price_asc', label: 'Price: Low → High' },
   { value: 'price_desc', label: 'Price: High → Low' },
 ];
@@ -103,25 +119,16 @@ export default function StoreScreen() {
   const addToCart = useAddToCart();
   const { retryCartSync } = useCartSyncState();
 
-  const [selectedCategory, setSelectedCategory] = useState<{ id: string; name?: string | undefined } | null>(
-    route.params?.categoryId ? { id: route.params.categoryId, name: route.params.categoryName } : null,
-  );
-
-  useEffect(() => {
-    if (route.params?.categoryId) {
-      setSelectedCategory({ id: route.params.categoryId, name: route.params.categoryName });
-      setOffset(0);
-      setAllProducts([]);
-    }
-  }, [route.params?.categoryId, route.params?.categoryName]);
-
   const [searchQuery, setSearchQuery] = useState('');
   const [appliedSearch, setAppliedSearch] = useState('');
-  const [offset, setOffset] = useState(0);
+  const [selectedCategory, setSelectedCategory] = useState<{ id: string; name?: string | undefined } | null>(
+    null,
+  );
   const [sortBy, setSortBy] = useState<SortOption>('newest');
   const [showSortPicker, setShowSortPicker] = useState(false);
-  const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [showFilterModal, setShowFilterModal] = useState(false);
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+
   const [filters, setFilters] = useState<FilterState>({
     minPrice: '',
     maxPrice: '',
@@ -131,22 +138,35 @@ export default function StoreScreen() {
     storage: undefined,
   });
 
-  const params: Record<string, string | number | boolean> = {
+  const [offset, setOffset] = useState(0);
+  const [allProducts, setAllProducts] = useState<Product[]>([]);
+
+  useEffect(() => {
+    if (route.params?.categoryId) {
+      setSelectedCategory({
+        id: route.params.categoryId,
+        name: route.params.categoryName,
+      });
+      setOffset(0);
+      setAllProducts([]);
+    }
+  }, [route.params]);
+
+  const params: Record<string, any> = {
     limit: PAGE_SIZE,
     offset,
   };
-
-  if (selectedCategory?.id && selectedCategory.id !== 'all') {
+  if (selectedCategory) {
     params.categoryId = selectedCategory.id;
   }
-  if (filters.stockOnly) {
-    params.stockOnly = true;
-  }
   if (filters.minPrice) {
-    params.minPrice = Number(filters.minPrice);
+    params.minPrice = parseFloat(filters.minPrice);
   }
   if (filters.maxPrice) {
-    params.maxPrice = Number(filters.maxPrice);
+    params.maxPrice = parseFloat(filters.maxPrice);
+  }
+  if (filters.stockOnly) {
+    params.inStock = true;
   }
   if (appliedSearch) {
     params.search = filters.brand ? `${appliedSearch} ${filters.brand}` : appliedSearch;
@@ -158,17 +178,14 @@ export default function StoreScreen() {
   const { data: filterFacets } = useProductFilters();
 
   const total = data?.total ?? 0;
-
   const rawProducts = data?.products ?? [];
   const hasMore = allProducts.length < total;
 
-  // Append new products to accumulated list
   const displayProducts = useMemo(() => {
     const prods = data?.products ?? [];
     return offset === 0 ? prods : [...allProducts, ...prods];
   }, [offset, data?.products, allProducts]);
 
-  // Dynamic Facet Counts
   const { brandCounts, ramCounts, storageCounts } = useMemo(() => {
     const bCounts: Record<string, number> = {};
     const rCounts: Record<string, number> = {};
@@ -188,7 +205,6 @@ export default function StoreScreen() {
     return { brandCounts: bCounts, ramCounts: rCounts, storageCounts: sCounts };
   }, [displayProducts]);
 
-  // Client-side brand, ram, storage filtering
   const filteredProducts = useMemo(() => {
     return displayProducts.filter((p) => {
       if (filters.brand) {
@@ -207,7 +223,6 @@ export default function StoreScreen() {
     });
   }, [displayProducts, filters.brand, filters.ram, filters.storage]);
 
-  // Apply sort
   const sortedProducts = useMemo(() => {
     return [...filteredProducts].sort((a, b) => {
       const priceA = typeof a.price === 'number' ? a.price : parseFloat(a.price as string);
@@ -293,7 +308,9 @@ export default function StoreScreen() {
   const renderProduct = ({ item }: { item: Product }) => (
     <ProductCard
       product={item}
-      width="48%"
+      layout={viewMode}
+      width={viewMode === 'grid' ? '48%' : undefined}
+      style={viewMode === 'list' ? styles.listCardWrapper : undefined}
       onPress={() => navigateToProduct(item.id)}
       onAddToCart={() => handleQuickAddToCart(item)}
     />
@@ -303,7 +320,7 @@ export default function StoreScreen() {
     if (!hasMore || rawProducts.length === 0) return null;
     return (
       <View style={styles.footer}>
-        <ActivityIndicator size="small" color={colors.primary} />
+        <ActivityIndicator size="small" color={colors.accentDefault} />
       </View>
     );
   };
@@ -312,8 +329,8 @@ export default function StoreScreen() {
     if (isLoading) {
       return (
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.loadingText}>Loading laptops...</Text>
+          <ActivityIndicator size="large" color={colors.accentDefault} />
+          <Text style={styles.loadingText}>Loading inspection bench...</Text>
         </View>
       );
     }
@@ -332,13 +349,13 @@ export default function StoreScreen() {
     return (
       <View style={styles.emptyContainer}>
         <View style={styles.emptyIconCircle}>
-          <Ionicons name="search-outline" size={36} color={colors.primary} />
+          <Laptop size={32} color={colors.accentDefault} weight="light" />
         </View>
         <Text style={styles.emptyTitle}>No matching laptops found</Text>
         <Text style={styles.emptySubtitle}>
           {appliedSearch || activeFilterCount > 0
-            ? 'Try adjusting your search or clearing active filters'
-            : 'Check back soon for new inventory arrivals'}
+            ? 'Try adjusting your search query or clearing active filters'
+            : 'Check back soon for freshly tested inventory batches'}
         </Text>
         {(appliedSearch || activeFilterCount > 0) && (
           <Button
@@ -359,13 +376,13 @@ export default function StoreScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: Math.max(insets.top, 12) }]}>
-      {/* Top Search & Filter Bar */}
+      {/* Search & Actions Bar */}
       <View style={styles.searchContainer}>
         <View style={styles.searchBar}>
-          <Ionicons name="search" size={18} color={colors.textSecondary} />
+          <MagnifyingGlass size={16} color={colors.textMuted} weight="regular" />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search laptops by model, CPU..."
+            placeholder="Search models, specs, budget..."
             placeholderTextColor={colors.textMuted}
             value={searchQuery}
             onChangeText={setSearchQuery}
@@ -383,34 +400,53 @@ export default function StoreScreen() {
               }}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
-              <Ionicons name="close-circle" size={18} color={colors.textMuted} />
+              <XCircle size={16} color={colors.textMuted} weight="fill" />
             </TouchableOpacity>
           )}
         </View>
 
-        {/* Sort Button */}
+        {/* View Mode Toggle (Grid vs List) */}
+        <TouchableOpacity
+          style={styles.actionButton}
+          onPress={() => setViewMode(viewMode === 'grid' ? 'list' : 'grid')}
+          activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel={`Switch to ${viewMode === 'grid' ? 'list' : 'grid'} view`}
+        >
+          {viewMode === 'grid' ? (
+            <ListDashes size={18} color={colors.textPrimary} weight="light" />
+          ) : (
+            <SquaresFour size={18} color={colors.textPrimary} weight="light" />
+          )}
+        </TouchableOpacity>
+
+        {/* Sort Trigger */}
         <TouchableOpacity
           style={[styles.actionButton, showSortPicker && styles.actionButtonActive]}
           onPress={() => setShowSortPicker(!showSortPicker)}
-          activeOpacity={0.7}
+          activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel="Sort inventory"
         >
-          <Ionicons
-            name="swap-vertical"
+          <ArrowsDownUp
             size={18}
-            color={showSortPicker ? colors.primary : colors.navy}
+            color={showSortPicker ? colors.accentDefault : colors.textPrimary}
+            weight="light"
           />
         </TouchableOpacity>
 
-        {/* Filter Modal Trigger */}
+        {/* Filter Trigger */}
         <TouchableOpacity
           style={[styles.actionButton, activeFilterCount > 0 && styles.actionButtonActive]}
           onPress={() => setShowFilterModal(true)}
-          activeOpacity={0.7}
+          activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel={`Filters (${activeFilterCount} active)`}
         >
-          <Ionicons
-            name="options-outline"
+          <Faders
             size={18}
-            color={activeFilterCount > 0 ? colors.primary : colors.navy}
+            color={activeFilterCount > 0 ? colors.accentDefault : colors.textPrimary}
+            weight="light"
           />
           {activeFilterCount > 0 && (
             <View style={styles.filterBadge}>
@@ -423,9 +459,9 @@ export default function StoreScreen() {
       {/* Active Category Pill if routed from Category */}
       {selectedCategory && (
         <View style={styles.activeCategoryPill}>
-          <Ionicons name="folder-outline" size={13} color={colors.primary} />
+          <FolderSimple size={13} color={colors.accentDefault} weight="regular" />
           <Text style={styles.activeCategoryText} numberOfLines={1}>
-            Category: {selectedCategory.name || selectedCategory.id}
+            CATEGORY: {selectedCategory.name?.toUpperCase() || selectedCategory.id}
           </Text>
           <TouchableOpacity
             onPress={() => {
@@ -435,7 +471,7 @@ export default function StoreScreen() {
             }}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
-            <Ionicons name="close-circle" size={16} color={colors.textSecondary} />
+            <X size={13} color={colors.accentDefault} weight="bold" />
           </TouchableOpacity>
         </View>
       )}
@@ -451,7 +487,7 @@ export default function StoreScreen() {
                 setSortBy(option.value);
                 setShowSortPicker(false);
               }}
-              activeOpacity={0.7}
+              activeOpacity={0.8}
             >
               <Text
                 style={[
@@ -466,14 +502,14 @@ export default function StoreScreen() {
         </View>
       )}
 
-      {/* Results Count & Active Filters Strip */}
+      {/* Results Count & Bench Metrics Row */}
       <View style={styles.resultsRow}>
         <Text style={styles.resultsText}>
-          {sortedProducts.length} {sortedProducts.length === 1 ? 'laptop' : 'laptops'} found
+          [ {sortedProducts.length} {sortedProducts.length === 1 ? 'UNIT' : 'UNITS'} TESTED & CERTIFIED ]
         </Text>
         {activeFilterCount > 0 && (
-          <TouchableOpacity onPress={clearAllFilters} hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}>
-            <Text style={styles.clearAllText}>Clear all</Text>
+          <TouchableOpacity onPress={clearAllFilters} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
+            <Text style={styles.clearAllText}>RESET ALL</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -483,16 +519,16 @@ export default function StoreScreen() {
         <View style={styles.activeFiltersContainer}>
           <FlatList
             data={[
-              filters.brand ? { key: 'brand', label: filters.brand } : null,
+              filters.brand ? { key: 'brand', label: filters.brand.toUpperCase() } : null,
               filters.ram ? { key: 'ram', label: filters.ram } : null,
               filters.storage ? { key: 'storage', label: filters.storage } : null,
               filters.minPrice
-                ? { key: 'minPrice', label: `Min ₹${Number(filters.minPrice).toLocaleString('en-IN')}` }
+                ? { key: 'minPrice', label: `MIN ₹${Number(filters.minPrice).toLocaleString('en-IN')}` }
                 : null,
               filters.maxPrice
-                ? { key: 'maxPrice', label: `Max ₹${Number(filters.maxPrice).toLocaleString('en-IN')}` }
+                ? { key: 'maxPrice', label: `MAX ₹${Number(filters.maxPrice).toLocaleString('en-IN')}` }
                 : null,
-              filters.stockOnly ? { key: 'stock', label: 'In Stock' } : null,
+              filters.stockOnly ? { key: 'stock', label: 'READY FOR DISPATCH' } : null,
             ].filter(Boolean) as { key: string; label: string }[]}
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -510,7 +546,7 @@ export default function StoreScreen() {
                   }}
                   hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
                 >
-                  <Ionicons name="close" size={14} color={colors.primary} />
+                  <X size={11} color={colors.accentDefault} weight="bold" />
                 </TouchableOpacity>
               </View>
             )}
@@ -519,13 +555,14 @@ export default function StoreScreen() {
         </View>
       )}
 
-      {/* Product 2-Column Grid */}
+      {/* Inventory List / Grid */}
       <FlatList
+        key={viewMode}
         data={sortedProducts}
         renderItem={renderProduct}
         keyExtractor={(item) => item.id}
-        numColumns={2}
-        columnWrapperStyle={styles.productRow}
+        numColumns={viewMode === 'grid' ? 2 : 1}
+        columnWrapperStyle={viewMode === 'grid' ? styles.productRow : undefined}
         contentContainerStyle={[
           styles.productGrid,
           { paddingBottom: Math.max(insets.bottom + 24, 40) },
@@ -538,139 +575,145 @@ export default function StoreScreen() {
           <RefreshControl
             refreshing={isRefetching}
             onRefresh={handleRefresh}
-            tintColor={colors.primary}
+            tintColor={colors.accentDefault}
           />
         }
         showsVerticalScrollIndicator={false}
       />
 
-      {/* Filter Bottom Sheet Modal */}
+      {/* Filter Modal */}
       <FilterModal
         visible={showFilterModal}
         onClose={() => setShowFilterModal(false)}
+        currentFilters={filters}
         onApply={(newFilters) => {
           setFilters(newFilters);
           setOffset(0);
           setAllProducts([]);
         }}
-        currentFilters={filters}
         brandCounts={brandCounts}
         ramCounts={ramCounts}
         storageCounts={storageCounts}
         dynamicFacets={filterFacets}
       />
     </View>
-
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.pageBg,
+    backgroundColor: colors.bgCanvas,
   },
   searchContainer: {
     flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
-    gap: spacing.sm,
-    alignItems: 'center',
+    gap: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.borderDefault,
+    backgroundColor: colors.bgCanvas,
   },
   searchBar: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.cardBg,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    height: 44,
+    borderRadius: radius.xs,
     borderWidth: 1,
-    borderColor: colors.cardBorder,
-    ...shadows.sm,
+    borderColor: colors.borderDefault,
+    paddingHorizontal: 10,
+    height: 42,
+    gap: 8,
   },
   searchInput: {
     flex: 1,
-    fontSize: 13,
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 12,
     color: colors.textPrimary,
-    marginLeft: spacing.sm,
   },
   actionButton: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.md,
+    width: 42,
+    height: 42,
+    borderRadius: radius.xs,
     backgroundColor: colors.cardBg,
     borderWidth: 1,
-    borderColor: colors.cardBorder,
+    borderColor: colors.borderDefault,
     justifyContent: 'center',
     alignItems: 'center',
     position: 'relative',
-    ...shadows.sm,
   },
   actionButtonActive: {
-    backgroundColor: colors.primaryLight,
-    borderColor: colors.primary,
+    backgroundColor: colors.accentSubtle,
+    borderColor: colors.accentDefault,
   },
   filterBadge: {
     position: 'absolute',
     top: -4,
     right: -4,
-    backgroundColor: colors.primary,
-    borderRadius: radius.full,
-    width: 18,
-    height: 18,
+    backgroundColor: colors.accentDefault,
+    borderRadius: radius.xs,
+    width: 16,
+    height: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
   filterBadgeText: {
-    color: colors.textWhite,
-    fontSize: 10,
-    fontWeight: '800',
+    color: '#FFFFFF',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
+    fontWeight: '700',
   },
   sortPicker: {
     flexDirection: 'row',
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.xs,
+    paddingVertical: spacing.xs + 2,
     gap: spacing.sm,
+    backgroundColor: colors.cardBg,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.borderHairline,
   },
   sortOption: {
-    paddingVertical: spacing.xs + 2,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.sm,
-    backgroundColor: colors.cardBg,
+    paddingVertical: 5,
+    paddingHorizontal: 8,
+    borderRadius: radius.xs,
+    backgroundColor: colors.bgCanvas,
     borderWidth: 1,
-    borderColor: colors.cardBorder,
+    borderColor: colors.borderDefault,
   },
   sortOptionActive: {
-    backgroundColor: colors.primaryLight,
-    borderColor: colors.primary,
+    backgroundColor: colors.accentDefault,
+    borderColor: colors.accentDefault,
   },
   sortOptionText: {
-    fontSize: 12,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
     fontWeight: '600',
     color: colors.textSecondary,
   },
   sortOptionTextActive: {
-    color: colors.primary,
-    fontWeight: '700',
+    color: '#FFFFFF',
   },
   activeCategoryPill: {
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
-    backgroundColor: '#eff6ff',
+    backgroundColor: colors.accentSubtle,
     borderWidth: 1,
-    borderColor: '#bfdbfe',
-    borderRadius: radius.full,
+    borderColor: colors.accentDefault,
+    borderRadius: radius.xs,
     paddingHorizontal: spacing.sm,
     paddingVertical: 4,
     marginHorizontal: spacing.lg,
-    marginBottom: spacing.xs,
+    marginTop: spacing.xs,
     gap: 6,
   },
   activeCategoryText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: colors.primary,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
+    fontWeight: '700',
+    color: colors.accentDefault,
     maxWidth: 220,
   },
   resultsRow: {
@@ -678,41 +721,46 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xs + 2,
+    paddingTop: spacing.xs + 4,
     paddingBottom: spacing.xs,
   },
   resultsText: {
-    fontSize: 12,
-    color: colors.textSecondary,
-    fontWeight: '600',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
+    color: colors.textMuted,
+    fontWeight: '700',
+    letterSpacing: 0.4,
   },
   clearAllText: {
-    fontSize: 12,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.accentDefault,
+    letterSpacing: 0.3,
   },
   activeFiltersContainer: {
     paddingVertical: spacing.xs,
   },
   activeFiltersList: {
     paddingHorizontal: spacing.lg,
-    gap: spacing.xs + 2,
+    gap: 6,
   },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 4,
-    paddingHorizontal: spacing.sm + 2,
-    borderRadius: radius.full,
-    backgroundColor: colors.primaryLight,
+    paddingVertical: 3,
+    paddingHorizontal: 6,
+    borderRadius: radius.xs,
+    backgroundColor: colors.accentSubtle,
     borderWidth: 1,
-    borderColor: colors.primaryBorder,
+    borderColor: colors.accentDefault,
     gap: 4,
   },
   chipText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.primary,
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 8,
+    fontWeight: '700',
+    color: colors.accentDefault,
   },
   productGrid: {
     paddingHorizontal: spacing.lg,
@@ -721,6 +769,9 @@ const styles = StyleSheet.create({
   productRow: {
     justifyContent: 'space-between',
     marginBottom: spacing.md,
+  },
+  listCardWrapper: {
+    marginBottom: spacing.sm,
   },
   footer: {
     paddingVertical: spacing.xl,
@@ -732,9 +783,10 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   loadingText: {
-    fontSize: 13,
-    color: colors.textSecondary,
-    fontWeight: '500',
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 11,
+    color: colors.textMuted,
+    fontWeight: '600',
   },
   emptyContainer: {
     alignItems: 'center',
@@ -743,21 +795,26 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   emptyIconCircle: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: colors.primaryLight,
+    width: 56,
+    height: 56,
+    borderRadius: radius.xs,
+    backgroundColor: colors.cardBg,
+    borderWidth: 1,
+    borderColor: colors.borderDefault,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.xs,
   },
   emptyTitle: {
-    ...typography.h3,
-    color: colors.navy,
+    fontFamily: typography.fontFamilies.serif,
+    fontSize: 18,
+    fontWeight: '700',
+    color: colors.textPrimary,
   },
   emptySubtitle: {
-    ...typography.body,
-    color: colors.textSecondary,
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 12,
+    color: colors.textMuted,
     textAlign: 'center',
     lineHeight: 18,
   },

@@ -1,29 +1,43 @@
 import { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ViewStyle, StyleProp, DimensionValue } from 'react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  ViewStyle,
+  StyleProp,
+  DimensionValue,
+} from 'react-native';
 import { Image } from 'expo-image';
-import { Ionicons } from '@expo/vector-icons';
+import {
+  ShoppingCart,
+  CheckCircle,
+  BatteryCharging,
+  Cpu,
+} from 'phosphor-react-native';
 import { Product } from '@laptopmitra/types';
-import { colors, radius, shadows, spacing, typography } from '../theme/tokens';
-import Badge from './ui/Badge';
+import { colors, radius, spacing, typography } from '../theme/tokens';
 
-interface ProductCardProps {
+export interface ProductCardProps {
   product: Product;
   onPress: () => void;
-  onAddToCart?: () => void;
-  onBuyNow?: () => void;
-  width?: DimensionValue;
-  style?: StyleProp<ViewStyle>;
+  onAddToCart?: (() => void) | undefined;
+  onBuyNow?: (() => void) | undefined;
+  width?: DimensionValue | undefined;
+  layout?: ('grid' | 'list') | undefined;
+  style?: StyleProp<ViewStyle> | undefined;
 }
 
 export default function ProductCard({
   product,
   onPress,
   onAddToCart,
-  onBuyNow,
-  width = '48%',
+  width,
+  layout = 'grid',
   style,
 }: ProductCardProps) {
   const [isAdded, setIsAdded] = useState(false);
+
   const formatPrice = (price: number | string) => {
     const num = typeof price === 'string' ? parseFloat(price) : price;
     return `₹${Math.round(num).toLocaleString('en-IN')}`;
@@ -43,317 +57,508 @@ export default function ProductCard({
     ? Math.round(((comparePriceNum! - priceNum) / comparePriceNum!) * 100)
     : 0;
 
-  // Extract specs snippet from metadata if available
-  const meta = product.metadata || {};
-  const specs = [meta.processor, meta.ram, meta.storage].filter(Boolean).join(' • ');
+  // Metadata extraction for Certified Bench
+  const meta = (product.metadata as Record<string, any>) || {};
+  const serialCode = meta.serial || `LM-${product.id.slice(0, 4).toUpperCase()}`;
+  const grade = (meta.grade || 'A+').toUpperCase();
+  const batteryHealth = meta.batteryHealth || '92%';
+  const specs = [meta.processor, meta.ram, meta.storage].filter(Boolean).join(' • ') ||
+    [product.category?.name, '8GB RAM', '256GB SSD'].filter(Boolean).join(' • ');
 
-  const bulkPrice = meta.bulkPrice || meta.wholesalePrice;
+  // Grade color
+  const gradeIsAPlus = grade === 'A+';
 
-  return (
-    <TouchableOpacity
-      style={[styles.card, { width }, style]}
-      onPress={onPress}
-      activeOpacity={0.8}
-      accessibilityRole="button"
-      accessibilityLabel={`${product.name}, price ${formatPrice(product.price)}`}
-    >
-      {/* Image Area */}
-      <View style={styles.imageContainer}>
-        {primaryImage ? (
-          <Image
-            source={{ uri: primaryImage.url }}
-            style={styles.image}
-            contentFit="cover"
-            transition={200}
-          />
-        ) : (
-          <View style={styles.imagePlaceholder}>
-            <Ionicons name="laptop-outline" size={36} color={colors.textMuted} />
-          </View>
-        )}
-
-        {/* Top Badges */}
-        <View style={styles.topLeftBadges}>
-          {product.isFeatured && <Badge variant="bestSeller" label="Best Seller" />}
-          {product.isNewArrival && !product.isFeatured && (
-            <Badge variant="newArrival" label="New" />
+  if (layout === 'list') {
+    return (
+      <TouchableOpacity
+        style={[styles.listCard, style]}
+        onPress={onPress}
+        activeOpacity={0.85}
+        accessibilityRole="button"
+        accessibilityLabel={`${product.name}, Grade ${grade}, price ${formatPrice(product.price)}`}
+      >
+        {/* Left Thumbnail with Serial Stamp */}
+        <View style={styles.listThumbContainer}>
+          {primaryImage ? (
+            <Image
+              source={{ uri: primaryImage.url }}
+              style={styles.listThumb}
+              contentFit="cover"
+              transition={200}
+            />
+          ) : (
+            <View style={styles.listThumbPlaceholder}>
+              <Cpu size={24} color={colors.textMuted} weight="light" />
+              <Text style={styles.phWatermark}>PLACEHOLDER</Text>
+            </View>
           )}
+          <View style={styles.listSerialOverlay}>
+            <Text style={styles.listSerialText}>{serialCode}</Text>
+          </View>
         </View>
 
-        {/* Discount Pill */}
-        {hasDiscount && discountPercent > 0 && (
-          <View style={styles.topRightBadge}>
-            <Badge variant="discount" discountPercent={discountPercent} />
+        {/* Right Info Column */}
+        <View style={styles.listInfoCol}>
+          {/* Header Row: Serial & Grade */}
+          <View style={styles.listHeaderRow}>
+            <View style={[styles.gradeBadge, gradeIsAPlus ? styles.gradeAPlus : styles.gradeA]}>
+              <Text style={[styles.gradeText, gradeIsAPlus ? styles.gradeAPlusText : styles.gradeAText]}>
+                GRADE {grade}
+              </Text>
+            </View>
+            <View style={styles.batteryChip}>
+              <BatteryCharging size={11} color={colors.verifiedDefault} weight="regular" />
+              <Text style={styles.batteryChipText}>{batteryHealth}</Text>
+            </View>
           </View>
-        )}
-      </View>
 
-      {/* Info Area */}
-      <View style={styles.info}>
-        {/* Category */}
-        {product.category && (
-          <Text style={styles.category} numberOfLines={1}>
-            {product.category.name.toUpperCase()}
+          {/* Title */}
+          <Text style={styles.listTitle} numberOfLines={1}>
+            {product.name}
           </Text>
-        )}
 
-        {/* Name */}
-        <Text style={styles.name} numberOfLines={2}>
-          {product.name}
-        </Text>
-
-        {/* Specs snippet if available */}
-        {specs ? (
-          <Text style={styles.specs} numberOfLines={1}>
+          {/* Specs */}
+          <Text style={styles.listSpecs} numberOfLines={1}>
             {specs}
           </Text>
-        ) : null}
 
-        {/* Ready for Dispatch chip if stock > 0 */}
-        {product.stock > 0 ? (
-          <View style={styles.dispatchChip}>
-            <View style={styles.greenDot} />
-            <Text style={styles.dispatchText} numberOfLines={1}>
-              Ready for Dispatch • {product.stock} left
-            </Text>
-          </View>
-        ) : (
-          <View style={styles.outOfStockChip}>
-            <Text style={styles.outOfStockText}>Out of Stock</Text>
-          </View>
-        )}
+          {/* Price & Action Row */}
+          <View style={styles.listBottomRow}>
+            <View style={styles.priceCol}>
+              <Text style={styles.priceMain}>{formatPrice(product.price)}</Text>
+              {hasDiscount && (
+                <Text style={styles.comparePrice}>{formatPrice(comparePriceNum!)}</Text>
+              )}
+            </View>
 
-        {/* Price Row */}
-        <View style={styles.priceContainer}>
-          <View style={styles.priceRow}>
-            <Text style={styles.price}>{formatPrice(product.price)}</Text>
-            {hasDiscount && (
-              <Text style={styles.compareAtPrice}>{formatPrice(comparePriceNum!)}</Text>
-            )}
-          </View>
-
-          {/* Bulk Pricing line if available */}
-          {bulkPrice && (
-            <Text style={styles.bulkPrice}>
-              Bulk: {formatPrice(bulkPrice)}/unit
-            </Text>
-          )}
-        </View>
-
-        {/* Action Row: Add to Cart + Buy Now */}
-        {product.stock > 0 && (onAddToCart || onBuyNow) && (
-          <View style={styles.actionRow}>
-            {onAddToCart && (
+            {onAddToCart && product.stock > 0 && (
               <TouchableOpacity
-                style={[styles.quickAddButton, isAdded && styles.addedButton]}
+                style={[styles.quickCartBtn, isAdded && styles.quickCartBtnAdded]}
                 onPress={(e) => {
                   e.stopPropagation?.();
                   setIsAdded(true);
                   onAddToCart();
                   setTimeout(() => setIsAdded(false), 1500);
                 }}
-                activeOpacity={0.7}
-                hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+                activeOpacity={0.8}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 accessibilityRole="button"
-                accessibilityLabel={isAdded ? 'Added to cart' : `Add ${product.name} to cart`}
+                accessibilityLabel={isAdded ? 'Added' : 'Add to cart'}
               >
-                <Ionicons
-                  name={isAdded ? 'checkmark-circle' : 'cart-outline'}
-                  size={13}
-                  color={isAdded ? '#FFFFFF' : colors.primary}
-                />
-                <Text style={[styles.quickAddText, isAdded && styles.addedText]}>
-                  {isAdded ? 'Added' : 'Cart'}
+                {isAdded ? (
+                  <CheckCircle size={14} color="#FFFFFF" weight="regular" />
+                ) : (
+                  <ShoppingCart size={14} color={colors.accentDefault} weight="light" />
+                )}
+                <Text style={[styles.quickCartText, isAdded && styles.quickCartTextAdded]}>
+                  {isAdded ? 'ADDED' : 'ADD'}
                 </Text>
               </TouchableOpacity>
             )}
+          </View>
+        </View>
+      </TouchableOpacity>
+    );
+  }
 
-            {onBuyNow && (
-              <TouchableOpacity
-                style={styles.buyNowButton}
-                onPress={(e) => {
-                  e.stopPropagation?.();
-                  onBuyNow();
-                }}
-                activeOpacity={0.7}
-                hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-                accessibilityRole="button"
-                accessibilityLabel={`Buy ${product.name} now`}
-              >
-                <Text style={styles.buyNowText}>Buy</Text>
-                <Ionicons name="arrow-forward" size={12} color="#FFFFFF" />
-              </TouchableOpacity>
-            )}
+  // Default: Grid Card (Physical Asset Tag)
+  return (
+    <TouchableOpacity
+      style={[
+        styles.gridCard,
+        width !== undefined ? { width } : { flex: 1 },
+        style,
+      ]}
+      onPress={onPress}
+      activeOpacity={0.85}
+      accessibilityRole="button"
+      accessibilityLabel={`${product.name}, Grade ${grade}, price ${formatPrice(product.price)}`}
+    >
+      {/* Top Asset Header */}
+      <View style={styles.gridAssetHeader}>
+        <Text style={styles.assetSerialText}>{serialCode}</Text>
+        <View style={[styles.gradeBadge, gradeIsAPlus ? styles.gradeAPlus : styles.gradeA]}>
+          <Text style={[styles.gradeText, gradeIsAPlus ? styles.gradeAPlusText : styles.gradeAText]}>
+            {grade}
+          </Text>
+        </View>
+      </View>
+
+      {/* Image / Inspection Box */}
+      <View style={styles.gridImageContainer}>
+        {primaryImage ? (
+          <Image
+            source={{ uri: primaryImage.url }}
+            style={styles.gridImage}
+            contentFit="cover"
+            transition={200}
+          />
+        ) : (
+          <View style={styles.gridImagePlaceholder}>
+            <Cpu size={28} color={colors.textMuted} weight="light" />
+            <Text style={styles.phWatermark}>PLACEHOLDER</Text>
           </View>
         )}
+
+        {/* Battery Health Badge */}
+        <View style={styles.gridBatteryBadge}>
+          <BatteryCharging size={10} color={colors.verifiedDefault} weight="regular" />
+          <Text style={styles.gridBatteryText}>{batteryHealth}</Text>
+        </View>
+
+        {hasDiscount && discountPercent > 0 && (
+          <View style={styles.discountBadge}>
+            <Text style={styles.discountText}>-{discountPercent}%</Text>
+          </View>
+        )}
+      </View>
+
+      {/* Card Info Body */}
+      <View style={styles.gridBody}>
+        {/* Brand / Category Micro Header */}
+        <Text style={styles.gridMicroMeta} numberOfLines={1}>
+          {product.category?.name ? product.category.name.toUpperCase() : 'CERTIFIED BENCH'}
+        </Text>
+
+        {/* Product Title */}
+        <Text style={styles.gridTitle} numberOfLines={2}>
+          {product.name}
+        </Text>
+
+        {/* Spec Row */}
+        <Text style={styles.gridSpecs} numberOfLines={1}>
+          {specs}
+        </Text>
+
+        {/* Hairline Divider */}
+        <View style={styles.hairlineDivider} />
+
+        {/* Price & Action Area */}
+        <View style={styles.gridFooter}>
+          <View style={styles.priceCol}>
+            <Text style={styles.priceMain}>{formatPrice(product.price)}</Text>
+            {hasDiscount && (
+              <Text style={styles.comparePrice}>{formatPrice(comparePriceNum!)}</Text>
+            )}
+          </View>
+
+          {onAddToCart && product.stock > 0 && (
+            <TouchableOpacity
+              style={[styles.miniActionBtn, isAdded && styles.miniActionBtnAdded]}
+              onPress={(e) => {
+                e.stopPropagation?.();
+                setIsAdded(true);
+                onAddToCart();
+                setTimeout(() => setIsAdded(false), 1500);
+              }}
+              activeOpacity={0.8}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityRole="button"
+              accessibilityLabel={isAdded ? 'Added' : 'Add to cart'}
+            >
+              {isAdded ? (
+                <CheckCircle size={14} color="#FFFFFF" weight="regular" />
+              ) : (
+                <ShoppingCart size={14} color={colors.accentDefault} weight="light" />
+              )}
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
     </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
+  // Grid Card Styles
+  gridCard: {
     backgroundColor: colors.cardBg,
-    borderRadius: radius.lg,
-    overflow: 'hidden',
+    borderRadius: radius.sm, // 4px per Certified Bench
     borderWidth: 1,
-    borderColor: colors.cardBorder,
-    ...shadows.sm,
+    borderColor: colors.borderDefault,
+    overflow: 'hidden',
   },
-  imageContainer: {
+  gridAssetHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    backgroundColor: colors.bgCanvas,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.borderHairline,
+  },
+  assetSerialText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
+    fontWeight: '700',
+    color: colors.accentDefault,
+    letterSpacing: 0.5,
+  },
+  gradeBadge: {
+    paddingHorizontal: 5,
+    paddingVertical: 1,
+    borderRadius: radius.xs,
+    borderWidth: 1,
+  },
+  gradeAPlus: {
+    backgroundColor: colors.accentSubtle,
+    borderColor: colors.accentDefault,
+  },
+  gradeA: {
+    backgroundColor: '#FEF3C7',
+    borderColor: '#D97706',
+  },
+  gradeText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 8,
+    fontWeight: '700',
+  },
+  gradeAPlusText: {
+    color: colors.accentDefault,
+  },
+  gradeAText: {
+    color: '#B45309',
+  },
+  gridImageContainer: {
     width: '100%',
-    aspectRatio: 1.1,
-    backgroundColor: '#F8FAFC',
+    aspectRatio: 1.15,
+    backgroundColor: colors.bgCanvas,
     position: 'relative',
     borderBottomWidth: 1,
-    borderBottomColor: colors.cardBorderLight,
+    borderBottomColor: colors.borderHairline,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  image: {
+  gridImage: {
     width: '100%',
     height: '100%',
   },
-  imagePlaceholder: {
+  gridImagePlaceholder: {
     width: '100%',
     height: '100%',
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#F1F5F9',
-  },
-  topLeftBadges: {
-    position: 'absolute',
-    top: spacing.xs + 2,
-    left: spacing.xs + 2,
-    gap: 3,
-    alignItems: 'flex-start',
-  },
-  topRightBadge: {
-    position: 'absolute',
-    top: spacing.xs + 2,
-    right: spacing.xs + 2,
-  },
-  info: {
-    padding: spacing.md,
+    backgroundColor: colors.bgCanvas,
     gap: 4,
   },
-  category: {
-    fontSize: 9,
+  phWatermark: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 7,
     fontWeight: '700',
     color: colors.textMuted,
     letterSpacing: 0.5,
   },
-  name: {
-    ...typography.bodyBold,
-    color: colors.textPrimary,
-    minHeight: 36,
-  },
-  specs: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    fontSize: 10,
-  },
-  dispatchChip: {
+  gridBatteryBadge: {
+    position: 'absolute',
+    bottom: 6,
+    left: 6,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.greenLight,
-    paddingHorizontal: 6,
+    gap: 3,
+    backgroundColor: colors.cardBg,
+    paddingHorizontal: 5,
     paddingVertical: 2,
     borderRadius: radius.xs,
-    alignSelf: 'flex-start',
-    marginTop: 2,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
   },
-  greenDot: {
-    width: 5,
-    height: 5,
-    borderRadius: 2.5,
-    backgroundColor: colors.green,
-    marginRight: 4,
+  gridBatteryText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 8,
+    fontWeight: '700',
+    color: colors.verifiedDefault,
   },
-  dispatchText: {
-    fontSize: 9,
-    fontWeight: '600',
-    color: colors.greenText,
-  },
-  outOfStockChip: {
-    backgroundColor: colors.dangerLight,
-    paddingHorizontal: 6,
+  discountBadge: {
+    position: 'absolute',
+    top: 6,
+    right: 6,
+    backgroundColor: colors.accentDefault,
+    paddingHorizontal: 5,
     paddingVertical: 2,
     borderRadius: radius.xs,
-    alignSelf: 'flex-start',
-    marginTop: 2,
   },
-  outOfStockText: {
-    fontSize: 9,
+  discountText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 8,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  gridBody: {
+    padding: spacing.sm,
+    gap: 3,
+  },
+  gridMicroMeta: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 8,
     fontWeight: '600',
-    color: colors.dangerText,
+    color: colors.textMuted,
+    letterSpacing: 0.4,
   },
-  priceContainer: {
-    marginTop: 4,
+  gridTitle: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.textPrimary,
+    lineHeight: 16,
   },
-  priceRow: {
+  gridSpecs: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
+    color: colors.textMuted,
+    marginTop: 1,
+  },
+  hairlineDivider: {
+    height: 1,
+    backgroundColor: colors.borderHairline,
+    marginVertical: 4,
+  },
+  gridFooter: {
     flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: 6,
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 2,
   },
-  price: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: colors.navy,
+  priceCol: {
+    justifyContent: 'center',
   },
-  compareAtPrice: {
-    fontSize: 11,
+  priceMain: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 13,
+    fontWeight: '700',
+    color: colors.textPrimary,
+  },
+  comparePrice: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
     color: colors.textMuted,
     textDecorationLine: 'line-through',
   },
-  bulkPrice: {
-    fontSize: 10,
-    fontWeight: '600',
-    color: colors.primary,
-    marginTop: 1,
+  miniActionBtn: {
+    width: 28,
+    height: 28,
+    borderRadius: radius.xs,
+    borderWidth: 1,
+    borderColor: colors.accentDefault,
+    backgroundColor: colors.cardBg,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  actionRow: {
+  miniActionBtnAdded: {
+    backgroundColor: colors.accentDefault,
+    borderColor: colors.accentDefault,
+  },
+
+  // List Card Styles (Full Width 328/358pt)
+  listCard: {
+    flexDirection: 'row',
+    backgroundColor: colors.cardBg,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: colors.borderDefault,
+    overflow: 'hidden',
+    padding: spacing.xs + 2,
+    gap: spacing.sm,
+    alignItems: 'center',
+  },
+  listThumbContainer: {
+    width: 90,
+    height: 90,
+    borderRadius: radius.xs,
+    backgroundColor: colors.bgCanvas,
+    borderWidth: 1,
+    borderColor: colors.borderHairline,
+    overflow: 'hidden',
+    position: 'relative',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  listThumb: {
+    width: '100%',
+    height: '100%',
+  },
+  listThumbPlaceholder: {
+    width: '100%',
+    height: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 2,
+  },
+  listSerialOverlay: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: 'rgba(17, 17, 16, 0.75)',
+    paddingVertical: 1,
+    alignItems: 'center',
+  },
+  listSerialText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 7,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    letterSpacing: 0.3,
+  },
+  listInfoCol: {
+    flex: 1,
+    gap: 2,
+  },
+  listHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    marginTop: 8,
   },
-  quickAddButton: {
-    flex: 1,
+  batteryChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1.5,
-    borderColor: colors.primary,
-    borderRadius: radius.md,
-    paddingVertical: 7,
-  },
-  addedButton: {
-    backgroundColor: '#16A34A',
-    borderColor: '#16A34A',
-  },
-  quickAddText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: colors.primary,
-  },
-  addedText: {
-    color: '#FFFFFF',
-  },
-  buyNowButton: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
     gap: 3,
-    backgroundColor: colors.primary,
-    borderRadius: radius.md,
-    paddingVertical: 7,
-    ...shadows.sm,
   },
-  buyNowText: {
-    fontSize: 11,
+  batteryChipText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
+    fontWeight: '600',
+    color: colors.verifiedDefault,
+  },
+  listTitle: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.textPrimary,
+  },
+  listSpecs: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
+    color: colors.textMuted,
+  },
+  listBottomRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 4,
+  },
+  quickCartBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+    borderRadius: radius.xs,
+    borderWidth: 1,
+    borderColor: colors.accentDefault,
+    backgroundColor: colors.cardBg,
+  },
+  quickCartBtnAdded: {
+    backgroundColor: colors.accentDefault,
+    borderColor: colors.accentDefault,
+  },
+  quickCartText: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 9,
     fontWeight: '700',
+    color: colors.accentDefault,
+  },
+  quickCartTextAdded: {
     color: '#FFFFFF',
   },
 });

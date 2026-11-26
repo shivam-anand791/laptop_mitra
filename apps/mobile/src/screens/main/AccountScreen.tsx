@@ -212,6 +212,20 @@ export default function AccountScreen() {
         { icon: 'information-circle-outline' as const, label: 'About LaptopMitra', route: 'About' as const },
       ],
     },
+    ...(__DEV__
+      ? [
+          {
+            title: 'Design System & Dev Tools',
+            items: [
+              {
+                icon: 'color-palette-outline' as const,
+                label: 'Certified Bench System Gallery',
+                route: 'DesignSystemGallery' as const,
+              },
+            ],
+          },
+        ]
+      : []),
   ];
 
   return (
