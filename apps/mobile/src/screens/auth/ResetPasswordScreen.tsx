@@ -226,7 +226,7 @@ export default function ResetPasswordScreen() {
           {/* Submit Button */}
           <TouchableOpacity
             style={[styles.primaryButton, isPending && styles.buttonDisabled]}
-            onPress={handleSubmit(onSubmit)}
+            onPress={() => void handleSubmit(onSubmit)()}
             disabled={isPending}
             activeOpacity={0.85}
             accessibilityRole="button"

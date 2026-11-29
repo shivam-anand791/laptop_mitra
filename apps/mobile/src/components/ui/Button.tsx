@@ -43,95 +43,99 @@ export default function Button({
   testID,
 }: ButtonProps) {
   const getContainerStyle = (): ViewStyle => {
-    const base: ViewStyle = {
+    // Size
+    let sizeStyle: ViewStyle;
+    if (size === 'sm') {
+      sizeStyle = {
+        paddingVertical: spacing.xs + 2,
+        paddingHorizontal: spacing.md,
+        minHeight: 36,
+      };
+    } else if (size === 'lg') {
+      sizeStyle = {
+        paddingVertical: spacing.md + 2,
+        paddingHorizontal: spacing.xxl,
+        minHeight: 52,
+        borderRadius: radius.lg,
+      };
+    } else {
+      sizeStyle = {
+        paddingVertical: spacing.sm + 2,
+        paddingHorizontal: spacing.lg,
+        minHeight: 44,
+      };
+    }
+
+    // Variant
+    let variantStyle: ViewStyle;
+    switch (variant) {
+      case 'navy':
+        variantStyle = { backgroundColor: colors.navy };
+        break;
+      case 'secondary':
+        variantStyle = { backgroundColor: colors.primaryLight };
+        break;
+      case 'outline':
+        variantStyle = {
+          backgroundColor: 'transparent',
+          borderWidth: 1.5,
+          borderColor: colors.primary,
+        };
+        break;
+      case 'ghost':
+        variantStyle = { backgroundColor: 'transparent' };
+        break;
+      case 'danger':
+        variantStyle = { backgroundColor: colors.danger };
+        break;
+      case 'primary':
+      default:
+        variantStyle = { backgroundColor: colors.primary };
+        break;
+    }
+
+    return {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
       borderRadius: radius.md,
       opacity: disabled ? 0.55 : 1,
+      ...sizeStyle,
+      ...variantStyle,
+      ...(fullWidth ? { width: '100%' } : {}),
     };
-
-    // Size
-    if (size === 'sm') {
-      base.paddingVertical = spacing.xs + 2;
-      base.paddingHorizontal = spacing.md;
-      base.minHeight = 36;
-    } else if (size === 'lg') {
-      base.paddingVertical = spacing.md + 2;
-      base.paddingHorizontal = spacing.xxl;
-      base.minHeight = 52;
-      base.borderRadius = radius.lg;
-    } else {
-      // md
-      base.paddingVertical = spacing.sm + 2;
-      base.paddingHorizontal = spacing.lg;
-      base.minHeight = 44;
-    }
-
-    // Variant
-    switch (variant) {
-      case 'navy':
-        base.backgroundColor = colors.navy;
-        break;
-      case 'secondary':
-        base.backgroundColor = colors.primaryLight;
-        break;
-      case 'outline':
-        base.backgroundColor = 'transparent';
-        base.borderWidth = 1.5;
-        base.borderColor = colors.primary;
-        break;
-      case 'ghost':
-        base.backgroundColor = 'transparent';
-        break;
-      case 'danger':
-        base.backgroundColor = colors.danger;
-        break;
-      case 'primary':
-      default:
-        base.backgroundColor = colors.primary;
-        break;
-    }
-
-    if (fullWidth) {
-      base.width = '100%';
-    }
-
-    return base;
   };
 
   const getTextStyle = (): TextStyle => {
-    const base: TextStyle = {
-      fontWeight: '700',
-    };
-
+    let fontSize = 14;
     if (size === 'sm') {
-      base.fontSize = 12;
+      fontSize = 12;
     } else if (size === 'lg') {
-      base.fontSize = 16;
-    } else {
-      base.fontSize = 14;
+      fontSize = 16;
     }
 
+    let color: string = colors.textWhite;
     switch (variant) {
       case 'secondary':
-        base.color = colors.primary;
-        break;
       case 'outline':
-        base.color = colors.primary;
+        color = colors.primary;
         break;
       case 'ghost':
-        base.color = colors.navy;
+        color = colors.navy;
         break;
       case 'navy':
       case 'danger':
       case 'primary':
       default:
-        base.color = colors.textWhite;
+        color = colors.textWhite;
         break;
     }
 
-    return base;
+    return {
+      fontWeight: '700',
+      fontSize,
+      color,
+    };
   };
 
   const spinnerColor =

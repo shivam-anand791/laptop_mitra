@@ -214,7 +214,7 @@ export default function LoginScreen() {
                       onChangeText={onChange}
                       value={value}
                       editable={!isBusy}
-                      onSubmitEditing={handleSubmit(onSubmit)}
+                      onSubmitEditing={() => void handleSubmit(onSubmit)()}
                     />
                     <TouchableOpacity
                       onPress={() => setShowPassword(!showPassword)}
@@ -245,7 +245,7 @@ export default function LoginScreen() {
             {/* Primary Login Button (44pt+ touch target) */}
             <TouchableOpacity
               style={[styles.primaryButton, isBusy && styles.buttonDisabled]}
-              onPress={handleSubmit(onSubmit)}
+              onPress={() => void handleSubmit(onSubmit)()}
               disabled={isBusy}
               activeOpacity={0.85}
               accessibilityRole="button"

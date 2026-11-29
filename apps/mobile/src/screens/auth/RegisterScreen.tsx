@@ -370,7 +370,7 @@ export default function RegisterScreen() {
                       onChangeText={(val) => onChange(val.toUpperCase())}
                       value={value ?? ''}
                       editable={!isPending}
-                      onSubmitEditing={handleSubmit(onSubmit)}
+                      onSubmitEditing={() => void handleSubmit(onSubmit)()}
                     />
                   </View>
                 )}
@@ -391,7 +391,7 @@ export default function RegisterScreen() {
             {/* Submit Button (44pt+ touch target) */}
             <TouchableOpacity
               style={[styles.primaryButton, isPending && styles.buttonDisabled]}
-              onPress={handleSubmit(onSubmit)}
+              onPress={() => void handleSubmit(onSubmit)()}
               disabled={isPending}
               activeOpacity={0.85}
               accessibilityRole="button"

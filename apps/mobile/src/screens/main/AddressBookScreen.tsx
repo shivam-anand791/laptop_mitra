@@ -106,7 +106,7 @@ export default function AddressBookScreen() {
           refreshControl={
             <RefreshControl
               refreshing={isRefetching}
-              onRefresh={refetch}
+              onRefresh={() => void refetch()}
               tintColor="#2563eb"
             />
           }

@@ -139,7 +139,7 @@ export default function OTPVerificationScreen() {
                     onBlur={onBlur}
                     onChangeText={onChange}
                     value={value}
-                    onSubmitEditing={handleSubmit(onSubmit)}
+                    onSubmitEditing={() => void handleSubmit(onSubmit)()}
                   />
                 </View>
               )}
@@ -149,7 +149,7 @@ export default function OTPVerificationScreen() {
 
           <TouchableOpacity
             style={[styles.button, isSubmitting && styles.buttonDisabled]}
-            onPress={handleSubmit(onSubmit)}
+            onPress={() => void handleSubmit(onSubmit)()}
             disabled={isSubmitting}
             activeOpacity={0.85}
             accessibilityRole="button"

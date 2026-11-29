@@ -38,7 +38,7 @@ export default function TicketDetailScreen() {
   const navigation = useNavigation<MainStackNavigationProp>();
   const { ticketId } = route.params;
 
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<any>(null);
 
   // Queries & Mutations
   const { data: ticket, isLoading, refetch } = useTicket(ticketId);

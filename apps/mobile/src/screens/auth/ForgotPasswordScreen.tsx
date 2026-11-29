@@ -141,7 +141,7 @@ export default function ForgotPasswordScreen() {
           {/* Primary Option: 6-Digit OTP */}
           <TouchableOpacity
             style={[styles.primaryButton, isPending && styles.buttonDisabled]}
-            onPress={handleSubmit(onSendOtpCode)}
+            onPress={() => void handleSubmit(onSendOtpCode)()}
             disabled={isPending}
             activeOpacity={0.85}
             accessibilityRole="button"
@@ -159,7 +159,7 @@ export default function ForgotPasswordScreen() {
           {/* Secondary Option: Email Link */}
           <TouchableOpacity
             style={[styles.secondaryButton, isPending && styles.buttonDisabled]}
-            onPress={handleSubmit(onSendEmailLink)}
+            onPress={() => void handleSubmit(onSendEmailLink)()}
             disabled={isPending}
             activeOpacity={0.8}
             accessibilityRole="button"
