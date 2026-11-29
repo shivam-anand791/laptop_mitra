@@ -77,8 +77,8 @@ function FloatingTabBarItem({
     onPress();
   };
 
-  const activeColor = colors.primary;
-  const inactiveColor = isDark ? '#888E8B' : '#7A7669';
+  const activeColor = '#FFFFFF';
+  const inactiveColor = isDark ? '#8E9491' : '#737875';
   const iconColor = isFocused ? activeColor : inactiveColor;
 
   return (
@@ -91,9 +91,13 @@ function FloatingTabBarItem({
       activeOpacity={0.8}
       style={[
         styles.tabItem,
-        isFocused && {
-          backgroundColor: isDark ? 'rgba(255, 107, 43, 0.16)' : 'rgba(255, 75, 31, 0.1)',
-        },
+        isFocused && [
+          styles.activeTabItem,
+          {
+            backgroundColor: colors.primary,
+            shadowColor: colors.primary,
+          },
+        ],
       ]}
     >
       <Animated.View style={[styles.tabContent, { transform: [{ scale: scaleAnim }] }]}>
@@ -106,8 +110,8 @@ function FloatingTabBarItem({
 
           {/* Cart Badge */}
           {config.name === 'Cart' && cartCount > 0 && (
-            <View style={[styles.badge, { backgroundColor: colors.primary }]}>
-              <Text style={styles.badgeText}>
+            <View style={[styles.badge, { backgroundColor: isFocused ? '#FFFFFF' : colors.primary }]}>
+              <Text style={[styles.badgeText, { color: isFocused ? colors.primary : '#FFFFFF' }]}>
                 {cartCount > 99 ? '99+' : cartCount}
               </Text>
             </View>
@@ -128,7 +132,7 @@ function FloatingTabBarItem({
             styles.tabLabel,
             {
               color: iconColor,
-              fontWeight: isFocused ? '700' : '600',
+              fontWeight: isFocused ? '700' : '500',
             },
           ]}
           numberOfLines={1}
@@ -254,11 +258,17 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 6,
+    paddingVertical: 5,
     paddingHorizontal: 4,
-    borderRadius: 999, // Capsule highlight
+    borderRadius: 24, // Capsule highlight
     marginHorizontal: 2,
-    minHeight: 48,
+    minHeight: 46,
+  },
+  activeTabItem: {
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+    elevation: 3,
   },
   tabContent: {
     alignItems: 'center',

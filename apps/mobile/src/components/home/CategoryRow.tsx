@@ -9,22 +9,23 @@ import {
 } from 'phosphor-react-native';
 import * as Haptics from 'expo-haptics';
 import { Category } from '@laptopmitra/types';
-import { radius, spacing, typography } from '../../theme/tokens';
+import { spacing, typography } from '../../theme/tokens';
 import { useTheme } from '../../theme/ThemeContext';
 
 interface CategoryRowProps {
   categories: Category[];
   selectedCategoryId?: string;
   onSelectCategory: (category: Category) => void;
+  onSeeAllPress?: () => void;
 }
 
-const getPhosphorCategoryIcon = (slugOrName: string) => {
+const getCategoryIcon = (slugOrName: string) => {
   const s = slugOrName.toLowerCase();
-  if (s.includes('business') || s.includes('corp')) return Briefcase;
-  if (s.includes('student') || s.includes('budget') || s.includes('school')) return GraduationCap;
   if (s.includes('gaming')) return GameController;
+  if (s.includes('student') || s.includes('school')) return GraduationCap;
+  if (s.includes('budget') || s.includes('price')) return Sparkle;
+  if (s.includes('business') || s.includes('corp')) return Briefcase;
   if (s.includes('apple') || s.includes('macbook')) return DeviceMobile;
-  if (s.includes('premium') || s.includes('ultra')) return Sparkle;
   return Laptop;
 };
 
@@ -32,18 +33,29 @@ export default function CategoryRow({
   categories,
   selectedCategoryId,
   onSelectCategory,
+  onSeeAllPress,
 }: CategoryRowProps) {
   const { colors, isDark } = useTheme();
 
   return (
     <View style={styles.container}>
+      {/* Header Row: Category Title + See All */}
       <View style={styles.headerRow}>
-        <Text style={[styles.sectionMono, { color: colors.accentDefault }]}>
-          01. INVENTORY CATEGORIES
-        </Text>
-        <Text style={[styles.benchTag, { color: colors.textMuted }]}>
-          SORTED BY FORM-FACTOR
-        </Text>
+        <View>
+          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Category</Text>
+          <Text style={[styles.sectionMono, { color: colors.textMuted }]}>
+            01. INVENTORY CATEGORIES • SORTED BY FORM-FACTOR
+          </Text>
+        </View>
+        <TouchableOpacity
+          onPress={onSeeAllPress}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          activeOpacity={0.7}
+          style={styles.seeAllBtn}
+        >
+          <Text style={[styles.seeAllText, { color: colors.accentDefault }]}>See All</Text>
+          <Text style={[styles.seeAllChevron, { color: colors.accentDefault }]}>›</Text>
+        </TouchableOpacity>
       </View>
 
       <ScrollView
@@ -53,18 +65,25 @@ export default function CategoryRow({
       >
         {categories.map((cat) => {
           const isSelected = selectedCategoryId === cat.id;
-          const IconComp = getPhosphorCategoryIcon(cat.slug || cat.name);
-          const productCount = (cat as any)._count?.products || 0;
+          const IconComp = getCategoryIcon(cat.slug || cat.name || '');
+          const catName = cat.name || 'Category';
+          const shortTitle = catName.includes('&')
+            ? catName.split('&')[0]!.trim()
+            : catName.length > 13
+            ? catName.slice(0, 12) + '..'
+            : catName;
 
           return (
             <TouchableOpacity
               key={cat.id}
               style={[
-                styles.chip,
+                styles.squircleCard,
                 {
-                  backgroundColor: isSelected ? colors.accentDefault : colors.cardBg,
-                  borderColor: isSelected ? colors.accentDefault : colors.borderDefault,
-                  shadowOpacity: isDark ? 0.3 : 0.06,
+                  backgroundColor: isSelected
+                    ? isDark ? 'rgba(255, 107, 43, 0.2)' : '#FFF3ED'
+                    : colors.cardBg,
+                  borderColor: isSelected ? colors.primary : colors.borderHairline,
+                  shadowOpacity: isDark ? 0.35 : 0.08,
                 },
               ]}
               onPress={() => {
@@ -75,45 +94,41 @@ export default function CategoryRow({
                 }
                 onSelectCategory(cat);
               }}
-              activeOpacity={0.8}
+              activeOpacity={0.75}
               accessibilityRole="button"
-              accessibilityLabel={`${cat.name}, ${productCount} items available`}
+              accessibilityLabel={`${cat.name} category`}
             >
-              <IconComp
-                size={14}
-                color={isSelected ? '#FFFFFF' : colors.textPrimary}
-                weight={isSelected ? 'regular' : 'light'}
-              />
-              <Text
+              <View
                 style={[
-                  styles.chipText,
-                  { color: isSelected ? '#FFFFFF' : colors.textPrimary },
+                  styles.iconContainer,
+                  {
+                    backgroundColor: isSelected
+                      ? colors.primary
+                      : isDark
+                      ? '#222624'
+                      : '#F2EFEB',
+                  },
                 ]}
               >
-                {cat.name}
+                <IconComp
+                  size={22}
+                  color={isSelected ? '#FFFFFF' : isDark ? '#E5E7EB' : colors.textPrimary}
+                  weight={isSelected ? 'bold' : 'regular'}
+                />
+              </View>
+
+              <Text
+                style={[
+                  styles.cardTitle,
+                  {
+                    color: isSelected ? colors.primary : colors.textPrimary,
+                    fontWeight: isSelected ? '700' : '600',
+                  },
+                ]}
+                numberOfLines={1}
+              >
+                {shortTitle}
               </Text>
-              {productCount > 0 && (
-                <View
-                  style={[
-                    styles.countBadge,
-                    {
-                      backgroundColor: isSelected
-                        ? 'rgba(255, 255, 255, 0.25)'
-                        : colors.surfaceSubtle,
-                      borderColor: isSelected ? 'transparent' : colors.borderHairline,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.countText,
-                      { color: isSelected ? '#FFFFFF' : colors.textMuted },
-                    ]}
-                  >
-                    {productCount}
-                  </Text>
-                </View>
-              )}
             </TouchableOpacity>
           );
         })}
@@ -124,57 +139,71 @@ export default function CategoryRow({
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: spacing.md,
+    marginVertical: spacing.md,
   },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-end',
     paddingHorizontal: spacing.lg,
-    marginBottom: spacing.xs + 2,
+    marginBottom: spacing.sm,
+  },
+  sectionTitle: {
+    fontFamily: typography.fontFamilies.serif,
+    fontSize: 18,
+    fontWeight: '700',
+    letterSpacing: -0.3,
   },
   sectionMono: {
     fontFamily: typography.fontFamilies.mono,
     fontSize: 9,
-    fontWeight: '700',
+    fontWeight: '600',
     letterSpacing: 0.5,
+    marginTop: 2,
   },
-  benchTag: {
-    fontFamily: typography.fontFamilies.mono,
-    fontSize: 8,
-    letterSpacing: 0.3,
+  seeAllBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    paddingBottom: 2,
+  },
+  seeAllText: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  seeAllChevron: {
+    fontSize: 16,
+    fontWeight: '700',
+    lineHeight: 16,
   },
   scrollContent: {
     paddingHorizontal: spacing.lg,
-    gap: 8,
+    gap: 12,
+    paddingVertical: 4,
   },
-  chip: {
-    flexDirection: 'row',
+  squircleCard: {
+    width: 82,
+    height: 94,
+    borderRadius: 20,
+    borderWidth: 1,
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: radius.md,
-    borderWidth: 1,
+    justifyContent: 'center',
+    padding: 8,
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 4,
-    elevation: 2,
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 10,
+    elevation: 3,
   },
-  chipText: {
-    fontFamily: typography.fontFamilies.sans,
+  iconContainer: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 6,
+  },
+  cardTitle: {
     fontSize: 11,
-    fontWeight: '600',
-  },
-  countBadge: {
-    paddingHorizontal: 5,
-    paddingVertical: 1,
-    borderRadius: 999,
-    borderWidth: 1,
-  },
-  countText: {
-    fontFamily: typography.fontFamilies.mono,
-    fontSize: 8,
-    fontWeight: '700',
+    textAlign: 'center',
   },
 });

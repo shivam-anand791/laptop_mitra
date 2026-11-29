@@ -27,6 +27,7 @@ import CorporateQuoteModal from '../../components/CorporateQuoteModal';
 import QualityProcessModal from '../../components/QualityProcessModal';
 import HomeHeader from '../../components/home/HomeHeader';
 import LiveTickerBar from '../../components/home/LiveTickerBar';
+import HeroBannerCarousel from '../../components/home/HeroBannerCarousel';
 import DealOfDayCard from '../../components/home/DealOfDayCard';
 import CategoryRow from '../../components/home/CategoryRow';
 import BenchTrustStrip from '../../components/home/BenchTrustStrip';
@@ -238,13 +239,24 @@ export default function HomeScreen() {
         }
         showsVerticalScrollIndicator={false}
       >
-        {/* 3. Deal of the Day (Countdown + Certified Bench Unit) */}
+        {/* 3. Hero Spotlight Banner Carousel */}
+        <HeroBannerCarousel
+          onExplorePress={(prodId) => {
+            if (prodId) {
+              navigateToProduct(prodId);
+            } else {
+              navigation.navigate('MainTabs', { screen: 'Store' } as any);
+            }
+          }}
+        />
+
+        {/* 4. Deal of the Day (Countdown + Certified Bench Unit) */}
         <DealOfDayCard
           timeLeft={dealTimeLeft}
           onPress={() => navigateToProduct(featuredProducts[0]?.id || 'prod-macbook-air')}
         />
 
-        {/* 4. Category Row */}
+        {/* 5. Category Row */}
         <CategoryRow
           categories={categories}
           onSelectCategory={(cat) => {
@@ -253,6 +265,7 @@ export default function HomeScreen() {
               params: { categoryId: cat.id, categoryName: cat.name },
             } as any);
           }}
+          onSeeAllPress={() => navigation.navigate('MainTabs', { screen: 'Store' } as any)}
         />
 
         {/* 5. Section: Certified Bench Favorites */}

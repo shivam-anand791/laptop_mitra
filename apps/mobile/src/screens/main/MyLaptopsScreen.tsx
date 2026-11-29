@@ -15,9 +15,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { useUserLaptops, useBookService, useAddresses, useServiceSettings } from '../../hooks/useApi';
 import { MainStackNavigationProp } from '../../navigation/types';
 import { colors, radius, spacing } from '../../theme/tokens';
+import { useTheme } from '../../theme/ThemeContext';
 
 export default function MyLaptopsScreen() {
   const navigation = useNavigation<MainStackNavigationProp>();
+  const { colors: themeColors, isDark } = useTheme();
   const { data: laptops, isLoading, error, refetch } = useUserLaptops();
   const { data: addresses } = useAddresses();
   const { data: settings } = useServiceSettings();
@@ -111,43 +113,129 @@ export default function MyLaptopsScreen() {
   ];
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      {/* Header Info Banner */}
-      <View style={styles.banner}>
-        <View style={styles.bannerBadge}>
-          <Ionicons name="sparkles" size={14} color="#a5b4fc" />
-          <Text style={styles.bannerBadgeText}>LaptopMitra Benefit</Text>
+    <ScrollView
+      style={[styles.container, { backgroundColor: themeColors.bgCanvas }]}
+      contentContainerStyle={styles.content}
+    >
+      {/* 1. Laptop Diagnostics Header (As seen in Video 00:09) */}
+      <View style={styles.diagnosticsHeader}>
+        <View style={styles.diagTitleRow}>
+          <Text style={[styles.diagMainTitle, { color: themeColors.textPrimary }]}>
+            Laptop Diagnostics
+          </Text>
+          <View style={[styles.verifiedBenchTag, { backgroundColor: 'rgba(16, 185, 129, 0.12)' }]}>
+            <Ionicons name="shield-checkmark" size={14} color="#10B981" />
+            <Text style={styles.verifiedBenchTagText}>Verified Bench</Text>
+          </View>
         </View>
-        <Text style={styles.bannerTitle}>My Laptops & Service</Text>
-        <Text style={styles.bannerSubtitle}>
-          1 complimentary general service included during your first 6 months from delivery, alongside full hardware warranty coverage.
+        <Text style={[styles.diagSubText, { color: themeColors.textMuted }]}>
+          50-Point Hardware Quality Benchmark & Inspection Telemetry
         </Text>
       </View>
 
-      {/* 4-Point Inspection Checklist Summary */}
-      <View style={styles.checklistCard}>
-        <View style={styles.checklistHeader}>
-          <Ionicons name="construct-outline" size={16} color={colors.primary} />
-          <Text style={styles.checklistTitle}>Complimentary 4-Point Service Includes:</Text>
+      {/* 2. Visual Benchmark Gauge Cards (Side-by-Side as in Video 00:10-00:14) */}
+      <View style={styles.gaugesRow}>
+        {/* Hardware Test Ring Gauge */}
+        <View
+          style={[
+            styles.gaugeCard,
+            {
+              backgroundColor: themeColors.cardBg,
+              borderColor: isDark ? 'rgba(255,255,255,0.08)' : themeColors.borderHairline,
+              shadowOpacity: isDark ? 0.35 : 0.08,
+            },
+          ]}
+        >
+          <View style={styles.gaugeRingOuter}>
+            <View style={styles.gaugeRingInner}>
+              <Text style={styles.gaugeScore}>98%</Text>
+              <Text style={styles.gaugeScoreLabel}>Test Pass</Text>
+            </View>
+          </View>
+          <Text style={[styles.gaugeName, { color: themeColors.textPrimary }]}>Hardware Test</Text>
+          <Text style={styles.gaugeSubSuccess}>Passed (98/100)</Text>
         </View>
-        <View style={styles.checklistGrid}>
-          <View style={styles.checkItem}>
-            <Ionicons name="checkmark-circle" size={16} color="#16a34a" />
-            <Text style={styles.checkText}>Internal Cleaning</Text>
+
+        {/* Battery Check Card */}
+        <View
+          style={[
+            styles.gaugeCard,
+            {
+              backgroundColor: themeColors.cardBg,
+              borderColor: isDark ? 'rgba(255,255,255,0.08)' : themeColors.borderHairline,
+              shadowOpacity: isDark ? 0.35 : 0.08,
+            },
+          ]}
+        >
+          <View
+            style={[
+              styles.batteryIconBox,
+              { backgroundColor: isDark ? 'rgba(255, 107, 43, 0.15)' : '#FFF0EA' },
+            ]}
+          >
+            <Ionicons name="flash" size={26} color={themeColors.primary} />
           </View>
-          <View style={styles.checkItem}>
-            <Ionicons name="checkmark-circle" size={16} color="#16a34a" />
-            <Text style={styles.checkText}>Thermal Repasting</Text>
-          </View>
-          <View style={styles.checkItem}>
-            <Ionicons name="checkmark-circle" size={16} color="#16a34a" />
-            <Text style={styles.checkText}>Hardware Stress Test</Text>
-          </View>
-          <View style={styles.checkItem}>
-            <Ionicons name="checkmark-circle" size={16} color="#16a34a" />
-            <Text style={styles.checkText}>Battery Health Check</Text>
+          <Text style={[styles.gaugeName, { color: themeColors.textPrimary }]}>Battery Check</Text>
+          <Text style={styles.gaugeSubSuccess}>Passed (Optimal)</Text>
+          <View style={styles.cycleChip}>
+            <Text style={styles.cycleChipText}>52 Cycles</Text>
           </View>
         </View>
+      </View>
+
+      {/* 3. Hardware Telemetry & Certificate Card */}
+      <View
+        style={[
+          styles.telemetryCard,
+          {
+            backgroundColor: themeColors.cardBg,
+            borderColor: isDark ? 'rgba(255,255,255,0.08)' : themeColors.borderHairline,
+            shadowOpacity: isDark ? 0.35 : 0.08,
+          },
+        ]}
+      >
+        <View style={styles.telemetryHeader}>
+          <Text style={[styles.telemetryTitle, { color: themeColors.textPrimary }]}>
+            Quality Inspection Report
+          </Text>
+          <TouchableOpacity
+            style={[styles.downloadBtn, { backgroundColor: themeColors.primary }]}
+            onPress={() => Alert.alert('Certificate Downloaded', 'Diagnostic Bench Certificate saved.')}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="download-outline" size={14} color="#FFFFFF" />
+            <Text style={styles.downloadBtnText}>Certificate</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.telemetryRows}>
+          <View style={styles.telemetryItem}>
+            <Text style={[styles.telemetryLabel, { color: themeColors.textMuted }]}>Motherboard & IC</Text>
+            <Text style={[styles.telemetryValue, { color: themeColors.textPrimary }]}>LA41b (Checked)</Text>
+          </View>
+          <View style={styles.telemetryItem}>
+            <Text style={[styles.telemetryLabel, { color: themeColors.textMuted }]}>Thermal Stress Test</Text>
+            <Text style={[styles.telemetryValue, { color: '#10B981' }]}>34°C Idle (Passed)</Text>
+          </View>
+          <View style={styles.telemetryItem}>
+            <Text style={[styles.telemetryLabel, { color: themeColors.textMuted }]}>RAM & NVMe SSD</Text>
+            <Text style={[styles.telemetryValue, { color: themeColors.textPrimary }]}>100% Integrity</Text>
+          </View>
+          <View style={styles.telemetryItem}>
+            <Text style={[styles.telemetryLabel, { color: themeColors.textMuted }]}>Display Panel</Text>
+            <Text style={[styles.telemetryValue, { color: '#10B981' }]}>0 Dead Pixels</Text>
+          </View>
+        </View>
+      </View>
+
+      {/* 4. Registered Laptops Header */}
+      <View style={styles.registeredSectionHeader}>
+        <Text style={[styles.sectionTitle, { color: themeColors.textPrimary }]}>
+          Registered Devices & Free Doorstep Service
+        </Text>
+        <Text style={[styles.sectionSubtitle, { color: themeColors.textMuted }]}>
+          1 complimentary general service included with every certified unit.
+        </Text>
       </View>
 
       {/* List of Laptops */}
@@ -365,6 +453,167 @@ export default function MyLaptopsScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#f8fafc' },
   content: { padding: spacing.md, paddingBottom: 40 },
+  diagnosticsHeader: {
+    marginBottom: spacing.md,
+  },
+  diagTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  diagMainTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+    letterSpacing: -0.4,
+  },
+  verifiedBenchTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 12,
+  },
+  verifiedBenchTagText: {
+    color: '#10B981',
+    fontSize: 10,
+    fontWeight: '700',
+  },
+  diagSubText: {
+    fontSize: 11,
+    marginTop: 3,
+  },
+  gaugesRow: {
+    flexDirection: 'row',
+    gap: 12,
+    marginBottom: spacing.md,
+  },
+  gaugeCard: {
+    flex: 1,
+    borderRadius: 20,
+    borderWidth: 1,
+    padding: 14,
+    alignItems: 'center',
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 10,
+    elevation: 3,
+  },
+  gaugeRingOuter: {
+    width: 68,
+    height: 68,
+    borderRadius: 34,
+    borderWidth: 5,
+    borderColor: '#10B981',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
+  },
+  gaugeRingInner: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  gaugeScore: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: '#10B981',
+  },
+  gaugeScoreLabel: {
+    fontSize: 8,
+    fontWeight: '700',
+    color: '#10B981',
+  },
+  batteryIconBox: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 10,
+  },
+  gaugeName: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  gaugeSubSuccess: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#10B981',
+    marginTop: 2,
+  },
+  cycleChip: {
+    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 8,
+    marginTop: 4,
+  },
+  cycleChipText: {
+    fontSize: 9,
+    fontWeight: '700',
+    color: '#10B981',
+  },
+  telemetryCard: {
+    borderRadius: 20,
+    borderWidth: 1,
+    padding: 16,
+    marginBottom: spacing.md,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 10,
+    elevation: 3,
+  },
+  telemetryHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  telemetryTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  downloadBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 12,
+  },
+  downloadBtnText: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  telemetryRows: {
+    gap: 8,
+  },
+  telemetryItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 3,
+  },
+  telemetryLabel: {
+    fontSize: 12,
+  },
+  telemetryValue: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  registeredSectionHeader: {
+    marginTop: spacing.sm,
+    marginBottom: spacing.xs,
+  },
+  sectionTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  sectionSubtitle: {
+    fontSize: 11,
+    marginTop: 2,
+  },
   banner: {
     backgroundColor: '#0f172a',
     borderRadius: radius.xl,

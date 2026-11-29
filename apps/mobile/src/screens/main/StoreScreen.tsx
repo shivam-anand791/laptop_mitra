@@ -116,7 +116,7 @@ export default function StoreScreen() {
   const navigation = useNavigation<MainStackNavigationProp>();
   const route = useRoute<StoreRouteProp>();
   const insets = useSafeAreaInsets();
-  const { colors: themeColors } = useTheme();
+  const { colors: themeColors, isDark } = useTheme();
   const { isAuthenticated } = useAuth();
   const addToCart = useAddToCart();
   const { retryCartSync } = useCartSyncState();
@@ -378,12 +378,21 @@ export default function StoreScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: Math.max(insets.top, 12), backgroundColor: themeColors.bgCanvas }]}>
-      {/* Search & Actions Bar */}
+      {/* Search Bar */}
       <View style={styles.searchContainer}>
-        <View style={styles.searchBar}>
-          <MagnifyingGlass size={16} color={colors.textMuted} weight="regular" />
+        <View
+          style={[
+            styles.searchBar,
+            {
+              backgroundColor: isDark ? '#1A1D1C' : '#FFFFFF',
+              borderColor: colors.borderHairline,
+              shadowOpacity: isDark ? 0.35 : 0.06,
+            },
+          ]}
+        >
+          <MagnifyingGlass size={18} color={colors.textMuted} weight="regular" />
           <TextInput
-            style={styles.searchInput}
+            style={[styles.searchInput, { color: colors.textPrimary }]}
             placeholder="Search models, specs, budget..."
             placeholderTextColor={colors.textMuted}
             value={searchQuery}
@@ -402,58 +411,125 @@ export default function StoreScreen() {
               }}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
-              <XCircle size={16} color={colors.textMuted} weight="fill" />
+              <XCircle size={18} color={colors.textMuted} weight="fill" />
             </TouchableOpacity>
           )}
+          <TouchableOpacity
+            style={[styles.searchActionBtn, { backgroundColor: colors.primary }]}
+            onPress={handleSearch}
+            activeOpacity={0.8}
+          >
+            <MagnifyingGlass size={16} color="#FFFFFF" weight="bold" />
+          </TouchableOpacity>
         </View>
+      </View>
+
+      {/* Tactile Filter Pills Row (Sort, Filters, Brands, View Mode) */}
+      <View style={styles.filterPillsRow}>
+        {/* Sort Pill */}
+        <TouchableOpacity
+          style={[
+            styles.tactileFilterPill,
+            {
+              backgroundColor: showSortPicker ? colors.primary : isDark ? '#1A1D1C' : '#FFFFFF',
+              borderColor: showSortPicker ? colors.primary : colors.borderHairline,
+            },
+          ]}
+          onPress={() => setShowSortPicker(!showSortPicker)}
+          activeOpacity={0.8}
+        >
+          <ArrowsDownUp
+            size={14}
+            color={showSortPicker ? '#FFFFFF' : colors.textPrimary}
+            weight="bold"
+          />
+          <Text
+            style={[
+              styles.tactileFilterText,
+              { color: showSortPicker ? '#FFFFFF' : colors.textPrimary },
+            ]}
+          >
+            Sort ▾
+          </Text>
+        </TouchableOpacity>
+
+        {/* Filters Pill */}
+        <TouchableOpacity
+          style={[
+            styles.tactileFilterPill,
+            {
+              backgroundColor: activeFilterCount > 0 ? colors.primary : isDark ? '#1A1D1C' : '#FFFFFF',
+              borderColor: activeFilterCount > 0 ? colors.primary : colors.borderHairline,
+            },
+          ]}
+          onPress={() => setShowFilterModal(true)}
+          activeOpacity={0.8}
+        >
+          <Faders
+            size={14}
+            color={activeFilterCount > 0 ? '#FFFFFF' : colors.textPrimary}
+            weight="bold"
+          />
+          <Text
+            style={[
+              styles.tactileFilterText,
+              { color: activeFilterCount > 0 ? '#FFFFFF' : colors.textPrimary },
+            ]}
+          >
+            Filters ▾
+          </Text>
+          {activeFilterCount > 0 && (
+            <View style={styles.pillCountDot}>
+              <Text style={styles.pillCountText}>{activeFilterCount}</Text>
+            </View>
+          )}
+        </TouchableOpacity>
+
+        {/* Brands Pill */}
+        <TouchableOpacity
+          style={[
+            styles.tactileFilterPill,
+            {
+              backgroundColor: filters.brand ? colors.primary : isDark ? '#1A1D1C' : '#FFFFFF',
+              borderColor: filters.brand ? colors.primary : colors.borderHairline,
+            },
+          ]}
+          onPress={() => setShowFilterModal(true)}
+          activeOpacity={0.8}
+        >
+          <Laptop
+            size={14}
+            color={filters.brand ? '#FFFFFF' : colors.textPrimary}
+            weight="regular"
+          />
+          <Text
+            style={[
+              styles.tactileFilterText,
+              { color: filters.brand ? '#FFFFFF' : colors.textPrimary },
+            ]}
+          >
+            {filters.brand ? filters.brand.toUpperCase() : 'Brands ▾'}
+          </Text>
+        </TouchableOpacity>
 
         {/* View Mode Toggle (Grid vs List) */}
         <TouchableOpacity
-          style={styles.actionButton}
+          style={[
+            styles.viewModeBtn,
+            {
+              backgroundColor: isDark ? '#1A1D1C' : '#FFFFFF',
+              borderColor: colors.borderHairline,
+            },
+          ]}
           onPress={() => setViewMode(viewMode === 'grid' ? 'list' : 'grid')}
           activeOpacity={0.8}
           accessibilityRole="button"
           accessibilityLabel={`Switch to ${viewMode === 'grid' ? 'list' : 'grid'} view`}
         >
           {viewMode === 'grid' ? (
-            <ListDashes size={18} color={colors.textPrimary} weight="light" />
+            <ListDashes size={18} color={colors.textPrimary} weight="bold" />
           ) : (
-            <SquaresFour size={18} color={colors.textPrimary} weight="light" />
-          )}
-        </TouchableOpacity>
-
-        {/* Sort Trigger */}
-        <TouchableOpacity
-          style={[styles.actionButton, showSortPicker && styles.actionButtonActive]}
-          onPress={() => setShowSortPicker(!showSortPicker)}
-          activeOpacity={0.8}
-          accessibilityRole="button"
-          accessibilityLabel="Sort inventory"
-        >
-          <ArrowsDownUp
-            size={18}
-            color={showSortPicker ? colors.accentDefault : colors.textPrimary}
-            weight="light"
-          />
-        </TouchableOpacity>
-
-        {/* Filter Trigger */}
-        <TouchableOpacity
-          style={[styles.actionButton, activeFilterCount > 0 && styles.actionButtonActive]}
-          onPress={() => setShowFilterModal(true)}
-          activeOpacity={0.8}
-          accessibilityRole="button"
-          accessibilityLabel={`Filters (${activeFilterCount} active)`}
-        >
-          <Faders
-            size={18}
-            color={activeFilterCount > 0 ? colors.accentDefault : colors.textPrimary}
-            weight="light"
-          />
-          {activeFilterCount > 0 && (
-            <View style={styles.filterBadge}>
-              <Text style={styles.filterBadgeText}>{activeFilterCount}</Text>
-            </View>
+            <SquaresFour size={18} color={colors.textPrimary} weight="bold" />
           )}
         </TouchableOpacity>
       </View>
@@ -608,32 +684,83 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bgCanvas,
   },
   searchContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-    gap: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderDefault,
-    backgroundColor: colors.bgCanvas,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.xs,
   },
   searchBar: {
-    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.cardBg,
-    borderRadius: radius.xs,
+    borderRadius: 24,
     borderWidth: 1,
-    borderColor: colors.borderDefault,
-    paddingHorizontal: 10,
-    height: 42,
+    paddingLeft: 12,
+    paddingRight: 5,
+    height: 48,
     gap: 8,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 8,
+    elevation: 2,
   },
   searchInput: {
     flex: 1,
     fontFamily: typography.fontFamilies.sans,
+    fontSize: 13,
+  },
+  searchActionBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  filterPillsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.xs,
+    gap: 8,
+  },
+  tactileFilterPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    height: 36,
+    paddingHorizontal: 12,
+    borderRadius: 18,
+    borderWidth: 1,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 4,
+    shadowOpacity: 0.05,
+    elevation: 1,
+  },
+  tactileFilterText: {
     fontSize: 12,
-    color: colors.textPrimary,
+    fontWeight: '700',
+  },
+  pillCountDot: {
+    backgroundColor: '#FFFFFF',
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 2,
+  },
+  pillCountText: {
+    color: colors.primary,
+    fontSize: 9,
+    fontWeight: '800',
+  },
+  viewModeBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 'auto',
   },
   actionButton: {
     width: 42,

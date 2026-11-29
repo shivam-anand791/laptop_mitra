@@ -39,7 +39,6 @@ import {
   Palette,
   CaretRight,
   DeviceMobile,
-  CheckCircle,
   Sun,
   Moon,
   Desktop,
@@ -351,25 +350,56 @@ export default function AccountScreen() {
         </View>
       )}
 
-      {/* Profile Summary Card */}
+      {/* Profile Summary Card (Styled as Video 00:08) */}
       {(isAuthenticated || isGuest) && (
-        <View style={styles.profileCard}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{profile?.name?.charAt(0)?.toUpperCase() || 'U'}</Text>
+        <View
+          style={[
+            styles.profileCard,
+            {
+              backgroundColor: themeColors.cardBg,
+              borderColor: themeColors.borderHairline,
+              shadowOpacity: isDark ? 0.35 : 0.08,
+            },
+          ]}
+        >
+          <View
+            style={[
+              styles.avatar,
+              {
+                backgroundColor: isDark ? '#232725' : '#F2EFEB',
+                borderColor: themeColors.borderHairline,
+              },
+            ]}
+          >
+            <User size={28} color={themeColors.primary} weight="regular" />
           </View>
           <View style={styles.profileInfo}>
             <View style={styles.profileNameRow}>
-              <Text style={styles.profileName}>{profile?.name || (isGuest ? 'Guest Shopper' : 'Citizen')}</Text>
-              <CheckCircle size={15} color={colors.verifiedDefault} weight="fill" />
-            </View>
-            <Text style={styles.profileEmail}>{profile?.email || (isGuest ? 'Temporary guest session' : '')}</Text>
-            {profile?.phone ? <Text style={styles.profilePhone}>{profile.phone}</Text> : null}
-            <View style={styles.tierPill}>
-              <Text style={styles.tierPillText}>
-                {profile?.referralTier ? `AFFILIATE: ${profile.referralTier.toUpperCase()}` : 'BENCH VERIFIED PASS'}
+              <Text style={[styles.profileName, { color: themeColors.textPrimary }]}>
+                {profile?.name || (isGuest ? 'Guest Shopper' : 'User Account')}
               </Text>
             </View>
+            <View style={[styles.premiumBadge, { backgroundColor: themeColors.primary }]}>
+              <Text style={styles.premiumBadgeStar}>★</Text>
+              <Text style={styles.premiumBadgeText}>
+                {profile?.referralTier ? `Mitra Affiliate • ${profile.referralTier.toUpperCase()}` : 'Premium Member'}
+              </Text>
+            </View>
+            {profile?.email ? (
+              <Text style={[styles.profileEmail, { color: themeColors.textMuted }]}>
+                {profile.email}
+              </Text>
+            ) : null}
           </View>
+
+          <TouchableOpacity
+            style={styles.profileSeeAllBtn}
+            onPress={() => (navigation as any).navigate('Profile')}
+            activeOpacity={0.7}
+          >
+            <Text style={[styles.profileSeeAllText, { color: themeColors.accentDefault }]}>See All</Text>
+            <Text style={[styles.profileSeeAllChevron, { color: themeColors.accentDefault }]}>›</Text>
+          </TouchableOpacity>
         </View>
       )}
 
@@ -468,32 +498,27 @@ export default function AccountScreen() {
       {/* Menu Sections */}
       {menuSections.map((section) => (
         <View key={section.title} style={styles.menuSection}>
-          <Text style={[styles.sectionTitle, { color: themeColors.textMuted }]}>
+          <Text style={[styles.sectionTitle, { color: themeColors.accentDefault }]}>
             {section.title}
           </Text>
-          <View
-            style={[
-              styles.menuCard,
-              {
-                backgroundColor: themeColors.cardBg,
-                borderColor: themeColors.borderDefault,
-                shadowOpacity: isDark ? 0.35 : 0.05,
-              },
-            ]}
-          >
-            {section.items.map((item, index) => {
+          <View style={styles.menuCardsList}>
+            {section.items.map((item) => {
               const IconComp = item.icon;
               return (
                 <TouchableOpacity
                   key={item.label}
                   style={[
-                    styles.menuRow,
-                    index < section.items.length - 1 && [
-                      styles.menuRowBorder,
-                      { borderBottomColor: themeColors.borderHairline },
-                    ],
+                    styles.tactileMenuCard,
+                    {
+                      backgroundColor: themeColors.cardBg,
+                      borderColor: isDark ? 'rgba(255,255,255,0.08)' : themeColors.borderHairline,
+                      shadowOpacity: isDark ? 0.35 : 0.06,
+                    },
                   ]}
                   onPress={() => {
+                    try {
+                      void Haptics.selectionAsync();
+                    } catch {}
                     if ('onPress' in item && typeof item.onPress === 'function') {
                       item.onPress();
                     } else if ('route' in item && item.route) {
@@ -522,21 +547,31 @@ export default function AccountScreen() {
                       (navigation as any).navigate(item.route);
                     }
                   }}
-                  activeOpacity={0.7}
+                  activeOpacity={0.75}
                 >
                   <View
                     style={[
                       styles.menuIconBox,
                       {
-                        backgroundColor: themeColors.surfaceSubtle,
-                        borderColor: themeColors.borderHairline,
+                        backgroundColor: isDark ? 'rgba(255, 107, 43, 0.15)' : '#FFF3ED',
                       },
                     ]}
                   >
-                    <IconComp size={16} color={themeColors.textPrimary} weight="regular" />
+                    <IconComp size={18} color={themeColors.primary} weight="regular" />
                   </View>
-                  <Text style={[styles.menuLabel, { color: themeColors.textPrimary }]}>{item.label}</Text>
-                  <CaretRight size={14} color={themeColors.textMuted} weight="bold" />
+                  <Text style={[styles.menuLabel, { color: themeColors.textPrimary }]} numberOfLines={1}>
+                    {item.label}
+                  </Text>
+                  <View
+                    style={[
+                      styles.chevronCircle,
+                      {
+                        backgroundColor: isDark ? '#232725' : '#F6F5F2',
+                      },
+                    ]}
+                  >
+                    <CaretRight size={13} color={themeColors.textMuted} weight="bold" />
+                  </View>
                 </TouchableOpacity>
               );
             })}
@@ -835,33 +870,35 @@ const styles = StyleSheet.create({
   },
   profileCard: {
     backgroundColor: colors.cardBg,
-    borderRadius: radii.sm,
+    borderRadius: 22,
     borderWidth: 1,
     borderColor: colors.borderHairline,
     padding: 16,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 12,
+    elevation: 3,
   },
   avatar: {
-    width: 52,
-    height: 52,
-    borderRadius: radii.xs,
-    backgroundColor: colors.pageBg,
+    width: 58,
+    height: 58,
+    borderRadius: 29,
     borderWidth: 1,
-    borderColor: colors.borderHairline,
     justifyContent: 'center',
     alignItems: 'center',
   },
   avatarText: {
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: '800',
     color: colors.textPrimary,
   },
   profileInfo: {
     flex: 1,
-    gap: 2,
+    gap: 3,
   },
   profileNameRow: {
     flexDirection: 'row',
@@ -872,34 +909,72 @@ const styles = StyleSheet.create({
     fontFamily: typography.fontFamilies.sans,
     fontSize: 16,
     fontWeight: '800',
-    color: colors.textPrimary,
   },
   profileEmail: {
     fontFamily: typography.fontFamilies.mono,
     fontSize: 11,
-    color: colors.textSecondary,
+    marginTop: 2,
   },
-  profilePhone: {
-    fontFamily: typography.fontFamilies.mono,
-    fontSize: 11,
-    color: colors.textMuted,
-  },
-  tierPill: {
+  premiumBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
     alignSelf: 'flex-start',
-    backgroundColor: colors.pageBg,
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 12,
+    marginTop: 2,
+  },
+  premiumBadgeStar: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: '800',
+  },
+  premiumBadgeText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: '700',
+  },
+  profileSeeAllBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    paddingVertical: 4,
     paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 2,
-    borderWidth: 1,
-    borderColor: colors.borderHairline,
+  },
+  profileSeeAllText: {
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  profileSeeAllChevron: {
+    fontSize: 16,
+    fontWeight: '700',
+    lineHeight: 16,
+  },
+  menuCardsList: {
+    gap: 10,
     marginTop: 4,
   },
-  tierPillText: {
-    fontFamily: typography.fontFamilies.mono,
-    fontSize: 9,
-    fontWeight: '700',
-    color: colors.accentDefault,
-    letterSpacing: 0.5,
+  tactileMenuCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 18,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    minHeight: 58,
+    gap: 12,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  chevronCircle: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   menuSection: {
     gap: 6,

@@ -1,7 +1,7 @@
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { MagnifyingGlass, Bell, Sun, Moon } from 'phosphor-react-native';
 import * as Haptics from 'expo-haptics';
-import { radius, spacing, typography } from '../../theme/tokens';
+import { spacing, typography } from '../../theme/tokens';
 import { useTheme } from '../../theme/ThemeContext';
 
 interface HomeHeaderProps {
@@ -84,7 +84,8 @@ export default function HomeHeader({
               accessibilityLabel="Notifications"
               activeOpacity={0.7}
             >
-              <Bell size={18} color={colors.textPrimary} weight="light" />
+              <Bell size={18} color={colors.textPrimary} weight="regular" />
+              <View style={[styles.notificationDot, { backgroundColor: colors.primary }]} />
             </TouchableOpacity>
           )}
         </View>
@@ -104,20 +105,19 @@ export default function HomeHeader({
         accessibilityRole="button"
         accessibilityLabel="Search certified laptops, brands, and models"
       >
-        <MagnifyingGlass size={16} color={colors.accentDefault} weight="regular" />
+        <MagnifyingGlass size={18} color={colors.textMuted} weight="regular" />
         <Text style={[styles.searchPlaceholder, { color: colors.textMuted }]}>
-          Search inventory (e.g. MacBook Air M1, ThinkPad T14)...
+          Search laptops, brands, specs...
         </Text>
         <View
           style={[
-            styles.searchKbd,
+            styles.searchCircleBtn,
             {
-              backgroundColor: colors.bgCanvas,
-              borderColor: colors.borderHairline,
+              backgroundColor: colors.primary,
             },
           ]}
         >
-          <Text style={[styles.searchKbdText, { color: colors.textMuted }]}>SCAN</Text>
+          <MagnifyingGlass size={16} color="#FFFFFF" weight="bold" />
         </View>
       </TouchableOpacity>
     </View>
@@ -157,37 +157,47 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   iconBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: radius.md,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     borderWidth: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    position: 'relative',
+  },
+  notificationDot: {
+    position: 'absolute',
+    top: 6,
+    right: 7,
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
   },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderRadius: radius.md,
-    paddingHorizontal: 12,
-    height: 44,
+    borderRadius: 26,
+    paddingLeft: 14,
+    paddingRight: 6,
+    height: 48,
     gap: 10,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
   },
   searchPlaceholder: {
     flex: 1,
     fontFamily: typography.fontFamilies.sans,
-    fontSize: 12,
+    fontSize: 13,
   },
-  searchKbd: {
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: radius.xs,
-    borderWidth: 1,
-  },
-  searchKbdText: {
-    fontFamily: typography.fontFamilies.mono,
-    fontSize: 8,
-    fontWeight: '700',
-    letterSpacing: 0.4,
+  searchCircleBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });

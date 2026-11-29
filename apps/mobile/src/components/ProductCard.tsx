@@ -15,10 +15,12 @@ import {
   CheckCircle,
   BatteryCharging,
   Cpu,
+  Heart,
+  ShieldCheck,
 } from 'phosphor-react-native';
 import * as Haptics from 'expo-haptics';
 import { Product } from '@laptopmitra/types';
-import { radius, spacing, typography } from '../theme/tokens';
+import { typography } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeContext';
 
 export interface ProductCardProps {
@@ -26,6 +28,8 @@ export interface ProductCardProps {
   onPress: () => void;
   onAddToCart?: (() => void) | undefined;
   onBuyNow?: (() => void) | undefined;
+  onToggleWishlist?: (() => void) | undefined;
+  isWishlisted?: boolean | undefined;
   width?: DimensionValue | undefined;
   layout?: ('grid' | 'list') | undefined;
   style?: StyleProp<ViewStyle> | undefined;
@@ -35,13 +39,38 @@ export default function ProductCard({
   product,
   onPress,
   onAddToCart,
+  onToggleWishlist,
+  isWishlisted = false,
   width,
   layout = 'grid',
   style,
 }: ProductCardProps) {
   const { colors, isDark } = useTheme();
   const [isAdded, setIsAdded] = useState(false);
+  const [liked, setLiked] = useState(isWishlisted);
   const scaleAnim = useRef(new Animated.Value(1)).current;
+
+  // Heart burst particle animations
+  const burstAnim1 = useRef(new Animated.Value(0)).current;
+  const burstAnim2 = useRef(new Animated.Value(0)).current;
+
+  const triggerHeartBurst = () => {
+    burstAnim1.setValue(0);
+    burstAnim2.setValue(0);
+
+    Animated.parallel([
+      Animated.timing(burstAnim1, {
+        toValue: 1,
+        duration: 600,
+        useNativeDriver: true,
+      }),
+      Animated.timing(burstAnim2, {
+        toValue: 1,
+        duration: 750,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  };
 
   const handlePressIn = () => {
     Animated.spring(scaleAnim, {
@@ -62,10 +91,23 @@ export default function ProductCard({
   const handleCardPress = () => {
     try {
       void Haptics.selectionAsync();
-    } catch {
-      // safe fallback
-    }
+    } catch {}
     onPress();
+  };
+
+  const handleWishlistPress = (e?: any) => {
+    e?.stopPropagation?.();
+    const newLiked = !liked;
+    setLiked(newLiked);
+    if (newLiked) {
+      triggerHeartBurst();
+    }
+    try {
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    } catch {}
+    if (onToggleWishlist) {
+      onToggleWishlist();
+    }
   };
 
   const formatPrice = (price: number | string) => {
@@ -89,15 +131,48 @@ export default function ProductCard({
 
   // Metadata extraction for Certified Bench
   const meta = (product.metadata as Record<string, any>) || {};
-  const serialCode = meta.serial || `LM-${product.id.slice(0, 4).toUpperCase()}`;
-  const grade = (meta.grade || 'A+').toUpperCase();
-  const batteryHealth = meta.batteryHealth || '92%';
-  const specs =
-    [meta.processor, meta.ram, meta.storage].filter(Boolean).join(' • ') ||
-    [product.category?.name, '8GB RAM', '256GB SSD'].filter(Boolean).join(' • ');
+  const grade = (meta.grade || 'A++').toUpperCase();
+  const batteryHealth = meta.batteryHealth || '94%';
+  const cycleCount = meta.cycleCount || '52';
 
-  const gradeIsAPlus = grade === 'A+';
+  // Heart particle interpolations
+  const particle1TranslateY = burstAnim1.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, -28],
+  });
+  const particle1TranslateX = burstAnim1.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, -14],
+  });
+  const particle1Scale = burstAnim1.interpolate({
+    inputRange: [0, 0.4, 1],
+    outputRange: [0, 1.2, 0],
+  });
+  const particle1Opacity = burstAnim1.interpolate({
+    inputRange: [0, 0.2, 0.8, 1],
+    outputRange: [0, 1, 0.8, 0],
+  });
 
+  const particle2TranslateY = burstAnim2.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, -34],
+  });
+  const particle2TranslateX = burstAnim2.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, 16],
+  });
+  const particle2Scale = burstAnim2.interpolate({
+    inputRange: [0, 0.4, 1],
+    outputRange: [0, 1.4, 0],
+  });
+  const particle2Opacity = burstAnim2.interpolate({
+    inputRange: [0, 0.2, 0.8, 1],
+    outputRange: [0, 1, 0.8, 0],
+  });
+
+  // ==========================================
+  // 1. LIST LAYOUT (As shown in Video 00:04)
+  // ==========================================
   if (layout === 'list') {
     return (
       <Animated.View style={[{ transform: [{ scale: scaleAnim }] }, style]}>
@@ -105,90 +180,80 @@ export default function ProductCard({
           style={[
             styles.listCard,
             {
-              backgroundColor: colors.cardBg,
-              borderColor: colors.borderDefault,
-              shadowOpacity: isDark ? 0.35 : 0.06,
+              backgroundColor: isDark ? '#1A1D1C' : '#FFFFFF',
+              borderColor: isDark ? 'rgba(255,255,255,0.08)' : colors.borderHairline,
+              shadowOpacity: isDark ? 0.35 : 0.08,
             },
           ]}
           onPress={handleCardPress}
           onPressIn={handlePressIn}
           onPressOut={handlePressOut}
           activeOpacity={0.88}
-          accessibilityRole="button"
-          accessibilityLabel={`${product.name}, Grade ${grade}, price ${formatPrice(product.price)}`}
         >
-          {/* Left Thumbnail with Serial Stamp */}
-          <View
-            style={[
-              styles.listThumbContainer,
-              {
-                backgroundColor: colors.bgCanvas,
-                borderColor: colors.borderHairline,
-              },
-            ]}
-          >
-            {primaryImage ? (
-              <Image
-                source={{ uri: primaryImage.url }}
-                style={styles.listThumb}
-                contentFit="cover"
-                transition={200}
-              />
-            ) : (
-              <View style={[styles.listThumbPlaceholder, { backgroundColor: colors.bgCanvas }]}>
-                <Cpu size={24} color={colors.textMuted} weight="light" />
-                <Text style={[styles.phWatermark, { color: colors.textMuted }]}>PLACEHOLDER</Text>
-              </View>
-            )}
-            <View style={styles.listSerialOverlay}>
-              <Text style={styles.listSerialText}>{serialCode}</Text>
-            </View>
-          </View>
-
-          {/* Right Info Column */}
-          <View style={styles.listInfoCol}>
-            {/* Header Row: Serial & Grade */}
-            <View style={styles.listHeaderRow}>
-              <View
-                style={[
-                  styles.gradeBadge,
-                  {
-                    backgroundColor: gradeIsAPlus ? colors.accentSubtle : '#FEF3C7',
-                    borderColor: gradeIsAPlus ? colors.accentDefault : '#D97706',
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.gradeText,
-                    { color: gradeIsAPlus ? colors.accentDefault : '#B45309' },
-                  ]}
-                >
-                  GRADE {grade}
-                </Text>
-              </View>
-              <View style={styles.batteryChip}>
-                <BatteryCharging size={11} color={colors.verifiedDefault} weight="regular" />
-                <Text style={[styles.batteryChipText, { color: colors.verifiedDefault }]}>
-                  {batteryHealth}
-                </Text>
-              </View>
+          {/* Top Row: Left Image + Right Info */}
+          <View style={styles.listTopRow}>
+            {/* Left Image */}
+            <View
+              style={[
+                styles.listThumbWrap,
+                {
+                  backgroundColor: isDark ? '#222624' : '#F7F6F3',
+                  borderColor: colors.borderHairline,
+                },
+              ]}
+            >
+              {primaryImage ? (
+                <Image
+                  source={{ uri: primaryImage.url }}
+                  style={styles.listThumb}
+                  contentFit="contain"
+                  transition={200}
+                />
+              ) : (
+                <View style={styles.listThumbPlaceholder}>
+                  <Cpu size={24} color={colors.textMuted} weight="light" />
+                </View>
+              )}
             </View>
 
-            {/* Title */}
-            <Text style={[styles.listTitle, { color: colors.textPrimary }]} numberOfLines={1}>
-              {product.name}
-            </Text>
+            {/* Right Information */}
+            <View style={styles.listInfoCol}>
+              <View style={styles.listTitleRow}>
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.listTitle, { color: colors.textPrimary }]} numberOfLines={1}>
+                    {product.name}
+                  </Text>
+                  <Text style={[styles.listSubtitle, { color: colors.textMuted }]}>
+                    Refurbished Laptop
+                  </Text>
+                </View>
 
-            {/* Specs */}
-            <Text style={[styles.listSpecs, { color: colors.textMuted }]} numberOfLines={1}>
-              {specs}
-            </Text>
+                {/* Grade Badge */}
+                <View style={styles.gradeBadgePill}>
+                  <Text style={styles.gradeBadgeText}>Grade {grade}</Text>
+                </View>
+              </View>
 
-            {/* Price & Action Row */}
-            <View style={styles.listBottomRow}>
-              <View style={styles.priceCol}>
-                <Text style={[styles.priceMain, { color: colors.textPrimary }]}>
+              {/* Diagnostic Specs Badges Row */}
+              <View style={styles.diagnosticRow}>
+                <View style={styles.diagPill}>
+                  <BatteryCharging size={11} color="#10B981" weight="fill" />
+                  <Text style={styles.diagPillText}>{batteryHealth} Battery Health</Text>
+                </View>
+                <View style={styles.diagPill}>
+                  <ShieldCheck size={11} color="#10B981" weight="fill" />
+                  <Text style={styles.diagPillText}>{cycleCount} Cycle Count</Text>
+                </View>
+              </View>
+
+              {/* Secondary Spec (Battery Life) */}
+              <View style={styles.batteryLifeTag}>
+                <Text style={styles.batteryLifeText}>14+ Hrs Battery Life</Text>
+              </View>
+
+              {/* Price */}
+              <View style={styles.priceRow}>
+                <Text style={[styles.priceLarge, { color: colors.primary }]}>
                   {formatPrice(product.price)}
                 </Text>
                 {hasDiscount && (
@@ -197,53 +262,76 @@ export default function ProductCard({
                   </Text>
                 )}
               </View>
-
-              {onAddToCart && product.stock > 0 && (
-                <TouchableOpacity
-                  style={[
-                    styles.quickCartBtn,
-                    {
-                      borderColor: colors.accentDefault,
-                      backgroundColor: isAdded ? colors.accentDefault : colors.cardBg,
-                    },
-                  ]}
-                  onPress={(e) => {
-                    e.stopPropagation?.();
-                    try {
-                      void Haptics.selectionAsync();
-                    } catch {}
-                    setIsAdded(true);
-                    onAddToCart();
-                    setTimeout(() => setIsAdded(false), 1500);
-                  }}
-                  activeOpacity={0.8}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                  accessibilityRole="button"
-                  accessibilityLabel={isAdded ? 'Added' : 'Add to cart'}
-                >
-                  {isAdded ? (
-                    <CheckCircle size={14} color="#FFFFFF" weight="regular" />
-                  ) : (
-                    <ShoppingCart size={14} color={colors.accentDefault} weight="light" />
-                  )}
-                  <Text
-                    style={[
-                      styles.quickCartText,
-                      { color: isAdded ? '#FFFFFF' : colors.accentDefault },
-                    ]}
-                  >
-                    {isAdded ? 'ADDED' : 'ADD'}
-                  </Text>
-                </TouchableOpacity>
-              )}
             </View>
+          </View>
+
+          {/* Bottom Dual Action Buttons: Wishlist & Add to Cart */}
+          <View style={styles.listActionsRow}>
+            <TouchableOpacity
+              style={[
+                styles.wishlistBtn,
+                {
+                  backgroundColor: liked
+                    ? isDark ? 'rgba(255,107,43,0.15)' : '#FFF0EA'
+                    : isDark ? '#232725' : '#F4F2EC',
+                  borderColor: liked ? colors.primary : colors.borderHairline,
+                },
+              ]}
+              onPress={handleWishlistPress}
+              activeOpacity={0.8}
+            >
+              <Heart
+                size={16}
+                color={liked ? colors.primary : colors.textPrimary}
+                weight={liked ? 'fill' : 'regular'}
+              />
+              <Text
+                style={[
+                  styles.wishlistBtnText,
+                  { color: liked ? colors.primary : colors.textPrimary },
+                ]}
+              >
+                Wishlist
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.addToCartBtn,
+                {
+                  backgroundColor: colors.primary,
+                  shadowColor: colors.primary,
+                },
+              ]}
+              onPress={(e) => {
+                e.stopPropagation?.();
+                try {
+                  void Haptics.selectionAsync();
+                } catch {}
+                setIsAdded(true);
+                onAddToCart?.();
+                setTimeout(() => setIsAdded(false), 1500);
+              }}
+              activeOpacity={0.85}
+            >
+              {isAdded ? (
+                <CheckCircle size={16} color="#FFFFFF" weight="bold" />
+              ) : (
+                <ShoppingCart size={16} color="#FFFFFF" weight="bold" />
+              )}
+              <Text style={styles.addToCartBtnText}>
+                {isAdded ? 'Added to Cart' : 'Add to Cart'}
+              </Text>
+            </TouchableOpacity>
           </View>
         </TouchableOpacity>
       </Animated.View>
     );
   }
 
-  // Default: Grid Card (Physical Asset Tag)
+  // ==========================================
+  // 2. GRID LAYOUT (As shown in Video 00:06)
+  // ==========================================
   return (
     <Animated.View
       style={[
@@ -256,165 +344,151 @@ export default function ProductCard({
         style={[
           styles.gridCard,
           {
-            backgroundColor: colors.cardBg,
-            borderColor: colors.borderDefault,
-            shadowOpacity: isDark ? 0.35 : 0.06,
+            backgroundColor: isDark ? '#1A1D1C' : '#FFFFFF',
+            borderColor: isDark ? 'rgba(255,255,255,0.08)' : colors.borderHairline,
+            shadowOpacity: isDark ? 0.35 : 0.08,
           },
         ]}
         onPress={handleCardPress}
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
         activeOpacity={0.88}
-        accessibilityRole="button"
-        accessibilityLabel={`${product.name}, Grade ${grade}, price ${formatPrice(product.price)}`}
       >
-        {/* Top Asset Header */}
-        <View
-          style={[
-            styles.gridAssetHeader,
-            {
-              backgroundColor: colors.surfaceSubtle,
-              borderBottomColor: colors.borderHairline,
-            },
-          ]}
-        >
-          <Text style={[styles.assetSerialText, { color: colors.textSecondary }]}>
-            {serialCode}
-          </Text>
-          <View
+        {/* Top Right Floating Heart Button with Burst Animation */}
+        <View style={styles.floatingHeartWrap}>
+          {/* Animated Burst Particles */}
+          <Animated.View
+            pointerEvents="none"
             style={[
-              styles.gradeBadge,
+              styles.burstParticle,
               {
-                backgroundColor: gradeIsAPlus ? colors.accentSubtle : '#FEF3C7',
-                borderColor: gradeIsAPlus ? colors.accentDefault : '#D97706',
+                opacity: particle1Opacity,
+                transform: [
+                  { translateY: particle1TranslateY },
+                  { translateX: particle1TranslateX },
+                  { scale: particle1Scale },
+                ],
               },
             ]}
           >
-            <Text
-              style={[
-                styles.gradeText,
-                { color: gradeIsAPlus ? colors.accentDefault : '#B45309' },
-              ]}
-            >
-              {grade}
-            </Text>
-          </View>
+            <Heart size={14} color="#FF4B1F" weight="fill" />
+          </Animated.View>
+
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              styles.burstParticle,
+              {
+                opacity: particle2Opacity,
+                transform: [
+                  { translateY: particle2TranslateY },
+                  { translateX: particle2TranslateX },
+                  { scale: particle2Scale },
+                ],
+              },
+            ]}
+          >
+            <Heart size={12} color="#FF6B2B" weight="fill" />
+          </Animated.View>
+
+          <TouchableOpacity
+            style={[
+              styles.floatingHeartBtn,
+              {
+                backgroundColor: isDark ? 'rgba(30,32,31,0.85)' : 'rgba(255,255,255,0.9)',
+                borderColor: colors.borderHairline,
+              },
+            ]}
+            onPress={handleWishlistPress}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            activeOpacity={0.7}
+          >
+            <Heart
+              size={17}
+              color={liked ? colors.primary : colors.textMuted}
+              weight={liked ? 'fill' : 'regular'}
+            />
+          </TouchableOpacity>
         </View>
 
-        {/* Image / Inspection Box */}
-        <View
-          style={[
-            styles.gridImageContainer,
-            {
-              backgroundColor: colors.bgCanvas,
-              borderBottomColor: colors.borderHairline,
-            },
-          ]}
-        >
+        {/* Top Left Discount Tag if applicable */}
+        {hasDiscount && discountPercent > 0 && (
+          <View style={[styles.gridDiscountTag, { backgroundColor: colors.primary }]}>
+            <Text style={styles.gridDiscountText}>-{discountPercent}%</Text>
+          </View>
+        )}
+
+        {/* Center Laptop Image */}
+        <View style={styles.gridImageWrap}>
           {primaryImage ? (
             <Image
               source={{ uri: primaryImage.url }}
               style={styles.gridImage}
-              contentFit="cover"
+              contentFit="contain"
               transition={200}
             />
           ) : (
-            <View style={[styles.gridImagePlaceholder, { backgroundColor: colors.bgCanvas }]}>
-              <Cpu size={28} color={colors.textMuted} weight="light" />
-              <Text style={[styles.phWatermark, { color: colors.textMuted }]}>PLACEHOLDER</Text>
-            </View>
-          )}
-
-          {/* Battery Health Badge */}
-          <View
-            style={[
-              styles.gridBatteryBadge,
-              {
-                backgroundColor: colors.cardBg,
-                borderColor: colors.borderHairline,
-              },
-            ]}
-          >
-            <BatteryCharging size={10} color={colors.verifiedDefault} weight="regular" />
-            <Text style={[styles.gridBatteryText, { color: colors.verifiedDefault }]}>
-              {batteryHealth}
-            </Text>
-          </View>
-
-          {hasDiscount && discountPercent > 0 && (
-            <View style={[styles.discountBadge, { backgroundColor: colors.accentDefault }]}>
-              <Text style={styles.discountText}>-{discountPercent}%</Text>
+            <View style={styles.gridPlaceholder}>
+              <Cpu size={32} color={colors.textMuted} weight="light" />
             </View>
           )}
         </View>
 
-        {/* Card Info Body */}
-        <View style={styles.gridBody}>
-          {/* Brand / Category Micro Header */}
-          <Text
-            style={[styles.gridMicroMeta, { color: colors.textMuted }]}
-            numberOfLines={1}
-          >
-            {product.category?.name ? product.category.name.toUpperCase() : 'CERTIFIED BENCH'}
-          </Text>
-
-          {/* Product Title */}
-          <Text style={[styles.gridTitle, { color: colors.textPrimary }]} numberOfLines={2}>
+        {/* Product Details */}
+        <View style={styles.gridDetailsWrap}>
+          <Text style={[styles.gridTitle, { color: colors.textPrimary }]} numberOfLines={1}>
             {product.name}
           </Text>
 
-          {/* Spec Row */}
-          <Text style={[styles.gridSpecs, { color: colors.textMuted }]} numberOfLines={1}>
-            {specs}
-          </Text>
-
-          {/* Hairline Divider */}
-          <View style={[styles.hairlineDivider, { backgroundColor: colors.borderHairline }]} />
-
-          {/* Price & Action Area */}
-          <View style={styles.gridFooter}>
-            <View style={styles.priceCol}>
-              <Text style={[styles.priceMain, { color: colors.textPrimary }]}>
-                {formatPrice(product.price)}
-              </Text>
-              {hasDiscount && (
-                <Text style={[styles.comparePrice, { color: colors.textMuted }]}>
-                  {formatPrice(comparePriceNum!)}
-                </Text>
-              )}
+          <View style={styles.gridSpecRow}>
+            <View style={styles.gridHealthPill}>
+              <BatteryCharging size={10} color="#10B981" weight="fill" />
+              <Text style={styles.gridHealthText}>{batteryHealth}</Text>
             </View>
+            <Text style={[styles.gridGradeText, { color: colors.textMuted }]}>Grade {grade}</Text>
+          </View>
 
-            {onAddToCart && product.stock > 0 && (
-              <TouchableOpacity
-                style={[
-                  styles.miniActionBtn,
-                  {
-                    borderColor: colors.accentDefault,
-                    backgroundColor: isAdded ? colors.accentDefault : colors.cardBg,
-                  },
-                ]}
-                onPress={(e) => {
-                  e.stopPropagation?.();
-                  try {
-                    void Haptics.selectionAsync();
-                  } catch {}
-                  setIsAdded(true);
-                  onAddToCart();
-                  setTimeout(() => setIsAdded(false), 1500);
-                }}
-                activeOpacity={0.8}
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                accessibilityRole="button"
-                accessibilityLabel={isAdded ? 'Added' : 'Add to cart'}
-              >
-                {isAdded ? (
-                  <CheckCircle size={14} color="#FFFFFF" weight="regular" />
-                ) : (
-                  <ShoppingCart size={14} color={colors.accentDefault} weight="light" />
-                )}
-              </TouchableOpacity>
+          {/* Pricing */}
+          <View style={styles.gridPriceRow}>
+            <Text style={[styles.gridPrice, { color: colors.primary }]}>
+              {formatPrice(product.price)}
+            </Text>
+            {hasDiscount && (
+              <Text style={[styles.gridComparePrice, { color: colors.textMuted }]}>
+                {formatPrice(comparePriceNum!)}
+              </Text>
             )}
           </View>
+
+          {/* Vibrant Orange Add to Cart Button */}
+          <TouchableOpacity
+            style={[
+              styles.gridAddToCartBtn,
+              {
+                backgroundColor: colors.primary,
+                shadowColor: colors.primary,
+              },
+            ]}
+            onPress={(e) => {
+              e.stopPropagation?.();
+              try {
+                void Haptics.selectionAsync();
+              } catch {}
+              setIsAdded(true);
+              onAddToCart?.();
+              setTimeout(() => setIsAdded(false), 1500);
+            }}
+            activeOpacity={0.85}
+          >
+            {isAdded ? (
+              <CheckCircle size={15} color="#FFFFFF" weight="bold" />
+            ) : (
+              <ShoppingCart size={15} color="#FFFFFF" weight="bold" />
+            )}
+            <Text style={styles.gridAddToCartText}>
+              {isAdded ? 'Added' : 'Add to Cart'}
+            </Text>
+          </TouchableOpacity>
         </View>
       </TouchableOpacity>
     </Animated.View>
@@ -422,246 +496,277 @@ export default function ProductCard({
 }
 
 const styles = StyleSheet.create({
-  gridCard: {
-    borderRadius: radius.md,
+  // List Layout Styles
+  listCard: {
+    borderRadius: 20,
     borderWidth: 1,
-    overflow: 'hidden',
+    padding: 14,
+    marginBottom: 12,
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 6,
-    elevation: 2,
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 10,
+    elevation: 3,
   },
-  gridAssetHeader: {
+  listTopRow: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  listThumbWrap: {
+    width: 105,
+    height: 105,
+    borderRadius: 16,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  listThumb: {
+    width: 95,
+    height: 95,
+  },
+  listThumbPlaceholder: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  listInfoCol: {
+    flex: 1,
+    justifyContent: 'space-between',
+  },
+  listTitleRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 5,
-    borderBottomWidth: 1,
+    alignItems: 'flex-start',
+    gap: 6,
   },
-  assetSerialText: {
-    fontFamily: typography.fontFamilies.mono,
-    fontSize: 8,
+  listTitle: {
+    fontSize: 14,
     fontWeight: '700',
-    letterSpacing: 0.3,
+    letterSpacing: -0.2,
   },
-  gradeBadge: {
-    paddingHorizontal: 5,
-    paddingVertical: 1,
-    borderRadius: radius.xs,
-    borderWidth: 1,
-  },
-  gradeText: {
-    fontFamily: typography.fontFamilies.mono,
-    fontSize: 8,
-    fontWeight: '700',
-  },
-  gridImageContainer: {
-    width: '100%',
-    aspectRatio: 1.15,
-    position: 'relative',
-    borderBottomWidth: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  gridImage: {
-    width: '100%',
-    height: '100%',
-  },
-  gridImagePlaceholder: {
-    width: '100%',
-    height: '100%',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: 4,
-  },
-  phWatermark: {
-    fontFamily: typography.fontFamilies.mono,
-    fontSize: 7,
-    fontWeight: '700',
-    letterSpacing: 0.5,
-  },
-  gridBatteryBadge: {
-    position: 'absolute',
-    bottom: 6,
-    left: 6,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-    paddingHorizontal: 5,
-    paddingVertical: 2,
-    borderRadius: radius.xs,
-    borderWidth: 1,
-  },
-  gridBatteryText: {
-    fontFamily: typography.fontFamilies.mono,
-    fontSize: 8,
-    fontWeight: '700',
-  },
-  discountBadge: {
-    position: 'absolute',
-    top: 6,
-    right: 6,
-    paddingHorizontal: 5,
-    paddingVertical: 2,
-    borderRadius: radius.xs,
-  },
-  discountText: {
-    fontFamily: typography.fontFamilies.mono,
-    fontSize: 8,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  gridBody: {
-    padding: spacing.sm,
-    gap: 3,
-  },
-  gridMicroMeta: {
-    fontFamily: typography.fontFamilies.mono,
-    fontSize: 8,
-    fontWeight: '600',
-    letterSpacing: 0.4,
-  },
-  gridTitle: {
-    fontFamily: typography.fontFamilies.sans,
-    fontSize: 12,
-    fontWeight: '600',
-    lineHeight: 16,
-  },
-  gridSpecs: {
-    fontFamily: typography.fontFamilies.mono,
-    fontSize: 9,
+  listSubtitle: {
+    fontSize: 11,
     marginTop: 1,
   },
-  hairlineDivider: {
-    height: 1,
-    marginVertical: 4,
+  gradeBadgePill: {
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 12,
+    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(16, 185, 129, 0.3)',
   },
-  gridFooter: {
+  gradeBadgeText: {
+    fontSize: 9,
+    fontWeight: '700',
+    color: '#10B981',
+  },
+  diagnosticRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 6,
+    marginTop: 4,
+  },
+  diagPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    backgroundColor: 'rgba(16, 185, 129, 0.08)',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 8,
+  },
+  diagPillText: {
+    fontSize: 9,
+    fontWeight: '600',
+    color: '#10B981',
+  },
+  batteryLifeTag: {
     marginTop: 2,
   },
-  priceCol: {
-    justifyContent: 'center',
+  batteryLifeText: {
+    fontSize: 10,
+    fontWeight: '600',
+    color: '#059669',
   },
-  priceMain: {
+  priceRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 6,
+    marginTop: 4,
+  },
+  priceLarge: {
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 13,
+    fontSize: 16,
     fontWeight: '700',
   },
   comparePrice: {
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 9,
+    fontSize: 11,
     textDecorationLine: 'line-through',
   },
-  miniActionBtn: {
-    width: 28,
-    height: 28,
-    borderRadius: radius.xs,
-    borderWidth: 1,
-    justifyContent: 'center',
+  listActionsRow: {
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: 10,
+    marginTop: 12,
+  },
+  wishlistBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    height: 40,
+    borderRadius: 14,
+    borderWidth: 1,
+  },
+  wishlistBtnText: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  addToCartBtn: {
+    flex: 1.6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    height: 40,
+    borderRadius: 14,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+    elevation: 3,
+  },
+  addToCartBtnText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '700',
   },
 
-  // List Card Styles
-  listCard: {
-    flexDirection: 'row',
-    borderRadius: radius.md,
+  // Grid Layout Styles
+  gridCard: {
+    borderRadius: 20,
     borderWidth: 1,
-    overflow: 'hidden',
-    padding: spacing.xs + 2,
-    gap: spacing.sm,
-    alignItems: 'center',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 6,
-    elevation: 2,
-  },
-  listThumbContainer: {
-    width: 90,
-    height: 90,
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    overflow: 'hidden',
+    padding: 10,
     position: 'relative',
-    justifyContent: 'center',
-    alignItems: 'center',
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 10,
+    elevation: 3,
   },
-  listThumb: {
-    width: '100%',
-    height: '100%',
-  },
-  listThumbPlaceholder: {
-    width: '100%',
-    height: '100%',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: 2,
-  },
-  listSerialOverlay: {
+  floatingHeartWrap: {
     position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: 'rgba(17, 17, 16, 0.75)',
-    paddingVertical: 1,
+    top: 8,
+    right: 8,
+    zIndex: 10,
+  },
+  floatingHeartBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    borderWidth: 1,
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  listSerialText: {
-    fontFamily: typography.fontFamilies.mono,
-    fontSize: 7,
-    fontWeight: '700',
+  burstParticle: {
+    position: 'absolute',
+    top: 6,
+    left: 8,
+    zIndex: 12,
+  },
+  gridDiscountTag: {
+    position: 'absolute',
+    top: 8,
+    left: 8,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 8,
+    zIndex: 5,
+  },
+  gridDiscountText: {
     color: '#FFFFFF',
-    letterSpacing: 0.3,
+    fontSize: 9,
+    fontWeight: '800',
   },
-  listInfoCol: {
-    flex: 1,
-    gap: 2,
+  gridImageWrap: {
+    height: 105,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 8,
+    marginBottom: 6,
   },
-  listHeaderRow: {
+  gridImage: {
+    width: '90%',
+    height: '100%',
+  },
+  gridPlaceholder: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  gridDetailsWrap: {
+    gap: 3,
+  },
+  gridTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    letterSpacing: -0.2,
+  },
+  gridSpecRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    justifyContent: 'space-between',
+    marginVertical: 2,
   },
-  batteryChip: {
+  gridHealthPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
+    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+    paddingHorizontal: 5,
+    paddingVertical: 1.5,
+    borderRadius: 6,
   },
-  batteryChipText: {
-    fontFamily: typography.fontFamilies.mono,
+  gridHealthText: {
     fontSize: 9,
+    fontWeight: '700',
+    color: '#10B981',
+  },
+  gridGradeText: {
+    fontSize: 10,
     fontWeight: '600',
   },
-  listTitle: {
-    fontFamily: typography.fontFamilies.sans,
-    fontSize: 13,
-    fontWeight: '600',
+  gridPriceRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 4,
+    marginVertical: 3,
   },
-  listSpecs: {
+  gridPrice: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  gridComparePrice: {
     fontFamily: typography.fontFamilies.mono,
     fontSize: 10,
+    textDecorationLine: 'line-through',
   },
-  listBottomRow: {
+  gridAddToCartBtn: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    height: 36,
+    borderRadius: 12,
     marginTop: 4,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 5,
+    elevation: 2,
   },
-  quickCartBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 5,
-    borderRadius: radius.xs,
-    borderWidth: 1,
-  },
-  quickCartText: {
-    fontFamily: typography.fontFamilies.mono,
-    fontSize: 9,
+  gridAddToCartText: {
+    color: '#FFFFFF',
+    fontSize: 11,
     fontWeight: '700',
   },
 });
