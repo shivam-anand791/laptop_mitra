@@ -27,6 +27,7 @@ import { ToastProvider } from './components/Toast';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { OfflineBanner } from './components/OfflineBanner';
 import { DevApiBanner } from './components/DevApiBanner';
+import AppStartupSplash from './components/AppStartupSplash';
 import ServerUnreachableScreen from './components/ServerUnreachableScreen';
 import FirebaseConfigErrorScreen from './components/FirebaseConfigErrorScreen';
 import { linking } from './navigation/LinkingConfig';
@@ -36,6 +37,7 @@ import { API_BASE_URL } from './config';
 
 function ThemedAppContent() {
   const { resolvedTheme, colors } = useTheme();
+  const [splashVisible, setSplashVisible] = useState(process.env.NODE_ENV !== 'test');
   const baseTheme = resolvedTheme === 'dark' ? DarkTheme : DefaultTheme;
   const navTheme = useMemo(
     () => ({
@@ -62,6 +64,9 @@ function ThemedAppContent() {
         <RootNavigator />
         <OfflineBanner />
       </NavigationContainer>
+      {splashVisible && (
+        <AppStartupSplash onFinish={() => setSplashVisible(false)} />
+      )}
     </>
   );
 }

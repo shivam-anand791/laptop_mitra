@@ -11,7 +11,7 @@ import {
   Platform,
   ScrollView,
 } from 'react-native';
-import { Image } from 'expo-image';
+import BrandLogo from '../../components/BrandLogo';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -151,16 +151,11 @@ export default function LoginScreen() {
 
         {/* Brand & Security Header with Logo */}
         <View style={styles.header}>
-          <Image
-            source={require('../../../../assets/favicon.png')}
-            style={styles.authLogoIcon}
-            contentFit="contain"
-          />
-          <View style={styles.badgePill}>
+          <BrandLogo size="lg" layout="vertical" glow showTagline={false} />
+          <View style={[styles.badgePill, { marginTop: 12 }]}>
             <ShieldCheck size={13} color={colors.accentDefault} weight="regular" />
             <Text style={styles.badgePillText}>BENCH ACCESS • ENCRYPTED SESSION</Text>
           </View>
-          <Text style={styles.brandTitle}>LaptopMitra</Text>
           <Text style={styles.subtitle}>Enter your credentials to access your verified orders.</Text>
         </View>
 

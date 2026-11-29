@@ -17,6 +17,7 @@ module.exports = {
     '^expo-font$': '<rootDir>/src/__mocks__/expo-google-fonts.ts',
     '^expo-haptics$': '<rootDir>/src/__mocks__/expo-haptics.ts',
     '^expo-status-bar$': '<rootDir>/src/__mocks__/expo-status-bar.ts',
+    '^expo-linear-gradient$': '<rootDir>/src/__mocks__/expo-linear-gradient.ts',
     '^phosphor-react-native$': '<rootDir>/src/__mocks__/phosphor-react-native.ts',
     '^react-native-svg$': '<rootDir>/src/__mocks__/react-native-svg.ts',
   },

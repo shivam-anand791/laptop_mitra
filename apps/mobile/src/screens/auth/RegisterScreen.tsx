@@ -11,7 +11,7 @@ import {
   Platform,
   ScrollView,
 } from 'react-native';
-import { Image } from 'expo-image';
+import BrandLogo from '../../components/BrandLogo';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -165,16 +165,11 @@ export default function RegisterScreen() {
       >
         {/* Brand Header with Logo */}
         <View style={styles.header}>
-          <Image
-            source={require('../../../../assets/favicon.png')}
-            style={styles.authLogoIcon}
-            contentFit="contain"
-          />
-          <View style={styles.badgePill}>
+          <BrandLogo size="lg" layout="vertical" glow showTagline={false} />
+          <View style={[styles.badgePill, { marginTop: 12 }]}>
             <Gift size={13} color={colors.verifiedDefault} weight="regular" />
             <Text style={styles.badgePillText}>₹500 OFF FIRST VERIFIED ORDER</Text>
           </View>
-          <Text style={styles.brandTitle}>LaptopMitra</Text>
           <Text style={styles.subtitle}>Create your bench account to track warranties and orders.</Text>
         </View>
 

@@ -1,9 +1,9 @@
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { Image } from 'expo-image';
 import { MagnifyingGlass, Bell, Sun, Moon } from 'phosphor-react-native';
 import * as Haptics from 'expo-haptics';
 import { spacing, typography } from '../../theme/tokens';
 import { useTheme } from '../../theme/ThemeContext';
+import BrandLogo from '../BrandLogo';
 
 interface HomeHeaderProps {
   topInset: number;
@@ -42,11 +42,7 @@ export default function HomeHeader({
       <View style={styles.brandRow}>
         <View style={styles.brandTitleCol}>
           <View style={styles.brandLogoRow}>
-            <Image
-              source={require('../../../assets/favicon.png')}
-              style={styles.brandLogoIcon}
-              contentFit="contain"
-            />
+            <BrandLogo size={28} layout="icon-only" glow />
             <Text style={[styles.brandMark, { color: colors.textPrimary }]}>LAPTOP MITRA</Text>
           </View>
           <Text style={[styles.inspectionMark, { color: colors.accentDefault }]}>
