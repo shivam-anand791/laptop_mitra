@@ -7,8 +7,10 @@ import {
   Sparkle,
   DeviceMobile,
 } from 'phosphor-react-native';
+import * as Haptics from 'expo-haptics';
 import { Category } from '@laptopmitra/types';
-import { colors, radius, spacing, typography } from '../../theme/tokens';
+import { radius, spacing, typography } from '../../theme/tokens';
+import { useTheme } from '../../theme/ThemeContext';
 
 interface CategoryRowProps {
   categories: Category[];
@@ -31,11 +33,17 @@ export default function CategoryRow({
   selectedCategoryId,
   onSelectCategory,
 }: CategoryRowProps) {
+  const { colors, isDark } = useTheme();
+
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
-        <Text style={styles.sectionMono}>01. INVENTORY CATEGORIES</Text>
-        <Text style={styles.benchTag}>SORTED BY FORM-FACTOR</Text>
+        <Text style={[styles.sectionMono, { color: colors.accentDefault }]}>
+          01. INVENTORY CATEGORIES
+        </Text>
+        <Text style={[styles.benchTag, { color: colors.textMuted }]}>
+          SORTED BY FORM-FACTOR
+        </Text>
       </View>
 
       <ScrollView
@@ -53,9 +61,20 @@ export default function CategoryRow({
               key={cat.id}
               style={[
                 styles.chip,
-                isSelected && styles.chipSelected,
+                {
+                  backgroundColor: isSelected ? colors.accentDefault : colors.cardBg,
+                  borderColor: isSelected ? colors.accentDefault : colors.borderDefault,
+                  shadowOpacity: isDark ? 0.3 : 0.06,
+                },
               ]}
-              onPress={() => onSelectCategory(cat)}
+              onPress={() => {
+                try {
+                  void Haptics.selectionAsync();
+                } catch {
+                  // safe fallback
+                }
+                onSelectCategory(cat);
+              }}
               activeOpacity={0.8}
               accessibilityRole="button"
               accessibilityLabel={`${cat.name}, ${productCount} items available`}
@@ -65,12 +84,32 @@ export default function CategoryRow({
                 color={isSelected ? '#FFFFFF' : colors.textPrimary}
                 weight={isSelected ? 'regular' : 'light'}
               />
-              <Text style={[styles.chipText, isSelected && styles.chipTextSelected]}>
+              <Text
+                style={[
+                  styles.chipText,
+                  { color: isSelected ? '#FFFFFF' : colors.textPrimary },
+                ]}
+              >
                 {cat.name}
               </Text>
               {productCount > 0 && (
-                <View style={[styles.countBadge, isSelected && styles.countBadgeSelected]}>
-                  <Text style={[styles.countText, isSelected && styles.countTextSelected]}>
+                <View
+                  style={[
+                    styles.countBadge,
+                    {
+                      backgroundColor: isSelected
+                        ? 'rgba(255, 255, 255, 0.25)'
+                        : colors.surfaceSubtle,
+                      borderColor: isSelected ? 'transparent' : colors.borderHairline,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.countText,
+                      { color: isSelected ? '#FFFFFF' : colors.textMuted },
+                    ]}
+                  >
                     {productCount}
                   </Text>
                 </View>
@@ -98,13 +137,11 @@ const styles = StyleSheet.create({
     fontFamily: typography.fontFamilies.mono,
     fontSize: 9,
     fontWeight: '700',
-    color: colors.accentDefault,
     letterSpacing: 0.5,
   },
   benchTag: {
     fontFamily: typography.fontFamilies.mono,
     fontSize: 8,
-    color: colors.textMuted,
     letterSpacing: 0.3,
   },
   scrollContent: {
@@ -115,45 +152,29 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    backgroundColor: colors.cardBg,
-    borderRadius: radius.xs,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.borderDefault,
-  },
-  chipSelected: {
-    backgroundColor: colors.accentDefault,
-    borderColor: colors.accentDefault,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 4,
+    elevation: 2,
   },
   chipText: {
     fontFamily: typography.fontFamilies.sans,
     fontSize: 11,
     fontWeight: '600',
-    color: colors.textPrimary,
-  },
-  chipTextSelected: {
-    color: '#FFFFFF',
   },
   countBadge: {
-    paddingHorizontal: 4,
+    paddingHorizontal: 5,
     paddingVertical: 1,
-    borderRadius: 2,
-    backgroundColor: colors.bgCanvas,
+    borderRadius: 999,
     borderWidth: 1,
-    borderColor: colors.borderHairline,
-  },
-  countBadgeSelected: {
-    backgroundColor: 'rgba(255, 255, 255, 0.25)',
-    borderColor: 'transparent',
   },
   countText: {
     fontFamily: typography.fontFamilies.mono,
     fontSize: 8,
     fontWeight: '700',
-    color: colors.textMuted,
-  },
-  countTextSelected: {
-    color: '#FFFFFF',
   },
 });

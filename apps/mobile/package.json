@@ -14,7 +14,7 @@
     "build:preview": "eas build --profile preview --platform all",
     "lint": "eslint . --ext .ts,.tsx",
     "type-check": "tsc --noEmit",
-    "test": "jest --passWithNoTests",
+    "test": "jest --passWithNoTests --runInBand",
     "postinstall": "pnpm --filter \"@laptopmitra/*\" build"
   },
   "dependencies": {

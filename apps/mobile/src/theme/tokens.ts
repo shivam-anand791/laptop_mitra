@@ -138,7 +138,188 @@ export const colors = {
   paperWhite: '#FFFFFF',
   paperCanvas: benchTokens.paperCanvas,
   paperCard: benchTokens.paperSurface,
-} as const;
+
+  // Floating Navigation & Dock
+  pillBg: 'rgba(255, 255, 255, 0.96)',
+  pillBorder: 'rgba(0, 0, 0, 0.08)',
+  pillActive: 'rgba(255, 75, 31, 0.12)',
+  pillActiveText: benchTokens.vermilion,
+  tabInactive: benchTokens.greyMuted,
+};
+
+export interface ThemeColors {
+  primary: string;
+  primaryHover: string;
+  primaryActive: string;
+  primaryLight: string;
+  primaryBorder: string;
+  navy: string;
+  navyHover: string;
+  navyLight: string;
+  inkDark: string;
+  pageBg: string;
+  cardBg: string;
+  cardBorder: string;
+  cardBorderLight: string;
+  creamDarker: string;
+  surfaceElevated: string;
+  surfaceSubtle: string;
+  pureWhite: string;
+  bgCanvas: string;
+  bgSurface: string;
+  paperElevated: string;
+  inkBase: string;
+  accentDefault: string;
+  accentSubtle: string;
+  accentBorder: string;
+  borderDefault: string;
+  borderHairline: string;
+  verifiedDefault: string;
+  textPrimary: string;
+  textSecondary: string;
+  textMuted: string;
+  textWhite: string;
+  textNavy: string;
+  textInverse: string;
+  verified: string;
+  verifiedSubtle: string;
+  verifiedBorder: string;
+  gradeAplus: string;
+  gradeA: string;
+  gradeB: string;
+  gradeAplusBg: string;
+  gradeABg: string;
+  gradeBBg: string;
+  tierBasic: string;
+  tierGold: string;
+  tierPlatinum: string;
+  states: any;
+  green: string;
+  greenText: string;
+  greenLight: string;
+  greenBorder: string;
+  orange: string;
+  orangeText: string;
+  orangeLight: string;
+  orangeBorder: string;
+  danger: string;
+  dangerText: string;
+  dangerLight: string;
+  dangerBorder: string;
+  info: string;
+  infoText: string;
+  infoLight: string;
+  infoBorder: string;
+  paperWhite: string;
+  paperCanvas: string;
+  paperCard: string;
+  pillBg: string;
+  pillBorder: string;
+  pillActive: string;
+  pillActiveText: string;
+  tabInactive: string;
+}
+
+export const lightColors: ThemeColors = colors;
+
+export const darkColors: ThemeColors = {
+  // Brand — Vibrant Warm Terracotta / Obsidian Orange
+  primary: '#FF6B2B',
+  primaryHover: '#FF7F47',
+  primaryActive: '#F25C19',
+  primaryLight: '#2A180E',
+  primaryBorder: '#663014',
+
+  // Technical Navy / Ink (Light Stone / Off-White in dark mode)
+  navy: '#F4F5F4',
+  navyHover: '#E2E5E3',
+  navyLight: '#202422',
+  inkDark: '#F4F5F4',
+
+  // Canvas & Surfaces — Deep Charcoal / Obsidian
+  pageBg: '#0E100F',
+  cardBg: '#171918',
+  cardBorder: '#2A2E2C',
+  cardBorderLight: '#1F2221',
+  creamDarker: '#1F2221',
+  surfaceElevated: '#202422',
+  surfaceSubtle: '#1A1D1C',
+  pureWhite: '#171918',
+
+  // Certified Bench Aliases
+  bgCanvas: '#0E100F',
+  bgSurface: '#171918',
+  paperElevated: '#202422',
+  inkBase: '#F4F5F4',
+  accentDefault: '#FF6B2B',
+  accentSubtle: '#2A180E',
+  accentBorder: '#663014',
+  borderDefault: '#2A2E2C',
+  borderHairline: '#1F2221',
+  verifiedDefault: '#14B8A6',
+
+  // Text Hierarchy
+  textPrimary: '#F4F5F4',
+  textSecondary: '#C2C7C4',
+  textMuted: '#888E8B',
+  textWhite: '#FFFFFF',
+  textNavy: '#F4F5F4',
+  textInverse: '#141615',
+
+  // Verified & Inspection (Bright Emerald / Quiet Teal)
+  verified: '#14B8A6',
+  verifiedSubtle: '#0C2B27',
+  verifiedBorder: '#1A534C',
+
+  // Condition Grades
+  gradeAplus: '#FF6B2B',
+  gradeA: '#F59E0B',
+  gradeB: '#888E8B',
+  gradeAplusBg: '#2A180E',
+  gradeABg: '#2A220E',
+  gradeBBg: '#1F2221',
+
+  // Referral Tiers
+  tierBasic: '#888E8B',
+  tierGold: '#F59E0B',
+  tierPlatinum: '#A78BFA',
+
+  // Interactive States
+  states: sharedColors.states,
+
+  // Semantic Status
+  green: '#22C55E',
+  greenText: '#4ADE80',
+  greenLight: '#0E2A18',
+  greenBorder: '#166534',
+
+  orange: '#F59E0B',
+  orangeText: '#FBBF24',
+  orangeLight: '#2A200B',
+  orangeBorder: '#78350F',
+
+  danger: '#EF4444',
+  dangerText: '#F87171',
+  dangerLight: '#2A1212',
+  dangerBorder: '#7F1D1D',
+
+  info: '#14B8A6',
+  infoText: '#2DD4BF',
+  infoLight: '#0C2B27',
+  infoBorder: '#115E59',
+
+  // Semantic Certified Bench additions
+  paperWhite: '#202422',
+  paperCanvas: '#0E100F',
+  paperCard: '#171918',
+
+  // Floating Navigation & Dock
+  pillBg: 'rgba(23, 25, 24, 0.94)',
+  pillBorder: 'rgba(255, 255, 255, 0.12)',
+  pillActive: 'rgba(255, 107, 43, 0.2)',
+  pillActiveText: '#FF6B2B',
+  tabInactive: '#888E8B',
+};
 
 export const spacing = {
   none: 0,

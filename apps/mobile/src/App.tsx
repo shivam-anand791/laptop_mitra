@@ -1,7 +1,9 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import { Platform } from 'react-native';
-import { NavigationContainer } from '@react-navigation/native';
+import { StatusBar } from 'expo-status-bar';
+import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { ThemeProvider, useTheme } from './theme';
 import {
   useFonts,
   Fraunces_700Bold,
@@ -31,6 +33,38 @@ import { linking } from './navigation/LinkingConfig';
 import { pushSupported, getNotificationsModule } from './utils/capabilities';
 import { getMissingFirebaseEnvVars } from './firebase/firebase';
 import { API_BASE_URL } from './config';
+
+function ThemedAppContent() {
+  const { resolvedTheme, colors } = useTheme();
+  const baseTheme = resolvedTheme === 'dark' ? DarkTheme : DefaultTheme;
+  const navTheme = useMemo(
+    () => ({
+      ...baseTheme,
+      dark: resolvedTheme === 'dark',
+      colors: {
+        ...baseTheme.colors,
+        primary: colors.primary,
+        background: colors.pageBg,
+        card: colors.cardBg,
+        text: colors.textPrimary,
+        border: colors.cardBorder,
+        notification: colors.primary,
+      },
+    }),
+    [resolvedTheme, colors, baseTheme],
+  );
+
+  return (
+    <>
+      <StatusBar style={resolvedTheme === 'dark' ? 'light' : 'dark'} />
+      <DevApiBanner />
+      <NavigationContainer linking={linking} theme={navTheme}>
+        <RootNavigator />
+        <OfflineBanner />
+      </NavigationContainer>
+    </>
+  );
+}
 
 export default function App() {
   const [fontsLoaded] = useFonts({
@@ -144,19 +178,17 @@ export default function App() {
 
   return (
     <ErrorBoundary>
-      <QueryProvider>
-        <AuthProvider>
-          <ToastProvider>
-            <SafeAreaProvider>
-              <DevApiBanner />
-              <NavigationContainer linking={linking}>
-                <RootNavigator />
-                <OfflineBanner />
-              </NavigationContainer>
-            </SafeAreaProvider>
-          </ToastProvider>
-        </AuthProvider>
-      </QueryProvider>
+      <ThemeProvider>
+        <QueryProvider>
+          <AuthProvider>
+            <ToastProvider>
+              <SafeAreaProvider>
+                <ThemedAppContent />
+              </SafeAreaProvider>
+            </ToastProvider>
+          </AuthProvider>
+        </QueryProvider>
+      </ThemeProvider>
     </ErrorBoundary>
   );
 }

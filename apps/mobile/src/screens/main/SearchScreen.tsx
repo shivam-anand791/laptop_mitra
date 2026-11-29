@@ -21,6 +21,7 @@ import { Product } from '@laptopmitra/types';
 import { MainStackNavigationProp } from '../../navigation/types';
 import ProductCard from '../../components/ProductCard';
 import { colors, radius, shadows, spacing, typography } from '../../theme/tokens';
+import { useTheme } from '../../theme/ThemeContext';
 
 const RECENT_SEARCHES_KEY = 'lm_recent_searches';
 const MAX_RECENT = 10;
@@ -31,6 +32,7 @@ const POPULAR_SEARCHES = ['Dell Latitude', 'Lenovo ThinkPad', 'HP EliteBook', '1
 export default function SearchScreen() {
   const navigation = useNavigation<MainStackNavigationProp>();
   const insets = useSafeAreaInsets();
+  const { colors: themeColors } = useTheme();
   const { isAuthenticated } = useAuth();
   const addToCart = useAddToCart();
   const { retryCartSync } = useCartSyncState();
@@ -159,7 +161,7 @@ export default function SearchScreen() {
   );
 
   return (
-    <View style={[styles.container, { paddingTop: Math.max(insets.top, 12) }]}>
+    <View style={[styles.container, { paddingTop: Math.max(insets.top, 12), backgroundColor: themeColors.bgCanvas }]}>
       {/* Search Bar Row */}
       <View style={styles.searchContainer}>
         <View style={styles.searchBar}>
@@ -281,7 +283,7 @@ export default function SearchScreen() {
             columnWrapperStyle={styles.productRow}
             contentContainerStyle={[
               styles.productGrid,
-              { paddingBottom: Math.max(insets.bottom + 24, 36) },
+              { paddingBottom: Math.max(insets.bottom + 90, 110) },
             ]}
             showsVerticalScrollIndicator={false}
             refreshControl={

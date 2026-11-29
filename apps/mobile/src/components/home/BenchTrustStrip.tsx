@@ -1,16 +1,38 @@
 import { View, Text, StyleSheet } from 'react-native';
 import { ShieldCheck } from 'phosphor-react-native';
-import { colors, radius, spacing, typography } from '../../theme/tokens';
+import { radius, spacing, typography } from '../../theme/tokens';
+import { useTheme } from '../../theme/ThemeContext';
 
 export default function BenchTrustStrip() {
+  const { colors, isDark } = useTheme();
+
   return (
-    <View style={styles.container}>
-      <View style={styles.shieldBox}>
-        <ShieldCheck size={14} color={colors.verifiedDefault} weight="regular" />
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: colors.verifiedSubtle,
+          borderColor: colors.verifiedBorder,
+          shadowOpacity: isDark ? 0.3 : 0.05,
+        },
+      ]}
+    >
+      <View
+        style={[
+          styles.shieldBox,
+          {
+            backgroundColor: colors.cardBg,
+            borderColor: colors.verifiedBorder,
+          },
+        ]}
+      >
+        <ShieldCheck size={14} color={colors.verifiedDefault} weight="bold" />
       </View>
       <View style={styles.textCol}>
-        <Text style={styles.trustTitle}>THE CERTIFIED BENCH STANDARD</Text>
-        <Text style={styles.trustDetail}>
+        <Text style={[styles.trustTitle, { color: colors.verifiedDefault }]}>
+          THE CERTIFIED BENCH STANDARD
+        </Text>
+        <Text style={[styles.trustDetail, { color: colors.textPrimary }]}>
           50+ Hardware Bench Checks • 6-Month Warranty • 7-Day Doorstep Replacement
         </Text>
       </View>
@@ -24,39 +46,37 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginHorizontal: spacing.lg,
     marginTop: spacing.md,
-    backgroundColor: colors.verifiedSubtle,
     borderWidth: 1,
-    borderColor: colors.verifiedDefault,
-    borderRadius: radius.xs, // 2px
+    borderRadius: radius.md,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.sm + 2,
     gap: 10,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 4,
+    elevation: 1,
   },
   shieldBox: {
-    width: 24,
-    height: 24,
+    width: 28,
+    height: 28,
     borderRadius: radius.xs,
-    backgroundColor: colors.cardBg,
     borderWidth: 1,
-    borderColor: colors.verifiedDefault,
     justifyContent: 'center',
     alignItems: 'center',
   },
   textCol: {
     flex: 1,
-    gap: 1,
+    gap: 2,
   },
   trustTitle: {
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 8,
-    fontWeight: '700',
-    color: colors.verifiedDefault,
+    fontSize: 9,
+    fontWeight: '800',
     letterSpacing: 0.5,
   },
   trustDetail: {
     fontFamily: typography.fontFamilies.mono,
     fontSize: 9,
-    color: colors.textPrimary,
-    lineHeight: 13,
+    lineHeight: 14,
   },
 });

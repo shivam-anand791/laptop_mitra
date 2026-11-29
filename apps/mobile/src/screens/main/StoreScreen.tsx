@@ -41,6 +41,7 @@ import FilterModal, { FilterState } from '../../components/FilterModal';
 import Button from '../../components/ui/Button';
 import { DataErrorView } from '../../components/DataErrorView';
 import { colors, radius, spacing, typography } from '../../theme/tokens';
+import { useTheme } from '../../theme/ThemeContext';
 
 const PAGE_SIZE = 50;
 
@@ -115,6 +116,7 @@ export default function StoreScreen() {
   const navigation = useNavigation<MainStackNavigationProp>();
   const route = useRoute<StoreRouteProp>();
   const insets = useSafeAreaInsets();
+  const { colors: themeColors } = useTheme();
   const { isAuthenticated } = useAuth();
   const addToCart = useAddToCart();
   const { retryCartSync } = useCartSyncState();
@@ -375,7 +377,7 @@ export default function StoreScreen() {
   };
 
   return (
-    <View style={[styles.container, { paddingTop: Math.max(insets.top, 12) }]}>
+    <View style={[styles.container, { paddingTop: Math.max(insets.top, 12), backgroundColor: themeColors.bgCanvas }]}>
       {/* Search & Actions Bar */}
       <View style={styles.searchContainer}>
         <View style={styles.searchBar}>
@@ -565,7 +567,7 @@ export default function StoreScreen() {
         columnWrapperStyle={viewMode === 'grid' ? styles.productRow : undefined}
         contentContainerStyle={[
           styles.productGrid,
-          { paddingBottom: Math.max(insets.bottom + 24, 40) },
+          { paddingBottom: Math.max(insets.bottom + 90, 110) },
         ]}
         onEndReached={handleLoadMore}
         onEndReachedThreshold={0.5}

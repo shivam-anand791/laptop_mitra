@@ -1,76 +1,217 @@
-import { View, Text, StyleSheet, Platform } from 'react-native';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useRef, useEffect } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Animated,
+  Platform,
+} from 'react-native';
+import {
+  createBottomTabNavigator,
+  BottomTabBarProps,
+} from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import * as Haptics from 'expo-haptics';
+import { Ionicons } from '@expo/vector-icons';
 import { MainTabParamList } from './types';
 import HomeScreen from '../screens/main/HomeScreen';
 import StoreScreen from '../screens/main/StoreScreen';
 import WishlistScreen from '../screens/main/WishlistScreen';
 import CartScreen from '../screens/main/CartScreen';
 import AccountScreen from '../screens/main/AccountScreen';
-import { Ionicons } from '@expo/vector-icons';
 import { useCart, useTickets } from '../hooks/useApi';
 import { useAuth } from '../providers/AuthProvider';
-import { colors, shadows } from '../theme/tokens';
+import { useTheme } from '../theme/ThemeContext';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
-function TabIcon({
-  focused,
-  name,
-  focusedName,
-  size,
-  color,
+interface TabConfig {
+  name: keyof MainTabParamList;
+  label: string;
+  iconOutline: keyof typeof Ionicons.glyphMap;
+  iconFilled: keyof typeof Ionicons.glyphMap;
+}
+
+const TAB_CONFIGS: TabConfig[] = [
+  { name: 'Home', label: 'Home', iconOutline: 'home-outline', iconFilled: 'home' },
+  { name: 'Store', label: 'Store', iconOutline: 'storefront-outline', iconFilled: 'storefront' },
+  { name: 'Wishlist', label: 'Wishlist', iconOutline: 'heart-outline', iconFilled: 'heart' },
+  { name: 'Cart', label: 'Cart', iconOutline: 'cart-outline', iconFilled: 'cart' },
+  { name: 'Account', label: 'Account', iconOutline: 'person-outline', iconFilled: 'person' },
+];
+
+function FloatingTabBarItem({
+  config,
+  isFocused,
+  onPress,
+  onLongPress,
+  cartCount,
+  accountUnreadCount,
 }: {
-  focused: boolean;
-  name: keyof typeof Ionicons.glyphMap;
-  focusedName: keyof typeof Ionicons.glyphMap;
-  size: number;
-  color: string;
+  config: TabConfig;
+  isFocused: boolean;
+  onPress: () => void;
+  onLongPress: () => void;
+  cartCount: number;
+  accountUnreadCount: number;
 }) {
-  return (
-    <View style={styles.iconContainer}>
-      {focused && <View style={styles.activeDot} />}
-      <Ionicons name={focused ? focusedName : name} size={size} color={color} />
-    </View>
-  );
-}
+  const { colors, isDark } = useTheme();
+  const scaleAnim = useRef(new Animated.Value(1)).current;
 
-function CartIcon({ focused, color, size }: { focused: boolean; color: string; size: number }) {
-  const { isAuthenticated, isGuest } = useAuth();
-  const canFetch = Boolean(isAuthenticated && !isGuest);
-  const { data: cart } = useCart({ enabled: canFetch && focused });
-  const itemCount =
-    cart?.itemCount ?? cart?.items?.reduce((sum: number, item: { quantity?: number }) => sum + (item.quantity || 1), 0) ?? 0;
+  useEffect(() => {
+    Animated.spring(scaleAnim, {
+      toValue: isFocused ? 1.05 : 1,
+      useNativeDriver: true,
+      friction: 8,
+      tension: 100,
+    }).start();
+  }, [isFocused, scaleAnim]);
+
+  const handlePress = () => {
+    try {
+      void Haptics.selectionAsync();
+    } catch {
+      // safe fallback
+    }
+    onPress();
+  };
+
+  const activeColor = colors.primary;
+  const inactiveColor = isDark ? '#888E8B' : '#7A7669';
+  const iconColor = isFocused ? activeColor : inactiveColor;
 
   return (
-    <View style={styles.iconContainer}>
-      {focused && <View style={styles.activeDot} />}
-      <Ionicons name={focused ? 'cart' : 'cart-outline'} size={size} color={color} />
-      {itemCount > 0 && (
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>{itemCount > 99 ? '99+' : itemCount}</Text>
+    <TouchableOpacity
+      accessibilityRole="tab"
+      accessibilityState={{ selected: isFocused }}
+      accessibilityLabel={`${config.label} tab`}
+      onPress={handlePress}
+      onLongPress={onLongPress}
+      activeOpacity={0.8}
+      style={[
+        styles.tabItem,
+        isFocused && {
+          backgroundColor: isDark ? 'rgba(255, 107, 43, 0.16)' : 'rgba(255, 75, 31, 0.1)',
+        },
+      ]}
+    >
+      <Animated.View style={[styles.tabContent, { transform: [{ scale: scaleAnim }] }]}>
+        <View style={styles.iconWrapper}>
+          <Ionicons
+            name={isFocused ? config.iconFilled : config.iconOutline}
+            size={20}
+            color={iconColor}
+          />
+
+          {/* Cart Badge */}
+          {config.name === 'Cart' && cartCount > 0 && (
+            <View style={[styles.badge, { backgroundColor: colors.primary }]}>
+              <Text style={styles.badgeText}>
+                {cartCount > 99 ? '99+' : cartCount}
+              </Text>
+            </View>
+          )}
+
+          {/* Account Unread Badge */}
+          {config.name === 'Account' && accountUnreadCount > 0 && (
+            <View style={[styles.badge, { backgroundColor: colors.danger }]}>
+              <Text style={styles.badgeText}>
+                {accountUnreadCount > 99 ? '99+' : accountUnreadCount}
+              </Text>
+            </View>
+          )}
         </View>
-      )}
-    </View>
+
+        <Text
+          style={[
+            styles.tabLabel,
+            {
+              color: iconColor,
+              fontWeight: isFocused ? '700' : '600',
+            },
+          ]}
+          numberOfLines={1}
+        >
+          {config.label}
+        </Text>
+      </Animated.View>
+    </TouchableOpacity>
   );
 }
 
-function AccountIcon({ focused, color, size }: { focused: boolean; color: string; size: number }) {
+function FloatingPillTabBar({ state, navigation }: BottomTabBarProps) {
+  const insets = useSafeAreaInsets();
+  const { colors, isDark } = useTheme();
   const { isAuthenticated, isGuest } = useAuth();
   const canFetch = Boolean(isAuthenticated && !isGuest);
-  const { data: tickets } = useTickets(undefined, { enabled: canFetch && focused });
-  const unreadCount = Array.isArray(tickets)
-    ? tickets.filter((ticket: { hasUnread?: boolean }) => ticket.hasUnread).length
+
+  const currentTabName = state.routes[state.index]?.name;
+  const { data: cart } = useCart({ enabled: canFetch && currentTabName === 'Cart' });
+  const cartCount =
+    cart?.itemCount ??
+    cart?.items?.reduce((sum: number, item: { quantity?: number }) => sum + (item.quantity || 1), 0) ??
+    0;
+
+  const { data: tickets } = useTickets(undefined, { enabled: canFetch && currentTabName === 'Account' });
+  const accountUnreadCount = Array.isArray(tickets)
+    ? tickets.filter((t: { hasUnread?: boolean }) => t.hasUnread).length
     : 0;
 
+  const bottomPosition = Platform.OS === 'ios' ? Math.max(insets.bottom, 12) : 16;
+
   return (
-    <View style={styles.iconContainer}>
-      {focused && <View style={styles.activeDot} />}
-      <Ionicons name={focused ? 'person' : 'person-outline'} size={size} color={color} />
-      {unreadCount > 0 && (
-        <View style={styles.unreadBadge}>
-          <Text style={styles.badgeText}>{unreadCount > 99 ? '99+' : unreadCount}</Text>
-        </View>
-      )}
+    <View
+      style={[
+        styles.floatingContainer,
+        {
+          bottom: bottomPosition,
+          backgroundColor: colors.pillBg,
+          borderColor: colors.pillBorder,
+          shadowOpacity: isDark ? 0.5 : 0.12,
+        },
+      ]}
+    >
+      {state.routes.map((route, index) => {
+        const isFocused = state.index === index;
+        const config = TAB_CONFIGS.find((c) => c.name === route.name) ?? {
+          name: route.name as keyof MainTabParamList,
+          label: route.name,
+          iconOutline: 'ellipse-outline',
+          iconFilled: 'ellipse',
+        };
+
+        const onPress = () => {
+          const event = navigation.emit({
+            type: 'tabPress',
+            target: route.key,
+            canPreventDefault: true,
+          });
+
+          if (!isFocused && !event.defaultPrevented) {
+            navigation.navigate(route.name);
+          }
+        };
+
+        const onLongPress = () => {
+          navigation.emit({
+            type: 'tabLongPress',
+            target: route.key,
+          });
+        };
+
+        return (
+          <FloatingTabBarItem
+            key={route.key}
+            config={config}
+            isFocused={isFocused}
+            onPress={onPress}
+            onLongPress={onLongPress}
+            cartCount={cartCount}
+            accountUnreadCount={accountUnreadCount}
+          />
+        );
+      })}
     </View>
   );
 }
@@ -78,121 +219,77 @@ function AccountIcon({ focused, color, size }: { focused: boolean; color: string
 export default function MainTabs() {
   return (
     <Tab.Navigator
+      tabBar={(props) => <FloatingPillTabBar {...props} />}
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textSecondary,
-        tabBarStyle: {
-          backgroundColor: colors.cardBg,
-          borderTopWidth: 1,
-          borderTopColor: colors.cardBorder,
-          height: Platform.OS === 'ios' ? 86 : 64,
-          paddingBottom: Platform.OS === 'ios' ? 24 : 8,
-          paddingTop: 8,
-          ...shadows.md,
-        },
-        tabBarLabelStyle: {
-          fontSize: 11,
-          fontWeight: '700',
-        },
       }}
     >
-      <Tab.Screen
-        name="Home"
-        component={HomeScreen}
-        options={{
-          tabBarIcon: ({ focused, color, size }) => (
-            <TabIcon focused={focused} name="home-outline" focusedName="home" size={size} color={color} />
-          ),
-          tabBarLabel: 'Home',
-        }}
-      />
-      <Tab.Screen
-        name="Store"
-        component={StoreScreen}
-        options={{
-          tabBarIcon: ({ focused, color, size }) => (
-            <TabIcon focused={focused} name="storefront-outline" focusedName="storefront" size={size} color={color} />
-          ),
-          tabBarLabel: 'Store',
-        }}
-      />
-      <Tab.Screen
-        name="Wishlist"
-        component={WishlistScreen}
-        options={{
-          tabBarIcon: ({ focused, color, size }) => (
-            <TabIcon focused={focused} name="heart-outline" focusedName="heart" size={size} color={color} />
-          ),
-          tabBarLabel: 'Wishlist',
-        }}
-      />
-      <Tab.Screen
-        name="Cart"
-        component={CartScreen}
-        options={{
-          tabBarIcon: ({ focused, color, size }) => (
-            <CartIcon focused={focused} color={color} size={size} />
-          ),
-          tabBarLabel: 'Cart',
-        }}
-      />
-      <Tab.Screen
-        name="Account"
-        component={AccountScreen}
-        options={{
-          tabBarIcon: ({ focused, color, size }) => (
-            <AccountIcon focused={focused} color={color} size={size} />
-          ),
-          tabBarLabel: 'Account',
-        }}
-      />
+      <Tab.Screen name="Home" component={HomeScreen} />
+      <Tab.Screen name="Store" component={StoreScreen} />
+      <Tab.Screen name="Wishlist" component={WishlistScreen} />
+      <Tab.Screen name="Cart" component={CartScreen} />
+      <Tab.Screen name="Account" component={AccountScreen} />
     </Tab.Navigator>
   );
 }
 
 const styles = StyleSheet.create({
-  iconContainer: {
+  floatingContainer: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
+    height: 62,
+    borderRadius: 999, // Floating Pill
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 8,
+    borderWidth: 1,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowRadius: 16,
+    elevation: 10,
+  },
+  tabItem: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    position: 'relative',
-    minWidth: 28,
+    paddingVertical: 6,
+    paddingHorizontal: 4,
+    borderRadius: 999, // Capsule highlight
+    marginHorizontal: 2,
+    minHeight: 48,
   },
-  activeDot: {
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: colors.primary,
-    position: 'absolute',
-    top: -5,
+  tabContent: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+  },
+  iconWrapper: {
+    position: 'relative',
+    alignItems: 'center',
+    justifyContent: 'center',
+    minWidth: 26,
+    minHeight: 24,
+  },
+  tabLabel: {
+    fontSize: 10,
+    letterSpacing: 0.2,
   },
   badge: {
     position: 'absolute',
     top: -4,
-    right: -8,
-    backgroundColor: colors.primary,
-    borderRadius: 10,
-    minWidth: 18,
-    height: 18,
+    right: -10,
+    borderRadius: 9,
+    minWidth: 17,
+    height: 17,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 4,
+    paddingHorizontal: 3,
   },
   badgeText: {
-    fontSize: 10,
+    fontSize: 9,
     fontWeight: '800',
-    color: colors.textWhite,
-  },
-  unreadBadge: {
-    position: 'absolute',
-    top: -6,
-    right: -10,
-    backgroundColor: colors.danger,
-    borderRadius: 10,
-    minWidth: 18,
-    height: 18,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 4,
+    color: '#FFFFFF',
   },
 });

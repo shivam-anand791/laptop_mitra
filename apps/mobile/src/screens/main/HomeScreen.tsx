@@ -32,6 +32,7 @@ import CategoryRow from '../../components/home/CategoryRow';
 import BenchTrustStrip from '../../components/home/BenchTrustStrip';
 import ServiceEntryPoints from '../../components/home/ServiceEntryPoints';
 import { colors, spacing, typography } from '../../theme/tokens';
+import { useTheme } from '../../theme/ThemeContext';
 
 const FALLBACK_CATEGORIES: Category[] = [
   { id: 'cat-mac', name: 'Apple MacBooks', slug: 'apple-macbooks', _count: { products: 2 } } as any,
@@ -109,6 +110,7 @@ const FALLBACK_NEW_ARRIVALS: Product[] = [
 export default function HomeScreen() {
   const navigation = useNavigation<MainStackNavigationProp>();
   const insets = useSafeAreaInsets();
+  const { colors: themeColors } = useTheme();
   const { isAuthenticated } = useAuth();
   const addToCart = useAddToCart();
   const { retryCartSync } = useCartSyncState();
@@ -206,7 +208,7 @@ export default function HomeScreen() {
   const isLoading = featuredLoading && newArrivalsLoading && categoriesLoading;
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, { backgroundColor: themeColors.bgCanvas }]}>
       {/* 1. Header with Tap-to-Search */}
       <HomeHeader
         topInset={insets.top}
@@ -221,7 +223,7 @@ export default function HomeScreen() {
         style={styles.scroll}
         contentContainerStyle={[
           styles.scrollContent,
-          { paddingBottom: Math.max(insets.bottom + 20, 40) },
+          { paddingBottom: Math.max(insets.bottom + 90, 110) },
         ]}
         refreshControl={
           <RefreshControl
@@ -231,7 +233,7 @@ export default function HomeScreen() {
               refetchNewArrivals();
               refetchCategories();
             }}
-            tintColor={colors.accentDefault}
+            tintColor={themeColors.accentDefault}
           />
         }
         showsVerticalScrollIndicator={false}

@@ -40,16 +40,24 @@ import {
   CaretRight,
   DeviceMobile,
   CheckCircle,
+  Sun,
+  Moon,
+  Desktop,
 } from 'phosphor-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import * as Haptics from 'expo-haptics';
 import { useProfile, useSignoutEverywhere, useDeleteAccount } from '../../hooks/useApi';
 import { useAuth } from '../../providers/AuthProvider';
 import { MainStackNavigationProp } from '../../navigation/types';
 import { API_BASE_URL, SUPPORT_PHONE, SUPPORT_PHONE_DISPLAY, WHATSAPP_NUMBER } from '../../config';
 import CorporateQuoteModal from '../../components/CorporateQuoteModal';
 import { colors, radii, typography } from '../../theme/tokens';
+import { useTheme } from '../../theme/ThemeContext';
 
 export default function AccountScreen() {
   const navigation = useNavigation<MainStackNavigationProp>();
+  const insets = useSafeAreaInsets();
+  const { themeMode, resolvedTheme, isDark, colors: themeColors, setThemeMode } = useTheme();
   const { data: profile, isLoading } = useProfile();
   const {
     isAuthenticated,
@@ -274,7 +282,13 @@ export default function AccountScreen() {
   ];
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScrollView
+      style={[styles.container, { backgroundColor: themeColors.bgCanvas }]}
+      contentContainerStyle={[
+        styles.content,
+        { paddingBottom: Math.max(insets.bottom + 90, 110) },
+      ]}
+    >
       {/* Dev API URL Banner */}
       {__DEV__ && (
         <View style={styles.devBanner}>
@@ -359,17 +373,126 @@ export default function AccountScreen() {
         </View>
       )}
 
+      {/* Appearance & Display Theme Card */}
+      <View style={styles.menuSection}>
+        <Text style={[styles.sectionTitle, { color: themeColors.accentDefault }]}>
+          APPEARANCE & DISPLAY THEME
+        </Text>
+        <View
+          style={[
+            styles.themeCard,
+            {
+              backgroundColor: themeColors.cardBg,
+              borderColor: themeColors.borderDefault,
+              shadowOpacity: isDark ? 0.35 : 0.06,
+            },
+          ]}
+        >
+          <View style={styles.themeInfoRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.themeTitle, { color: themeColors.textPrimary }]}>
+                Color Scheme
+              </Text>
+              <Text style={[styles.themeSubtitle, { color: themeColors.textMuted }]}>
+                {themeMode === 'system'
+                  ? `System Default (Active: ${resolvedTheme.toUpperCase()})`
+                  : `${themeMode.toUpperCase()} Mode Active`}
+              </Text>
+            </View>
+          </View>
+
+          {/* Segmented 3-Way Pill Switcher */}
+          <View
+            style={[
+              styles.segmentedContainer,
+              {
+                backgroundColor: themeColors.surfaceSubtle,
+                borderColor: themeColors.borderHairline,
+              },
+            ]}
+          >
+            {(
+              [
+                { mode: 'light', label: 'Light', icon: Sun },
+                { mode: 'dark', label: 'Dark', icon: Moon },
+                { mode: 'system', label: 'System', icon: Desktop },
+              ] as const
+            ).map((opt) => {
+              const isSelected = themeMode === opt.mode;
+              const IconComp = opt.icon;
+              return (
+                <TouchableOpacity
+                  key={opt.mode}
+                  style={[
+                    styles.segmentButton,
+                    isSelected && [
+                      styles.segmentButtonActive,
+                      {
+                        backgroundColor: themeColors.cardBg,
+                        shadowColor: '#000000',
+                        shadowOpacity: isDark ? 0.35 : 0.08,
+                      },
+                    ],
+                  ]}
+                  onPress={() => {
+                    try {
+                      void Haptics.selectionAsync();
+                    } catch {}
+                    void setThemeMode(opt.mode);
+                  }}
+                  activeOpacity={0.8}
+                >
+                  <IconComp
+                    size={14}
+                    color={isSelected ? themeColors.accentDefault : themeColors.textMuted}
+                    weight={isSelected ? 'bold' : 'regular'}
+                  />
+                  <Text
+                    style={[
+                      styles.segmentLabel,
+                      {
+                        color: isSelected ? themeColors.accentDefault : themeColors.textMuted,
+                        fontWeight: isSelected ? '700' : '500',
+                      },
+                    ]}
+                  >
+                    {opt.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </View>
+      </View>
+
       {/* Menu Sections */}
       {menuSections.map((section) => (
         <View key={section.title} style={styles.menuSection}>
-          <Text style={styles.sectionTitle}>{section.title}</Text>
-          <View style={styles.menuCard}>
+          <Text style={[styles.sectionTitle, { color: themeColors.textMuted }]}>
+            {section.title}
+          </Text>
+          <View
+            style={[
+              styles.menuCard,
+              {
+                backgroundColor: themeColors.cardBg,
+                borderColor: themeColors.borderDefault,
+                shadowOpacity: isDark ? 0.35 : 0.05,
+              },
+            ]}
+          >
             {section.items.map((item, index) => {
               const IconComp = item.icon;
               return (
                 <TouchableOpacity
                   key={item.label}
-                  style={[styles.menuRow, index < section.items.length - 1 && styles.menuRowBorder]}
+                  style={[
+                    styles.menuRow,
+                    index < section.items.length - 1 && [
+                      styles.menuRowBorder,
+                      { borderBottomColor: themeColors.borderHairline },
+                    ],
+                  ]}
                   onPress={() => {
                     if ('onPress' in item && typeof item.onPress === 'function') {
                       item.onPress();
@@ -401,9 +524,19 @@ export default function AccountScreen() {
                   }}
                   activeOpacity={0.7}
                 >
-                  <IconComp size={18} color={colors.textPrimary} weight="regular" style={styles.menuIcon} />
-                  <Text style={styles.menuLabel}>{item.label}</Text>
-                  <CaretRight size={14} color={colors.textMuted} weight="bold" />
+                  <View
+                    style={[
+                      styles.menuIconBox,
+                      {
+                        backgroundColor: themeColors.surfaceSubtle,
+                        borderColor: themeColors.borderHairline,
+                      },
+                    ]}
+                  >
+                    <IconComp size={16} color={themeColors.textPrimary} weight="regular" />
+                  </View>
+                  <Text style={[styles.menuLabel, { color: themeColors.textPrimary }]}>{item.label}</Text>
+                  <CaretRight size={14} color={themeColors.textMuted} weight="bold" />
                 </TouchableOpacity>
               );
             })}
@@ -779,24 +912,83 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
     paddingHorizontal: 4,
   },
-  menuCard: {
-    backgroundColor: colors.cardBg,
-    borderRadius: radii.sm,
+  themeCard: {
+    borderRadius: radii.md,
     borderWidth: 1,
-    borderColor: colors.borderHairline,
+    padding: 14,
+    gap: 12,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  themeInfoRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  themeTitle: {
+    fontFamily: typography.fontFamilies.sansBold,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  themeSubtitle: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 11,
+    marginTop: 2,
+  },
+  segmentedContainer: {
+    flexDirection: 'row',
+    borderRadius: radii.full,
+    borderWidth: 1,
+    padding: 3,
+    gap: 4,
+  },
+  segmentButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 8,
+    borderRadius: radii.full,
+  },
+  segmentButtonActive: {
+    shadowOffset: { width: 0, height: 1 },
+    shadowRadius: 3,
+    elevation: 2,
+  },
+  segmentLabel: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 12,
+  },
+  menuCard: {
+    borderRadius: radii.md,
+    borderWidth: 1,
     overflow: 'hidden',
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 6,
+    elevation: 2,
   },
   menuRow: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 14,
-    paddingVertical: 12,
-    minHeight: 48,
-    gap: 10,
+    paddingVertical: 11,
+    minHeight: 50,
+    gap: 12,
   },
   menuRowBorder: {
     borderBottomWidth: 1,
-    borderBottomColor: colors.borderHairline,
+  },
+  menuIconBox: {
+    width: 32,
+    height: 32,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   menuIcon: {
     marginRight: 2,
@@ -806,7 +998,6 @@ const styles = StyleSheet.create({
     fontFamily: typography.fontFamilies.sans,
     fontSize: 13,
     fontWeight: '600',
-    color: colors.textPrimary,
   },
   logoutButton: {
     flexDirection: 'row',

@@ -1,6 +1,8 @@
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { MagnifyingGlass, Bell } from 'phosphor-react-native';
-import { colors, radius, spacing, typography } from '../../theme/tokens';
+import { MagnifyingGlass, Bell, Sun, Moon } from 'phosphor-react-native';
+import * as Haptics from 'expo-haptics';
+import { radius, spacing, typography } from '../../theme/tokens';
+import { useTheme } from '../../theme/ThemeContext';
 
 interface HomeHeaderProps {
   topInset: number;
@@ -13,25 +15,76 @@ export default function HomeHeader({
   onSearchPress,
   onNotificationPress,
 }: HomeHeaderProps) {
+  const { colors, isDark, toggleTheme } = useTheme();
+
+  const handleToggleTheme = () => {
+    try {
+      void Haptics.selectionAsync();
+    } catch {
+      // safe fallback
+    }
+    void toggleTheme();
+  };
+
   return (
-    <View style={[styles.container, { paddingTop: Math.max(topInset, 12) + 6 }]}>
+    <View
+      style={[
+        styles.container,
+        {
+          paddingTop: Math.max(topInset, 12) + 6,
+          backgroundColor: colors.bgCanvas,
+          borderBottomColor: colors.borderHairline,
+        },
+      ]}
+    >
       {/* Brand & Workshop Reg Mark */}
       <View style={styles.brandRow}>
         <View style={styles.brandTitleCol}>
-          <Text style={styles.brandMark}>LAPTOPMITRA</Text>
-          <Text style={styles.inspectionMark}>THE CERTIFIED BENCH • REFURBISHED IN</Text>
+          <Text style={[styles.brandMark, { color: colors.textPrimary }]}>LAPTOP MITRA</Text>
+          <Text style={[styles.inspectionMark, { color: colors.accentDefault }]}>
+            THE CERTIFIED BENCH • REFURBISHED IN INDIA
+          </Text>
         </View>
 
         <View style={styles.actionsRow}>
+          {/* Quick Theme Switcher */}
+          <TouchableOpacity
+            style={[
+              styles.iconBtn,
+              {
+                backgroundColor: colors.cardBg,
+                borderColor: colors.borderDefault,
+              },
+            ]}
+            onPress={handleToggleTheme}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            accessibilityRole="button"
+            accessibilityLabel={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            activeOpacity={0.7}
+          >
+            {isDark ? (
+              <Sun size={18} color={colors.accentDefault} weight="bold" />
+            ) : (
+              <Moon size={18} color={colors.textPrimary} weight="bold" />
+            )}
+          </TouchableOpacity>
+
           {onNotificationPress && (
             <TouchableOpacity
-              style={styles.iconBtn}
+              style={[
+                styles.iconBtn,
+                {
+                  backgroundColor: colors.cardBg,
+                  borderColor: colors.borderDefault,
+                },
+              ]}
               onPress={onNotificationPress}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               accessibilityRole="button"
               accessibilityLabel="Notifications"
+              activeOpacity={0.7}
             >
-              <Bell size={20} color={colors.textPrimary} weight="light" />
+              <Bell size={18} color={colors.textPrimary} weight="light" />
             </TouchableOpacity>
           )}
         </View>
@@ -39,18 +92,32 @@ export default function HomeHeader({
 
       {/* Tap-to-Search Input */}
       <TouchableOpacity
-        style={styles.searchBar}
+        style={[
+          styles.searchBar,
+          {
+            backgroundColor: colors.cardBg,
+            borderColor: colors.borderDefault,
+          },
+        ]}
         onPress={onSearchPress}
         activeOpacity={0.8}
         accessibilityRole="button"
         accessibilityLabel="Search certified laptops, brands, and models"
       >
         <MagnifyingGlass size={16} color={colors.accentDefault} weight="regular" />
-        <Text style={styles.searchPlaceholder}>
+        <Text style={[styles.searchPlaceholder, { color: colors.textMuted }]}>
           Search inventory (e.g. MacBook Air M1, ThinkPad T14)...
         </Text>
-        <View style={styles.searchKbd}>
-          <Text style={styles.searchKbdText}>SCAN</Text>
+        <View
+          style={[
+            styles.searchKbd,
+            {
+              backgroundColor: colors.bgCanvas,
+              borderColor: colors.borderHairline,
+            },
+          ]}
+        >
+          <Text style={[styles.searchKbdText, { color: colors.textMuted }]}>SCAN</Text>
         </View>
       </TouchableOpacity>
     </View>
@@ -59,11 +126,9 @@ export default function HomeHeader({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.bgCanvas,
     paddingHorizontal: spacing.lg,
     paddingBottom: spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: colors.borderDefault,
   },
   brandRow: {
     flexDirection: 'row',
@@ -78,14 +143,12 @@ const styles = StyleSheet.create({
     fontFamily: typography.fontFamilies.serif,
     fontSize: 22,
     fontWeight: '700',
-    color: colors.textPrimary,
     letterSpacing: -0.5,
   },
   inspectionMark: {
     fontFamily: typography.fontFamilies.mono,
     fontSize: 8,
     fontWeight: '600',
-    color: colors.accentDefault,
     letterSpacing: 0.6,
   },
   actionsRow: {
@@ -96,43 +159,35 @@ const styles = StyleSheet.create({
   iconBtn: {
     width: 36,
     height: 36,
-    borderRadius: radius.xs,
+    borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.borderDefault,
-    backgroundColor: colors.cardBg,
     justifyContent: 'center',
     alignItems: 'center',
   },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.cardBg,
     borderWidth: 1,
-    borderColor: colors.borderDefault,
-    borderRadius: radius.xs,
+    borderRadius: radius.md,
     paddingHorizontal: 12,
-    height: 42,
+    height: 44,
     gap: 10,
   },
   searchPlaceholder: {
     flex: 1,
     fontFamily: typography.fontFamilies.sans,
     fontSize: 12,
-    color: colors.textMuted,
   },
   searchKbd: {
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: radius.xs,
-    backgroundColor: colors.bgCanvas,
     borderWidth: 1,
-    borderColor: colors.borderHairline,
   },
   searchKbdText: {
     fontFamily: typography.fontFamilies.mono,
     fontSize: 8,
     fontWeight: '700',
-    color: colors.textMuted,
     letterSpacing: 0.4,
   },
 });

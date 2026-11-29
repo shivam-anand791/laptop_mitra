@@ -50,10 +50,12 @@ import { CartItem } from '@laptopmitra/types';
 import { MainStackNavigationProp } from '../../navigation/types';
 import Button from '../../components/ui/Button';
 import { colors, radii, spacing, typography } from '../../theme/tokens';
+import { useTheme } from '../../theme/ThemeContext';
 
 export default function CartScreen() {
   const navigation = useNavigation<MainStackNavigationProp>();
   const insets = useSafeAreaInsets();
+  const { colors: themeColors } = useTheme();
   const { isAuthenticated } = useAuth();
   const { data: cart, isLoading, error: cartLoadError, refetch: refetchCart } = useCart();
   const { cartSyncError, isRetryingCartSync, retryCartSync } = useCartSyncState();
@@ -684,7 +686,16 @@ export default function CartScreen() {
       />
 
       {/* Sticky Bottom Bar */}
-      <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, 14) }]}>
+      <View
+        style={[
+          styles.bottomBar,
+          {
+            paddingBottom: Math.max(insets.bottom, 14) + 68,
+            backgroundColor: themeColors.cardBg,
+            borderTopColor: themeColors.borderHairline,
+          },
+        ]}
+      >
         <View style={styles.bottomPriceWrap}>
           <Text style={styles.bottomPriceLabel}>TOTAL PAYABLE</Text>
           <Text style={styles.bottomPriceValue}>{formatPrice(finalAmount)}</Text>
