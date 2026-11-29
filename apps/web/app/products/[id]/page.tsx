@@ -2387,6 +2387,18 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                 <span className="text-[10px] text-slate-500 font-medium hidden md:inline">
                   {selectedVariant ? selectedVariant.name : `${activeRam} • ${activeStorage}`}
                 </span>
+                {!outOfStock && (
+                  <>
+                    <span className="text-slate-300 hidden sm:inline">|</span>
+                    <span className="inline-flex items-center gap-1.5 text-[10px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 font-semibold shadow-2xs">
+                      <span className="relative flex h-1.5 w-1.5">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                        <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-600" />
+                      </span>
+                      Dispatches in 24h
+                    </span>
+                  </>
+                )}
               </div>
             </div>
           </div>

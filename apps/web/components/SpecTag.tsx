@@ -62,10 +62,15 @@ export default function SpecTag({ variant = 'default', value, className = '' }: 
     <span
       className={[
         'inline-flex items-center px-1.5 py-0.5 rounded-md border',
-        'text-[10px] font-semibold leading-tight whitespace-nowrap',
+        'text-[10px] font-semibold leading-tight whitespace-nowrap tabular-nums',
         className,
       ].join(' ')}
-      style={{ background: style.bg, color: style.text, borderColor: style.border }}
+      style={{
+        background: style.bg,
+        color: style.text,
+        borderColor: style.border,
+        fontVariantNumeric: 'tabular-nums',
+      }}
     >
       {displayValue || value}
     </span>

@@ -15,6 +15,7 @@ import FilterSidebar, {
 } from '../../components/FilterSidebar';
 import { ProductCardSkeleton } from '../../components/ui/Skeleton';
 import EmptyState from '../../components/EmptyState';
+import TrustStrip from '../../components/TrustStrip';
 import { Product, Category, ProductFilterFacets } from '../../lib/types';
 import { api } from '../../lib/api';
 import { NEXT_PUBLIC_WHATSAPP_NUMBER } from '../../lib/config';
@@ -438,6 +439,136 @@ function ProductsContent() {
 
         {/* Main Product Area */}
         <div className="lg:col-span-3 space-y-6">
+          {/* Quick-Filter Pill Tabs (Inspired by YourKitchen / NovaBites Tab Filtering) */}
+          <div className="overflow-x-auto pb-1 scrollbar-none">
+            <div className="flex items-center gap-2 min-w-max">
+              {[
+                {
+                  id: 'all',
+                  label: '⚡ All Laptops',
+                  isActive:
+                    filters.category === 'all' &&
+                    filters.priceRange === 'all' &&
+                    filters.brands.length === 0 &&
+                    filters.rams.length === 0 &&
+                    filters.grades.length === 0,
+                  onClick: () => {
+                    setFilters((prev) => ({
+                      ...prev,
+                      category: 'all',
+                      priceRange: 'all',
+                      brands: [],
+                      rams: [],
+                      grades: [],
+                    }));
+                  },
+                },
+                {
+                  id: 'under-25k',
+                  label: '💰 Under ₹25,000',
+                  isActive: filters.priceRange === 'under-25k',
+                  onClick: () => {
+                    setFilters((prev) => ({
+                      ...prev,
+                      priceRange: prev.priceRange === 'under-25k' ? 'all' : 'under-25k',
+                    }));
+                  },
+                },
+                {
+                  id: 'lenovo',
+                  label: '💼 ThinkPad',
+                  isActive: filters.brands.includes('Lenovo'),
+                  onClick: () => {
+                    setFilters((prev) => ({
+                      ...prev,
+                      brands: prev.brands.includes('Lenovo')
+                        ? prev.brands.filter((b) => b !== 'Lenovo')
+                        : [...prev.brands, 'Lenovo'],
+                    }));
+                  },
+                },
+                {
+                  id: 'dell',
+                  label: '🏢 Dell Latitude',
+                  isActive: filters.brands.includes('Dell'),
+                  onClick: () => {
+                    setFilters((prev) => ({
+                      ...prev,
+                      brands: prev.brands.includes('Dell')
+                        ? prev.brands.filter((b) => b !== 'Dell')
+                        : [...prev.brands, 'Dell'],
+                    }));
+                  },
+                },
+                {
+                  id: 'hp',
+                  label: '🛡️ HP EliteBook',
+                  isActive: filters.brands.includes('HP'),
+                  onClick: () => {
+                    setFilters((prev) => ({
+                      ...prev,
+                      brands: prev.brands.includes('HP')
+                        ? prev.brands.filter((b) => b !== 'HP')
+                        : [...prev.brands, 'HP'],
+                    }));
+                  },
+                },
+                {
+                  id: 'apple',
+                  label: '🍎 Apple MacBook',
+                  isActive: filters.brands.includes('Apple'),
+                  onClick: () => {
+                    setFilters((prev) => ({
+                      ...prev,
+                      brands: prev.brands.includes('Apple')
+                        ? prev.brands.filter((b) => b !== 'Apple')
+                        : [...prev.brands, 'Apple'],
+                    }));
+                  },
+                },
+                {
+                  id: 'ram-16',
+                  label: '🚀 16GB+ RAM',
+                  isActive: filters.rams.includes('16GB') || filters.rams.includes('32GB'),
+                  onClick: () => {
+                    setFilters((prev) => ({
+                      ...prev,
+                      rams: prev.rams.includes('16GB')
+                        ? prev.rams.filter((r) => r !== '16GB' && r !== '32GB')
+                        : Array.from(new Set([...prev.rams, '16GB', '32GB'])),
+                    }));
+                  },
+                },
+                {
+                  id: 'grade-aplus',
+                  label: '✨ Grade A+ Pristine',
+                  isActive: filters.grades.includes('A+'),
+                  onClick: () => {
+                    setFilters((prev) => ({
+                      ...prev,
+                      grades: prev.grades.includes('A+')
+                        ? prev.grades.filter((g) => g !== 'A+')
+                        : [...prev.grades, 'A+'],
+                    }));
+                  },
+                },
+              ].map((pill) => (
+                <button
+                  key={pill.id}
+                  type="button"
+                  onClick={pill.onClick}
+                  className={`inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                    pill.isActive
+                      ? 'bg-[#0B1F4B] text-white shadow-xs ring-2 ring-[#0B1F4B]/20'
+                      : 'bg-[#FFFDF9] text-[#0B1F4B] border border-[#E6DFD5] hover:border-[#2563EB]/40 hover:bg-[#FAF6EF]'
+                  }`}
+                >
+                  {pill.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {/* Top Sort & Summary Bar */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD5] shadow-xs">
             <div className="text-xs text-[#475569] font-medium flex items-center gap-2">
@@ -505,6 +636,9 @@ function ProductsContent() {
           )}
         </div>
       </div>
+
+      {/* Infinite Trust & Certification Strip */}
+      <TrustStrip className="mt-12 rounded-2xl overflow-hidden" />
     </div>
   );
 }

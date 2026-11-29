@@ -280,6 +280,92 @@ body {
 .stagger-children > *:nth-child(6) { animation-delay: 300ms; }
 
 /* ── Standardized Motion Utility Classes ── */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 32px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hero-entrance {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes accordion-down {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height, auto);
+    opacity: 1;
+  }
+}
+
+@keyframes accordion-up {
+  from {
+    height: var(--radix-accordion-content-height, auto);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+
 .animate-fade-in {
   animation: fade-in var(--motion-reveal) var(--motion-ease) forwards;
 }
@@ -357,14 +443,14 @@ body {
 
 /* Smooth calm hover elevation for cards & surfaces */
 .hover-elevation {
-  transition: transform var(--motion-hover) var(--motion-ease),
-              box-shadow var(--motion-hover) var(--motion-ease),
-              border-color var(--motion-hover) var(--motion-ease);
+  transition: transform 250ms var(--motion-ease),
+              box-shadow 250ms var(--motion-ease),
+              border-color 250ms var(--motion-ease);
   will-change: transform;
 }
 .hover-elevation:hover {
-  transform: translate3d(0, -2px, 0);
-  box-shadow: var(--shadow-card-hover);
+  transform: translate3d(0, -5px, 0);
+  box-shadow: 0 12px 28px -6px rgba(11, 31, 75, 0.12), 0 8px 12px -4px rgba(11, 31, 75, 0.05);
 }
 
 .hover-scale-subtle {
@@ -410,12 +496,7 @@ body {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .animate-marquee {
-    animation: none !important;
-    transform: none !important;
-  }
-}
+
 
 .brand-mask-edges {
   mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
@@ -461,37 +542,7 @@ body {
   animation: spin 1s linear infinite;
 }
 
-/* ============================================================
-   REDUCED MOTION
-   ============================================================ */
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-
-  .hover-elevation:hover,
-  .hover-scale-subtle:hover,
-  .hover-scale-subtle:active {
-    transform: none !important;
-  }
-
-  .stagger-children > *,
-  .stagger-reveal > * {
-    opacity: 1 !important;
-    animation: none !important;
-  }
-
-  .skeleton-shimmer {
-    animation: none;
-    opacity: 0.5;
-  }
-}
 
 /* ============================================================
    ADMIN PANEL STYLES (existing, updated with new tokens)
@@ -849,11 +900,11 @@ body {
   0%, 100% {
     transform: scale(1);
   }
-  35% {
-    transform: scale(1.35) rotate(-10deg);
+  40% {
+    transform: scale(1.12);
   }
-  65% {
-    transform: scale(0.9) rotate(5deg);
+  75% {
+    transform: scale(0.98);
   }
 }
 
@@ -897,6 +948,14 @@ body {
 .stagger-6 { animation-delay: 300ms; }
 
 /* Micro-Interaction Classes */
+.tabular-nums,
+[data-tabular-num],
+.font-mono {
+  font-variant-numeric: tabular-nums;
+  -webkit-font-feature-settings: "tnum";
+  font-feature-settings: "tnum";
+}
+
 .interactive-lift {
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
 }
@@ -965,15 +1024,5 @@ body {
   animation: spotlight-progress 4000ms linear forwards;
 }
 
-/* Accessibility: Strict Prefers Reduced Motion */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  ::before,
-  ::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
+
 

@@ -53,24 +53,37 @@ export default function PriceDisplay({
       }`}
     >
       <div className="flex items-baseline gap-2 flex-wrap">
-        <span className={`font-black text-[#111827] font-sans tracking-tight ${s.price}`}>
+        <span
+          className={`font-black text-[#111827] font-sans tracking-tight tabular-nums ${s.price}`}
+          style={{ fontVariantNumeric: 'tabular-nums' }}
+        >
           {formatINR(price)}
         </span>
         {compareAtPrice && compareAtPrice > price && (
-          <span className={`line-through text-[#94A3B8] font-medium ${s.compare}`} aria-hidden="true">
+          <span
+            className={`line-through text-[#94A3B8] font-medium tabular-nums ${s.compare}`}
+            style={{ fontVariantNumeric: 'tabular-nums' }}
+            aria-hidden="true"
+          >
             {formatINR(compareAtPrice)}
           </span>
         )}
       </div>
 
       {savings && (
-        <p className={`text-[#15803D] font-semibold ${s.savings}`}>
+        <p
+          className={`text-[#15803D] font-semibold tabular-nums ${s.savings}`}
+          style={{ fontVariantNumeric: 'tabular-nums' }}
+        >
           Save {formatINR(savings)} ({discountPercent}% off)
         </p>
       )}
 
       {showEmit && (
-        <p className={`text-[#475569] font-medium ${s.savings}`}>
+        <p
+          className={`text-[#475569] font-medium tabular-nums ${s.savings}`}
+          style={{ fontVariantNumeric: 'tabular-nums' }}
+        >
           Or {formatINR(Math.round(price / 12))}/mo No-Cost EMI
         </p>
       )}

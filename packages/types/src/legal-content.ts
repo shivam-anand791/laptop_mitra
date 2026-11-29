@@ -145,7 +145,11 @@ export const TERMS_CONTENT = {
       content: 'In no event shall LaptopMitra be liable for any indirect, incidental, special, consequential, or punitive damages, including without limitation, loss of profits, data, use, goodwill, or other intangible losses, resulting from your access to or use of or inability to access or use the services.',
     },
     {
-      title: '8. Contact Us',
+      title: '8. User Interface Experience & Motion Settings',
+      content: 'To deliver a fluid, high-fidelity, and consistent shopping experience across all desktop and mobile devices, reduced-animation modes have been toggled off by default across our digital storefront. Interactive micro-interactions, scroll reveals, hardware diagnostics animations, and real-time metric count-up effects remain active to provide tactile visual feedback on device specifications, certified grades, and order status.',
+    },
+    {
+      title: '9. Contact Us',
       content: 'If you have any questions about these Terms, please contact us at support@laptopmitra.in or call our pan-India helpline.',
     },
   ],
@@ -175,8 +179,8 @@ export const PRIVACY_CONTENT = {
       content: 'We do not sell your personal data. We may share your information only in the following circumstances:\n• Service Providers: We use trusted third-party payment gateways and logistics partners who process data on our behalf.\n• Legal Requirements: We may disclose information if required by law or in response to valid requests by public authorities (e.g., GST filings).',
     },
     {
-      title: '4. Cookies and Tracking',
-      content: 'We use cookies to maintain your session (login state) and to store your cart preferences. You can instruct your browser to refuse all cookies, but some portions of our Service may not function properly without them.',
+      title: '4. Cookies, Tracking & Interface Preferences',
+      content: 'We use cookies to maintain your session (login state) and to store your cart preferences. You can instruct your browser to refuse all cookies, but some portions of our Service may not function properly without them.\n\nVisual Motion & Experience: To deliver an intentional, crafted browsing experience, reduced-motion restrictions are toggled off by default so that all interactive product inspection benched checks, condition switches, and numeric animations render as designed.',
     },
     {
       title: '5. Data Security',

@@ -23,13 +23,14 @@ export default function RevealOnScroll({
   children,
   className = '',
   delayMs = 0,
-  durationMs = 500,
+  durationMs = 550,
   direction = 'up',
   as: Component = 'div',
 }: RevealOnScrollProps) {
   const prefersReducedMotion = useReducedMotion();
   const [ref, isIntersecting] = useIntersectionObserver<HTMLDivElement>({
-    threshold: 0.1,
+    threshold: 0.05,
+    rootMargin: '0px 0px 40px 0px',
     triggerOnce: true,
   });
 
@@ -37,7 +38,7 @@ export default function RevealOnScroll({
     return <Component className={className}>{children}</Component>;
   }
 
-  const translate = direction === 'up' ? 'translate3d(0, 16px, 0)' : 'none';
+  const translate = direction === 'up' ? 'translate3d(0, 32px, 0)' : 'none';
 
   return (
     <Component

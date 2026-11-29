@@ -436,21 +436,26 @@ export default function CertifiedBench({ className = '' }: { className?: string 
               return (
                 <div
                   key={item.step}
-                  className="p-4 sm:p-5 rounded-2xl bg-[#FAF6EF] border border-[#E6DFD5] space-y-2.5 relative group hover:border-blue-300 hover:shadow-xs transition-all"
+                  className="p-5 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD5] space-y-2.5 relative overflow-hidden group hover:border-[#2563EB]/40 hover:-translate-y-0.5 hover:shadow-md transition-all duration-300"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="w-7 h-7 rounded-lg bg-[#2563EB] text-white text-xs font-black flex items-center justify-center shadow-xs">
+                  {/* Subtle Large Number Watermark (Editorial Style inspired by Glams) */}
+                  <span className="absolute -right-2 -bottom-3 text-5xl font-black text-[#0B1F4B]/[0.04] select-none pointer-events-none group-hover:text-[#2563EB]/[0.08] transition-colors">
+                    {item.step}
+                  </span>
+
+                  <div className="flex items-center justify-between relative z-10">
+                    <span className="w-8 h-8 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] text-[#2563EB] text-xs font-black flex items-center justify-center shadow-2xs group-hover:bg-[#2563EB] group-hover:text-white transition-colors">
                       {item.step}
                     </span>
                     <StepIcon className="w-4 h-4 text-slate-400 group-hover:text-[#2563EB] transition-colors" />
                     {idx < 3 && (
-                      <span className="hidden lg:block absolute -right-2.5 top-6 text-slate-300 font-bold text-xs z-10">
+                      <span className="hidden lg:block absolute -right-3 top-2 text-slate-300 font-bold text-xs z-10">
                         →
                       </span>
                     )}
                   </div>
-                  <h4 className="text-sm font-bold text-[#0B1F4B]">{item.title}</h4>
-                  <p className="text-xs text-slate-600 leading-relaxed">{item.desc}</p>
+                  <h4 className="text-sm font-bold text-[#0B1F4B] relative z-10">{item.title}</h4>
+                  <p className="text-xs text-slate-600 leading-relaxed relative z-10">{item.desc}</p>
                 </div>
               );
             })}
@@ -491,10 +496,10 @@ export default function CertifiedBench({ className = '' }: { className?: string 
                 <button
                   key={cat.id}
                   onClick={() => setActiveCategory(cat.id)}
-                  className={`w-full text-left p-3.5 rounded-2xl border transition-all flex items-center justify-between group cursor-pointer ${
+                  className={`w-full text-left p-3.5 rounded-2xl border transition-all duration-200 flex items-center justify-between group cursor-pointer ${
                     isActive
-                      ? 'bg-blue-50/70 border-[#2563EB] shadow-xs ring-1 ring-[#2563EB]/20'
-                      : 'bg-[#FAF6EF] border-[#E6DFD5] hover:border-slate-300'
+                      ? 'bg-blue-50/80 border-[#2563EB] shadow-xs ring-1 ring-[#2563EB]/25 scale-[1.01]'
+                      : 'bg-[#FAF6EF] border-[#E6DFD5] hover:border-slate-300 hover:bg-[#FFFDF9]'
                   }`}
                 >
                   <div className="flex items-center gap-3">
@@ -630,10 +635,10 @@ export default function CertifiedBench({ className = '' }: { className?: string 
               <button
                 key={g.grade}
                 onClick={() => setSelectedGrade(g.grade)}
-                className={`p-5 rounded-2xl border text-left transition-all cursor-pointer group flex flex-col justify-between ${
+                className={`p-5 rounded-2xl border text-left transition-all duration-200 cursor-pointer group flex flex-col justify-between ${
                   isSelected
-                    ? 'border-[#2563EB] bg-blue-50/40 shadow-xs ring-2 ring-[#2563EB]/20'
-                    : 'border-[#E6DFD5] bg-[#FAF6EF] hover:border-slate-300'
+                    ? 'border-[#2563EB] bg-blue-50/50 shadow-sm ring-2 ring-[#2563EB]/25 scale-[1.01]'
+                    : 'border-[#E6DFD5] bg-[#FAF6EF] hover:border-[#2563EB]/40 hover:bg-[#FFFDF9]'
                 }`}
               >
                 <div className="space-y-3">

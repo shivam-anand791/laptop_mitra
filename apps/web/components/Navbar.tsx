@@ -1203,7 +1203,7 @@ export default function Navbar() {
                         <span>Cart</span>
                       </div>
                       {itemCount > 0 && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-[#2563EB] border border-[#BFDBFE]">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-[#2563EB] border border-[#BFDBFE] tabular-nums">
                           {itemCount}
                         </span>
                       )}

@@ -96,33 +96,36 @@ const testimonials = [
   },
 ];
 
-/* ── OEM Brands (Strictly Lenovo, HP, Dell only) ── */
+/* ── OEM Enterprise Brands (Strictly Lenovo, Dell, HP) ── */
 const partnerBrands = [
   {
-    name: 'HP',
-    src: '/brands/hp.svg',
-    width: 44,
-    height: 44,
-    className: 'h-9 sm:h-11 w-auto',
+    name: 'Lenovo',
+    series: 'ThinkPad & ThinkBook',
+    src: '/brands/lenovo.svg',
+    width: 130,
+    height: 26,
+    className: 'h-6 sm:h-7 w-auto',
   },
   {
     name: 'Dell',
+    series: 'Latitude & Precision',
     src: '/brands/dell.svg',
     width: 44,
     height: 44,
-    className: 'h-9 sm:h-11 w-auto',
+    className: 'h-8 sm:h-9 w-auto',
   },
   {
-    name: 'Lenovo',
-    src: '/brands/lenovo.svg',
-    width: 140,
-    height: 28,
-    className: 'h-[22px] sm:h-7 w-auto',
+    name: 'HP',
+    series: 'EliteBook & ProBook',
+    src: '/brands/hp.svg',
+    width: 44,
+    height: 44,
+    className: 'h-8 sm:h-9 w-auto',
   },
 ];
 
-// Repeat 6 times per group (18 items = ~3,100px width), guaranteeing each group >= 100vw on 2560px screens.
-const brandRepeats = Array.from({ length: 6 }).flatMap(() => partnerBrands);
+// Clean, finite 3-repeat loop with series labels (avoids excessive 18-logo spam)
+const brandRepeats = Array.from({ length: 3 }).flatMap(() => partnerBrands);
 
 export default function HomePage() {
   const router = useRouter();
@@ -276,12 +279,22 @@ export default function HomePage() {
     }
   };
 
-  const dealProduct = products[0];
+  // Deduplicate deal product so it never clones the active hero spotlight laptop
+  const dealProduct = useMemo(() => {
+    const source = products.length > 0 ? products : MOCK_PRODUCTS;
+    return (
+      source.find((p) => p.slug.includes('thinkpad-x1') || p.id === 'prod-thinkpad-x1-carbon-g10') ||
+      source.find((p) => p.id !== 'prod-macbook-pro-16') ||
+      source[1] ||
+      source[0]
+    );
+  }, [products]);
+
   const dealImage = dealProduct
     ? getPrimaryImage(dealProduct)
-    : 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=1000&q=80';
-  const dealPrice = dealProduct ? Number(dealProduct.price) : 29990;
-  const dealCompare = dealProduct?.compareAtPrice ? Number(dealProduct.compareAtPrice) : 68000;
+    : 'https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?auto=format&fit=crop&w=1000&q=80';
+  const dealPrice = dealProduct ? Number(dealProduct.price) : 64999;
+  const dealCompare = dealProduct?.compareAtPrice ? Number(dealProduct.compareAtPrice) : 148000;
   const dealSavings = dealCompare - dealPrice;
   const dealDiscount = Math.round((dealSavings / dealCompare) * 100);
 
@@ -543,14 +556,23 @@ export default function HomePage() {
 
                   <div className="text-right">
                     <div className="flex items-baseline gap-2 justify-end">
-                      <span className="text-lg sm:text-xl font-black text-white tabular-nums">
+                      <span
+                        className="text-lg sm:text-xl font-black text-white tabular-nums"
+                        style={{ fontVariantNumeric: 'tabular-nums' }}
+                      >
                         ₹{activePrice.toLocaleString('en-IN')}
                       </span>
-                      <span className="text-xs line-through text-slate-400 font-medium tabular-nums">
+                      <span
+                        className="text-xs line-through text-slate-400 font-medium tabular-nums"
+                        style={{ fontVariantNumeric: 'tabular-nums' }}
+                      >
                         ₹{activeCompareAt.toLocaleString('en-IN')}
                       </span>
                     </div>
-                    <span className="text-[10px] font-bold text-[#38BDF8]">
+                    <span
+                      className="text-[10px] font-bold text-[#38BDF8] tabular-nums"
+                      style={{ fontVariantNumeric: 'tabular-nums' }}
+                    >
                       Save {activeDiscount}% (₹{activeSavings.toLocaleString('en-IN')} off)
                     </span>
                   </div>
@@ -581,7 +603,7 @@ export default function HomePage() {
                       key={activeProduct.id}
                       src={activeImage}
                       alt={activeProduct.name}
-                      className="w-full h-full object-contain drop-shadow-[0_20px_30px_rgba(0,0,0,0.7)] transition-all duration-300 ease-out group-hover:scale-105"
+                      className="w-full h-full object-contain drop-shadow-[0_20px_30px_rgba(0,0,0,0.7)] transition-all duration-300 ease-out group-hover:scale-[1.03]"
                       loading="eager"
                     />
 
@@ -791,10 +813,10 @@ export default function HomePage() {
           {/* Categories Responsive Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-6">
             {categories.map((cat, idx) => (
-              <RevealOnScroll key={cat.slug} delayMs={idx * 60} durationMs={500} className="h-full">
+              <RevealOnScroll key={cat.slug} delayMs={idx * 100} durationMs={600} className="h-full">
                 <Link
                   href={`/products?category=${cat.slug}`}
-                  className="group relative h-full rounded-2xl overflow-hidden bg-[#FFFDF9] border border-[#E6DFD5] hover:border-[#2563EB] shadow-xs hover:shadow-xl hover:shadow-blue-900/5 hover-elevation transition-all duration-300 p-4 flex flex-col justify-between"
+                  className="group relative h-full rounded-2xl overflow-hidden bg-[#FFFDF9] border border-[#E6DFD5] hover:border-[#2563EB] shadow-xs hover:shadow-xl hover:shadow-blue-900/10 hover-elevation transition-all duration-300 p-4 flex flex-col justify-between"
                 >
                   <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-[#FAF6EF] mb-3.5">
                     <Image
@@ -802,7 +824,7 @@ export default function HomePage() {
                       alt={cat.title}
                       fill
                       sizes="(max-width: 768px) 50vw, 20vw"
-                      className="object-cover group-hover:scale-108 transition-transform duration-500 ease-out"
+                      className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
                     />
                     <div className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-md bg-[#0B1F4B]/85 backdrop-blur-xs text-[10px] font-bold text-white shadow-xs">
                       {cat.tagline}
@@ -821,7 +843,7 @@ export default function HomePage() {
 
                     <div className="mt-3 pt-2.5 border-t border-[#E6DFD5]/60 flex items-center justify-between text-[11px] font-bold text-[#2563EB]">
                       <span>Explore Devices</span>
-                      <span className="group-hover:translate-x-1 transition-transform">→</span>
+                      <span className="group-hover:translate-x-1.5 transition-transform duration-200">→</span>
                     </div>
                   </div>
                 </Link>
@@ -923,21 +945,30 @@ export default function HomePage() {
                     </span>
                     <div className="flex items-center gap-1.5 font-mono">
                       <div className="px-2.5 py-1 rounded-md bg-[#142347] border border-[#23396D] text-center min-w-[38px]">
-                        <span className="text-sm font-black text-white tabular-nums block leading-tight">
+                        <span
+                          className="text-sm font-black text-white tabular-nums block leading-tight font-mono"
+                          style={{ fontVariantNumeric: 'tabular-nums' }}
+                        >
                           {String(timeLeft?.hours ?? 14).padStart(2, '0')}
                         </span>
                         <span className="text-[8px] text-slate-400 font-bold uppercase block leading-tight">HRS</span>
                       </div>
                       <span className="text-sm font-bold text-slate-500">:</span>
                       <div className="px-2.5 py-1 rounded-md bg-[#142347] border border-[#23396D] text-center min-w-[38px]">
-                        <span className="text-sm font-black text-white tabular-nums block leading-tight">
+                        <span
+                          className="text-sm font-black text-white tabular-nums block leading-tight font-mono"
+                          style={{ fontVariantNumeric: 'tabular-nums' }}
+                        >
                           {String(timeLeft?.minutes ?? 28).padStart(2, '0')}
                         </span>
                         <span className="text-[8px] text-slate-400 font-bold uppercase block leading-tight">MINS</span>
                       </div>
                       <span className="text-sm font-bold text-slate-500">:</span>
                       <div className="px-2.5 py-1 rounded-md bg-[#142347] border border-[#23396D] text-center min-w-[38px]">
-                        <span className="text-sm font-black text-white tabular-nums block leading-tight">
+                        <span
+                          className="text-sm font-black text-white tabular-nums block leading-tight font-mono"
+                          style={{ fontVariantNumeric: 'tabular-nums' }}
+                        >
                           {String(timeLeft?.seconds ?? 37).padStart(2, '0')}
                         </span>
                         <span className="text-[8px] text-slate-400 font-bold uppercase block leading-tight">SECS</span>
@@ -948,10 +979,16 @@ export default function HomePage() {
                   {/* Bottom Row: Price on left, Explore Deal CTA on right */}
                   <div className="mt-5 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
                     <div className="flex items-baseline gap-3">
-                      <span className="text-2xl sm:text-3xl font-black text-white tabular-nums">
+                      <span
+                        className="text-2xl sm:text-3xl font-black text-white tabular-nums"
+                        style={{ fontVariantNumeric: 'tabular-nums' }}
+                      >
                         ₹{dealPrice.toLocaleString('en-IN')}
                       </span>
-                      <span className="text-sm sm:text-base line-through text-slate-400 font-medium tabular-nums">
+                      <span
+                        className="text-sm sm:text-base line-through text-slate-400 font-medium tabular-nums"
+                        style={{ fontVariantNumeric: 'tabular-nums' }}
+                      >
                         ₹{dealCompare.toLocaleString('en-IN')}
                       </span>
                     </div>
@@ -1004,30 +1041,30 @@ export default function HomePage() {
       <section className="py-12 sm:py-16 lg:py-20 bg-[#F7F4EE]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 text-center">
-            <RevealOnScroll delayMs={0} durationMs={500} className="h-full">
+            <RevealOnScroll delayMs={0} durationMs={600} className="h-full">
               <div className="p-5 sm:p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD5] shadow-xs space-y-1 hover-elevation h-full">
                 <div className="text-3xl sm:text-4xl font-black text-[#2563EB]">
-                  <AnimatedCounter target={1500} suffix="+" />
+                  <AnimatedCounter target={1500} suffix="+" duration={1600} />
                 </div>
                 <p className="text-xs font-bold text-[#111827]">Devices Sold &amp; Certified</p>
                 <p className="text-[11px] text-[#475569]">Inspected across 32 checkpoints</p>
               </div>
             </RevealOnScroll>
 
-            <RevealOnScroll delayMs={60} durationMs={500} className="h-full">
+            <RevealOnScroll delayMs={120} durationMs={600} className="h-full">
               <div className="p-5 sm:p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD5] shadow-xs space-y-1 hover-elevation h-full">
                 <div className="text-3xl sm:text-4xl font-black text-[#2563EB]">
-                  <AnimatedCounter target={27} suffix="+" />
+                  <AnimatedCounter target={27} suffix="+" duration={1600} />
                 </div>
                 <p className="text-xs font-bold text-[#111827]">Corporate Clients</p>
                 <p className="text-[11px] text-[#475569]">Equipped with bulk IT fleets</p>
               </div>
             </RevealOnScroll>
 
-            <RevealOnScroll delayMs={120} durationMs={500} className="h-full">
+            <RevealOnScroll delayMs={240} durationMs={600} className="h-full">
               <div className="p-5 sm:p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD5] shadow-xs space-y-1 hover-elevation h-full">
                 <div className="text-3xl sm:text-4xl font-black text-[#2563EB]">
-                  <AnimatedCounter target={95} suffix="%" />
+                  <AnimatedCounter target={95} suffix="%" duration={1600} />
                 </div>
                 <p className="text-xs font-bold text-[#111827]">Satisfaction Rate</p>
                 <p className="text-[11px] text-[#475569]">
@@ -1038,10 +1075,10 @@ export default function HomePage() {
               </div>
             </RevealOnScroll>
 
-            <RevealOnScroll delayMs={180} durationMs={500} className="h-full">
+            <RevealOnScroll delayMs={360} durationMs={600} className="h-full">
               <div className="p-5 sm:p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD5] shadow-xs space-y-1 hover-elevation h-full">
                 <div className="text-3xl sm:text-4xl font-black text-[#2563EB]">
-                  <AnimatedCounter target={2} suffix="+ Yrs" />
+                  <AnimatedCounter target={2} suffix="+ Yrs" duration={1600} />
                 </div>
                 <p className="text-xs font-bold text-[#111827]">Industry Experience</p>
                 <p className="text-[11px] text-[#475569]">Dedicated engineer team</p>
@@ -1077,7 +1114,9 @@ export default function HomePage() {
 
       {/* ─── 4.5 THE CERTIFIED BENCH (Quality Process & 32-Point Diagnostics) ─── */}
       <section id="quality-bench" className="scroll-mt-16 bg-[#FAF6EF] border-y border-[#E6DFD5] py-4">
-        <CertifiedBench />
+        <RevealOnScroll delayMs={60} durationMs={600}>
+          <CertifiedBench />
+        </RevealOnScroll>
       </section>
 
       {/* ─── 5. ENTERPRISE BRANDS LOGO MARQUEE ─── */}
@@ -1093,13 +1132,13 @@ export default function HomePage() {
 
           {/* Marquee Track with Edge Gradient Mask */}
           <div className="overflow-hidden relative w-full max-w-full brand-mask-edges">
-            <div className="flex items-center w-max animate-marquee motion-reduce:animate-none">
-              {/* Group 1 (Primary Accessible Group: 18 items >= 100vw on 2560px) */}
+            <div className="flex items-center w-max animate-marquee">
+              {/* Group 1 (Primary Accessible Group: 3 brands x 3 loops with series context) */}
               <div className="flex items-center shrink-0">
                 {brandRepeats.map((b, idx) => (
                   <div
                     key={`${b.name}-g1-${idx}`}
-                    className="flex items-center justify-center shrink-0 pr-14 sm:pr-20 lg:pr-24"
+                    className="flex items-center gap-3 shrink-0 pr-12 sm:pr-16 lg:pr-20 group/brand"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -1107,8 +1146,11 @@ export default function HomePage() {
                       alt={b.name}
                       width={b.width}
                       height={b.height}
-                      className={`${b.className} object-contain opacity-85 hover:opacity-100 hover:scale-105 transition-all duration-200 select-none motion-reduce:hover:scale-100`}
+                      className={`${b.className} object-contain opacity-85 group-hover/brand:opacity-100 transition-opacity duration-200 select-none`}
                     />
+                    <span className="text-[11px] font-semibold text-slate-500 group-hover/brand:text-[#0B1F4B] transition-colors whitespace-nowrap hidden sm:inline">
+                      {b.series}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -1118,7 +1160,7 @@ export default function HomePage() {
                 {brandRepeats.map((b, idx) => (
                   <div
                     key={`${b.name}-g2-${idx}`}
-                    className="flex items-center justify-center shrink-0 pr-14 sm:pr-20 lg:pr-24"
+                    className="flex items-center gap-3 shrink-0 pr-12 sm:pr-16 lg:pr-20 group/brand"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -1126,8 +1168,11 @@ export default function HomePage() {
                       alt=""
                       width={b.width}
                       height={b.height}
-                      className={`${b.className} object-contain opacity-85 hover:opacity-100 hover:scale-105 transition-all duration-200 select-none motion-reduce:hover:scale-100`}
+                      className={`${b.className} object-contain opacity-85 group-hover/brand:opacity-100 transition-opacity duration-200 select-none`}
                     />
+                    <span className="text-[11px] font-semibold text-slate-500 group-hover/brand:text-[#0B1F4B] transition-colors whitespace-nowrap hidden sm:inline">
+                      {b.series}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -1197,7 +1242,7 @@ export default function HomePage() {
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 items-stretch">
               {displayedProducts.map((p, idx) => (
-                <RevealOnScroll key={p.id} delayMs={(idx % 4) * 60} durationMs={500} className="h-full">
+                <RevealOnScroll key={p.id} delayMs={(idx % 4) * 100} durationMs={600} className="h-full">
                   <div className="flex flex-col h-full hover-elevation rounded-2xl">
                     <ProductCard product={p} className="h-full" />
                   </div>
@@ -1280,7 +1325,7 @@ export default function HomePage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {testimonials.map((t, idx) => (
-              <RevealOnScroll key={idx} delayMs={idx * 80} durationMs={500} className="h-full">
+              <RevealOnScroll key={idx} delayMs={idx * 120} durationMs={600} className="h-full">
                 <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD5] shadow-xs hover:shadow-lg hover:border-[#2563EB]/40 hover-elevation transition-all duration-300 space-y-4 flex flex-col justify-between h-full">
                   <div className="space-y-3">
                     <div className="flex items-center gap-1 text-amber-400 text-sm">
