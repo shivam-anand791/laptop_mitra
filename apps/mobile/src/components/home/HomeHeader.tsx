@@ -1,4 +1,5 @@
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { Image } from 'expo-image';
 import { MagnifyingGlass, Bell, Sun, Moon } from 'phosphor-react-native';
 import * as Haptics from 'expo-haptics';
 import { spacing, typography } from '../../theme/tokens';
@@ -37,10 +38,17 @@ export default function HomeHeader({
         },
       ]}
     >
-      {/* Brand & Workshop Reg Mark */}
+      {/* Brand & Workshop Reg Mark with Logo Icon */}
       <View style={styles.brandRow}>
         <View style={styles.brandTitleCol}>
-          <Text style={[styles.brandMark, { color: colors.textPrimary }]}>LAPTOP MITRA</Text>
+          <View style={styles.brandLogoRow}>
+            <Image
+              source={require('../../../assets/favicon.png')}
+              style={styles.brandLogoIcon}
+              contentFit="contain"
+            />
+            <Text style={[styles.brandMark, { color: colors.textPrimary }]}>LAPTOP MITRA</Text>
+          </View>
           <Text style={[styles.inspectionMark, { color: colors.accentDefault }]}>
             THE CERTIFIED BENCH • REFURBISHED IN INDIA
           </Text>
@@ -138,6 +146,16 @@ const styles = StyleSheet.create({
   },
   brandTitleCol: {
     gap: 2,
+  },
+  brandLogoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  brandLogoIcon: {
+    width: 26,
+    height: 26,
+    borderRadius: 6,
   },
   brandMark: {
     fontFamily: typography.fontFamilies.serif,

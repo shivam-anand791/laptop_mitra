@@ -11,6 +11,7 @@ import {
   Platform,
   ScrollView,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -148,8 +149,13 @@ export default function LoginScreen() {
           </TouchableOpacity>
         )}
 
-        {/* Brand & Security Header */}
+        {/* Brand & Security Header with Logo */}
         <View style={styles.header}>
+          <Image
+            source={require('../../../../assets/favicon.png')}
+            style={styles.authLogoIcon}
+            contentFit="contain"
+          />
           <View style={styles.badgePill}>
             <ShieldCheck size={13} color={colors.accentDefault} weight="regular" />
             <Text style={styles.badgePillText}>BENCH ACCESS • ENCRYPTED SESSION</Text>
@@ -351,6 +357,12 @@ const styles = StyleSheet.create({
   header: {
     alignItems: 'center',
     marginBottom: spacing.lg,
+  },
+  authLogoIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    marginBottom: 10,
   },
   badgePill: {
     flexDirection: 'row',

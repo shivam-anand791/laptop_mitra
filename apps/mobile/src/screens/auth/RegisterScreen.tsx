@@ -11,6 +11,7 @@ import {
   Platform,
   ScrollView,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -162,8 +163,13 @@ export default function RegisterScreen() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        {/* Brand Header */}
+        {/* Brand Header with Logo */}
         <View style={styles.header}>
+          <Image
+            source={require('../../../../assets/favicon.png')}
+            style={styles.authLogoIcon}
+            contentFit="contain"
+          />
           <View style={styles.badgePill}>
             <Gift size={13} color={colors.verifiedDefault} weight="regular" />
             <Text style={styles.badgePillText}>₹500 OFF FIRST VERIFIED ORDER</Text>
@@ -447,6 +453,12 @@ const styles = StyleSheet.create({
   header: {
     alignItems: 'center',
     marginBottom: spacing.lg,
+  },
+  authLogoIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    marginBottom: 10,
   },
   badgePill: {
     flexDirection: 'row',
