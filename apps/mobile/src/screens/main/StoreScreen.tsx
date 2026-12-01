@@ -40,6 +40,7 @@ import ProductCard from '../../components/ProductCard';
 import FilterModal, { FilterState } from '../../components/FilterModal';
 import Button from '../../components/ui/Button';
 import { DataErrorView } from '../../components/DataErrorView';
+import { ProductListSkeleton } from '../../components/Skeleton';
 import { colors, radius, spacing, typography } from '../../theme/tokens';
 import { useTheme } from '../../theme/ThemeContext';
 
@@ -330,9 +331,8 @@ export default function StoreScreen() {
   const renderEmpty = () => {
     if (isLoading) {
       return (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={colors.accentDefault} />
-          <Text style={styles.loadingText}>Loading inspection bench...</Text>
+        <View style={{ paddingTop: spacing.md }}>
+          <ProductListSkeleton count={6} />
         </View>
       );
     }

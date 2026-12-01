@@ -18,7 +18,9 @@ module.exports = {
     '^expo-haptics$': '<rootDir>/src/__mocks__/expo-haptics.ts',
     '^expo-status-bar$': '<rootDir>/src/__mocks__/expo-status-bar.ts',
     '^expo-linear-gradient$': '<rootDir>/src/__mocks__/expo-linear-gradient.ts',
+    '^expo-video$': '<rootDir>/src/__mocks__/expo-video.ts',
     '^phosphor-react-native$': '<rootDir>/src/__mocks__/phosphor-react-native.ts',
     '^react-native-svg$': '<rootDir>/src/__mocks__/react-native-svg.ts',
+    '\\.(png|jpg|jpeg|gif|webp|svg|mp4)$': '<rootDir>/src/__mocks__/fileMock.ts',
   },
 };

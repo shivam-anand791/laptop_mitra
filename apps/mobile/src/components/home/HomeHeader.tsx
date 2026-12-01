@@ -1,9 +1,19 @@
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { useState, useEffect, useRef } from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, Animated } from 'react-native';
 import { MagnifyingGlass, Bell, Sun, Moon } from 'phosphor-react-native';
 import * as Haptics from 'expo-haptics';
 import { spacing, typography } from '../../theme/tokens';
 import { useTheme } from '../../theme/ThemeContext';
 import BrandLogo from '../BrandLogo';
+
+const SEARCH_HINTS = [
+  'Search MacBook Air M1...',
+  'Search laptops under ₹35,000...',
+  'Search ThinkPad X1 Carbon...',
+  'Search RTX gaming laptops...',
+  'Search Dell Latitude i7...',
+  'Search HP EliteBook 16GB...',
+];
 
 interface HomeHeaderProps {
   topInset: number;
@@ -17,6 +27,27 @@ export default function HomeHeader({
   onNotificationPress,
 }: HomeHeaderProps) {
   const { colors, isDark, toggleTheme } = useTheme();
+  const [hintIndex, setHintIndex] = useState(0);
+  const fadeAnim = useRef(new Animated.Value(1)).current;
+  const translateYAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (process.env.NODE_ENV === 'test') return;
+    const interval = setInterval(() => {
+      Animated.parallel([
+        Animated.timing(fadeAnim, { toValue: 0, duration: 240, useNativeDriver: true }),
+        Animated.timing(translateYAnim, { toValue: -8, duration: 240, useNativeDriver: true }),
+      ]).start(() => {
+        setHintIndex((prev) => (prev + 1) % SEARCH_HINTS.length);
+        translateYAnim.setValue(8);
+        Animated.parallel([
+          Animated.timing(fadeAnim, { toValue: 1, duration: 240, useNativeDriver: true }),
+          Animated.timing(translateYAnim, { toValue: 0, duration: 240, useNativeDriver: true }),
+        ]).start();
+      });
+    }, 2800);
+    return () => clearInterval(interval);
+  }, [fadeAnim, translateYAnim]);
 
   const handleToggleTheme = () => {
     try {
@@ -41,11 +72,8 @@ export default function HomeHeader({
       {/* Brand & Workshop Reg Mark with Logo Icon */}
       <View style={styles.brandRow}>
         <View style={styles.brandTitleCol}>
-          <View style={styles.brandLogoRow}>
-            <BrandLogo size={28} layout="icon-only" glow />
-            <Text style={[styles.brandMark, { color: colors.textPrimary }]}>LAPTOP MITRA</Text>
-          </View>
-          <Text style={[styles.inspectionMark, { color: colors.accentDefault }]}>
+          <BrandLogo size="md" showBadge />
+          <Text style={[styles.inspectionMark, { color: colors.textSecondary }]}>
             THE CERTIFIED BENCH • REFURBISHED IN INDIA
           </Text>
         </View>
@@ -95,7 +123,7 @@ export default function HomeHeader({
         </View>
       </View>
 
-      {/* Tap-to-Search Input */}
+      {/* Tap-to-Search Input with Cycling Hints */}
       <TouchableOpacity
         style={[
           styles.searchBar,
@@ -107,12 +135,24 @@ export default function HomeHeader({
         onPress={onSearchPress}
         activeOpacity={0.8}
         accessibilityRole="button"
-        accessibilityLabel="Search certified laptops, brands, and models"
+        accessibilityLabel={`Search certified laptops. Currently suggesting: ${SEARCH_HINTS[hintIndex]}`}
       >
         <MagnifyingGlass size={18} color={colors.textMuted} weight="regular" />
-        <Text style={[styles.searchPlaceholder, { color: colors.textMuted }]}>
-          Search laptops, brands, specs...
-        </Text>
+        <View style={styles.placeholderContainer}>
+          <Animated.Text
+            style={[
+              styles.searchPlaceholder,
+              {
+                color: colors.textPlaceholder,
+                opacity: fadeAnim,
+                transform: [{ translateY: translateYAnim }],
+              },
+            ]}
+            numberOfLines={1}
+          >
+            {SEARCH_HINTS[hintIndex]}
+          </Animated.Text>
+        </View>
         <View
           style={[
             styles.searchCircleBtn,
@@ -160,10 +200,11 @@ const styles = StyleSheet.create({
     letterSpacing: -0.5,
   },
   inspectionMark: {
-    fontFamily: typography.fontFamilies.mono,
-    fontSize: 8,
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 9.5,
     fontWeight: '600',
-    letterSpacing: 0.6,
+    letterSpacing: 0.5,
+    marginTop: 2,
   },
   actionsRow: {
     flexDirection: 'row',
@@ -201,6 +242,12 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.05,
     shadowRadius: 8,
     elevation: 2,
+  },
+  placeholderContainer: {
+    flex: 1,
+    overflow: 'hidden',
+    height: 24,
+    justifyContent: 'center',
   },
   searchPlaceholder: {
     flex: 1,

@@ -55,7 +55,7 @@ import { useTheme } from '../../theme/ThemeContext';
 export default function CartScreen() {
   const navigation = useNavigation<MainStackNavigationProp>();
   const insets = useSafeAreaInsets();
-  const { colors: themeColors } = useTheme();
+  const { isDark, colors: themeColors } = useTheme();
   const { isAuthenticated } = useAuth();
   const { data: cart, isLoading, error: cartLoadError, refetch: refetchCart } = useCart();
   const { cartSyncError, isRetryingCartSync, retryCartSync } = useCartSyncState();
@@ -279,21 +279,21 @@ export default function CartScreen() {
 
   if (isLoading) {
     return (
-      <View style={[styles.center, { paddingTop: insets.top }]}>
-        <ActivityIndicator size="large" color={colors.accentDefault} />
-        <Text style={styles.loadingText}>Synchronizing certified cart...</Text>
+      <View style={[styles.center, { paddingTop: insets.top, backgroundColor: themeColors.bgCanvas }]}>
+        <ActivityIndicator size="large" color={themeColors.accentDefault} />
+        <Text style={[styles.loadingText, { color: themeColors.textMuted }]}>Loading cart...</Text>
       </View>
     );
   }
 
   if (cartLoadError && items.length === 0) {
     return (
-      <View style={[styles.center, { paddingTop: insets.top }]}>
-        <View style={styles.emptyIconCircle}>
+      <View style={[styles.center, { paddingTop: insets.top, backgroundColor: themeColors.bgCanvas }]}>
+        <View style={[styles.emptyIconCircle, { backgroundColor: themeColors.cardBg, borderColor: themeColors.borderHairline }]}>
           <WarningCircle size={40} color={colors.danger} weight="light" />
         </View>
-        <Text style={styles.emptyTitle}>Unable to Sync Cart</Text>
-        <Text style={styles.emptySubtitle}>{MOBILE_CART_ERROR_MESSAGE}</Text>
+        <Text style={[styles.emptyTitle, { color: themeColors.textPrimary }]}>Unable to Sync Cart</Text>
+        <Text style={[styles.emptySubtitle, { color: themeColors.textSecondary }]}>{MOBILE_CART_ERROR_MESSAGE}</Text>
         <Button
           title={isRetryingCartSync ? 'Retrying...' : 'Retry Connection'}
           onPress={() => void (cartSyncError ? retryCartSync() : refetchCart())}
@@ -307,12 +307,12 @@ export default function CartScreen() {
 
   if (items.length === 0) {
     return (
-      <View style={[styles.center, { paddingTop: insets.top }]}>
-        <View style={styles.emptyIconCircle}>
-          <ShoppingCart size={40} color={colors.textSecondary} weight="light" />
+      <View style={[styles.center, { paddingTop: insets.top, backgroundColor: themeColors.bgCanvas }]}>
+        <View style={[styles.emptyIconCircle, { backgroundColor: themeColors.cardBg, borderColor: themeColors.borderHairline }]}>
+          <ShoppingCart size={40} color={themeColors.textSecondary} weight="light" />
         </View>
-        <Text style={styles.emptyTitle}>Your Cart is Empty</Text>
-        <Text style={styles.emptySubtitle}>
+        <Text style={[styles.emptyTitle, { color: themeColors.textPrimary }]}>Your Cart is Empty</Text>
+        <Text style={[styles.emptySubtitle, { color: themeColors.textSecondary }]}>
           Explore certified enterprise laptops verified through 50+ diagnostic checks.
         </Text>
         <Button
@@ -336,20 +336,39 @@ export default function CartScreen() {
     const itemUnitPrice = typeof item.priceAtAdd === 'string' ? parseFloat(item.priceAtAdd) : (item.priceAtAdd || 0);
     const warrantyCost = item.hasWarranty && !isLease ? (typeof item.warrantyPrice === 'string' ? parseFloat(item.warrantyPrice) : (item.warrantyPrice || 1999)) : 0;
     const totalLinePrice = (itemUnitPrice + warrantyCost) * item.quantity;
-    const serialId = `LM-${(item.id.replace(/\D/g, '') || '0420').slice(-4)}`;
 
     return (
-      <View style={styles.cartCard}>
+      <View
+        style={[
+          styles.cartCard,
+          {
+            backgroundColor: isDark ? '#1A1D1C' : '#FFFFFF',
+            borderColor: isDark ? 'rgba(255,255,255,0.08)' : themeColors.borderHairline,
+          },
+        ]}
+      >
         {/* Physical Tag Header */}
-        <View style={styles.cardTagHeader}>
+        <View style={[styles.cardTagHeader, { borderBottomColor: isDark ? 'rgba(255,255,255,0.06)' : themeColors.borderHairline }]}>
           <View style={styles.tagLeft}>
-            <Text style={styles.tagSerial}>[ASSET: {serialId}]</Text>
-            <View style={styles.gradeBadge}>
-              <Text style={styles.gradeBadgeText}>GRADE A+</Text>
+            <Text style={[styles.tagSerial, { color: themeColors.primary }]}>CERTIFIED BENCH ITEM</Text>
+            <View style={[styles.gradeBadge, { backgroundColor: isDark ? '#232725' : '#F7F6F3', borderColor: isDark ? 'rgba(255,255,255,0.1)' : themeColors.borderHairline }]}>
+              <Text style={[styles.gradeBadgeText, { color: themeColors.textPrimary }]}>GRADE A+</Text>
             </View>
           </View>
-          <View style={[styles.modeBadge, isLease ? styles.modeBadgeLease : styles.modeBadgeBuy]}>
-            <Text style={[styles.modeBadgeText, isLease ? styles.modeBadgeTextLease : styles.modeBadgeTextBuy]}>
+          <View
+            style={[
+              styles.modeBadge,
+              isLease
+                ? styles.modeBadgeLease
+                : [styles.modeBadgeBuy, { backgroundColor: isDark ? '#232725' : '#F7F6F3', borderColor: isDark ? 'rgba(255,255,255,0.1)' : themeColors.borderHairline }],
+            ]}
+          >
+            <Text
+              style={[
+                styles.modeBadgeText,
+                isLease ? styles.modeBadgeTextLease : [styles.modeBadgeTextBuy, { color: themeColors.textPrimary }],
+              ]}
+            >
               {isLease ? 'RENTAL / MO' : 'DIRECT BUY'}
             </Text>
           </View>
@@ -357,7 +376,15 @@ export default function CartScreen() {
 
         <View style={styles.cardContentRow}>
           {/* Thumbnail */}
-          <View style={styles.imageWrap}>
+          <View
+            style={[
+              styles.imageWrap,
+              {
+                backgroundColor: isDark ? '#222624' : '#F7F6F3',
+                borderColor: isDark ? 'rgba(255,255,255,0.08)' : themeColors.borderHairline,
+              },
+            ]}
+          >
             {primaryImage ? (
               <Image
                 source={{ uri: primaryImage.url }}
@@ -367,34 +394,34 @@ export default function CartScreen() {
               />
             ) : (
               <View style={styles.imagePlaceholder}>
-                <Laptop size={28} color={colors.textMuted} weight="light" />
+                <Laptop size={28} color={themeColors.textMuted} weight="light" />
               </View>
             )}
-            <View style={styles.placeholderLabel}>
-              <Text style={styles.placeholderText}>INSPECTED</Text>
+            <View style={[styles.placeholderLabel, { backgroundColor: isDark ? '#2E3230' : themeColors.cardBg }]}>
+              <Text style={[styles.placeholderText, { color: themeColors.textMuted }]}>INSPECTED</Text>
             </View>
           </View>
 
           {/* Info */}
           <View style={styles.cardInfo}>
-            <Text style={styles.itemName} numberOfLines={2}>
+            <Text style={[styles.itemName, { color: themeColors.textPrimary }]} numberOfLines={2}>
               {product?.name ?? 'Refurbished Enterprise Laptop'}
             </Text>
 
             {specs ? (
-              <Text style={styles.itemSpecs} numberOfLines={1}>
+              <Text style={[styles.itemSpecs, { color: themeColors.textMuted }]} numberOfLines={1}>
                 {specs}
               </Text>
             ) : null}
 
             {/* Pricing */}
             <View style={styles.cardPriceRow}>
-              <Text style={styles.itemPrice}>
+              <Text style={[styles.itemPrice, { color: themeColors.primary }]}>
                 {formatPrice(itemUnitPrice)}
-                {isLease && <Text style={styles.perMoNote}> / mo</Text>}
+                {isLease && <Text style={[styles.perMoNote, { color: themeColors.textMuted }]}> / mo</Text>}
               </Text>
               {item.quantity > 1 && (
-                <Text style={styles.subtotalText}>
+                <Text style={[styles.subtotalText, { color: themeColors.textMuted }]}>
                   Line: {formatPrice(totalLinePrice)}
                 </Text>
               )}
@@ -465,19 +492,21 @@ export default function CartScreen() {
   };
 
   return (
-    <View style={[styles.container, { paddingTop: Math.max(insets.top, 12) }]}>
+    <View style={[styles.container, { paddingTop: Math.max(insets.top, 12), backgroundColor: themeColors.bgCanvas }]}>
       {/* Header */}
       <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <Text style={styles.brandTag}>[BENCH MANIFEST // {itemCount} ASSETS]</Text>
-          <Text style={styles.title}>Cart & Assets</Text>
+          <Text style={[styles.brandTag, { color: themeColors.primary }]}>
+            SHOPPING CART ({itemCount} {itemCount === 1 ? 'ITEM' : 'ITEMS'})
+          </Text>
+          <Text style={[styles.title, { color: themeColors.textPrimary }]}>My Cart</Text>
         </View>
         <TouchableOpacity
           onPress={handleClearCart}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           style={styles.clearBtn}
         >
-          <Text style={styles.clearText}>CLEAR ALL</Text>
+          <Text style={[styles.clearText, { color: themeColors.accentDefault }]}>CLEAR ALL</Text>
         </TouchableOpacity>
       </View>
 
@@ -509,10 +538,20 @@ export default function CartScreen() {
         ListFooterComponent={
           <View style={styles.footerSection}>
             {/* Promo / Discount code section */}
-            <View style={styles.promoCard}>
+            <View
+              style={[
+                styles.promoCard,
+                {
+                  backgroundColor: isDark ? '#1A1D1C' : '#FFFFFF',
+                  borderColor: isDark ? 'rgba(255,255,255,0.08)' : themeColors.borderHairline,
+                },
+              ]}
+            >
               <View style={styles.sectionHeaderRow}>
-                <Tag size={16} color={colors.accentDefault} weight="regular" />
-                <Text style={styles.promoCardTitle}>COUPON & REFERRAL CODE</Text>
+                <Tag size={16} color={themeColors.accentDefault} weight="regular" />
+                <Text style={[styles.promoCardTitle, { color: themeColors.textPrimary }]}>
+                  COUPON & REFERRAL CODE
+                </Text>
               </View>
 
               {appliedDiscount ? (
@@ -533,28 +572,43 @@ export default function CartScreen() {
                     onPress={handleRemoveDiscount}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   >
-                    <XCircle size={18} color={colors.textSecondary} weight="fill" />
+                    <XCircle size={18} color={themeColors.textSecondary} weight="fill" />
                   </TouchableOpacity>
                 </View>
               ) : (
                 <View style={{ gap: spacing.xs }}>
                   <TouchableOpacity
-                    style={styles.viewOffersButton}
+                    style={[
+                      styles.viewOffersButton,
+                      {
+                        backgroundColor: isDark ? '#232725' : '#FFF9F5',
+                        borderColor: isDark ? 'rgba(255,107,43,0.3)' : '#FFD9C6',
+                      },
+                    ]}
                     onPress={() => setOffersModalVisible(true)}
                     activeOpacity={0.8}
                   >
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                      <Sparkle size={15} color={colors.accentDefault} weight="fill" />
-                      <Text style={styles.viewOffersText}>View Available Bench Coupons</Text>
+                      <Sparkle size={15} color={themeColors.accentDefault} weight="fill" />
+                      <Text style={[styles.viewOffersText, { color: themeColors.textPrimary }]}>
+                        View Available Bench Coupons
+                      </Text>
                     </View>
-                    <Text style={styles.viewOffersArrow}>Select →</Text>
+                    <Text style={[styles.viewOffersArrow, { color: themeColors.accentDefault }]}>Select →</Text>
                   </TouchableOpacity>
 
                   <View style={styles.promoInputRow}>
                     <TextInput
-                      style={styles.promoInput}
+                      style={[
+                        styles.promoInput,
+                        {
+                          backgroundColor: isDark ? '#232725' : themeColors.bgCanvas,
+                          color: themeColors.textPrimary,
+                          borderColor: isDark ? 'rgba(255,255,255,0.1)' : themeColors.borderDefault,
+                        },
+                      ]}
                       placeholder="e.g. BENCH500"
-                      placeholderTextColor={colors.textMuted}
+                      placeholderTextColor={themeColors.textMuted}
                       value={discountCode}
                       onChangeText={setDiscountCode}
                       autoCapitalize="characters"
@@ -578,16 +632,33 @@ export default function CartScreen() {
             </View>
 
             {/* Delivery Pincode Checker Card */}
-            <View style={styles.pincodeCard}>
+            <View
+              style={[
+                styles.pincodeCard,
+                {
+                  backgroundColor: isDark ? '#1A1D1C' : '#FFFFFF',
+                  borderColor: isDark ? 'rgba(255,255,255,0.08)' : themeColors.borderHairline,
+                },
+              ]}
+            >
               <View style={styles.sectionHeaderRow}>
-                <Truck size={16} color={colors.textPrimary} weight="regular" />
-                <Text style={styles.pincodeCardTitle}>DELIVERY ESTIMATION & LOGISTICS</Text>
+                <Truck size={16} color={themeColors.textPrimary} weight="regular" />
+                <Text style={[styles.pincodeCardTitle, { color: themeColors.textPrimary }]}>
+                  DELIVERY ESTIMATION & LOGISTICS
+                </Text>
               </View>
               <View style={styles.pincodeInputRow}>
                 <TextInput
-                  style={styles.pincodeInput}
+                  style={[
+                    styles.pincodeInput,
+                    {
+                      backgroundColor: isDark ? '#232725' : themeColors.bgCanvas,
+                      color: themeColors.textPrimary,
+                      borderColor: isDark ? 'rgba(255,255,255,0.1)' : themeColors.borderDefault,
+                    },
+                  ]}
                   placeholder="Enter 6-digit Pincode"
-                  placeholderTextColor={colors.textMuted}
+                  placeholderTextColor={themeColors.textMuted}
                   keyboardType="number-pad"
                   maxLength={6}
                   value={pincode}
@@ -618,29 +689,41 @@ export default function CartScreen() {
             </View>
 
             {/* Price Breakdown Card */}
-            <View style={styles.breakdownCard}>
-              <Text style={styles.breakdownTitle}>ORDER COMMERCIAL SUMMARY</Text>
+            <View
+              style={[
+                styles.breakdownCard,
+                {
+                  backgroundColor: isDark ? '#1A1D1C' : '#FFFFFF',
+                  borderColor: isDark ? 'rgba(255,255,255,0.08)' : themeColors.borderHairline,
+                },
+              ]}
+            >
+              <Text style={[styles.breakdownTitle, { color: themeColors.textPrimary }]}>
+                PRICE DETAILS
+              </Text>
 
               {oneTimeTotal > 0 && (
                 <View style={styles.breakdownRow}>
-                  <Text style={styles.breakdownLabel}>Direct Purchase Equipment</Text>
-                  <Text style={styles.breakdownValue}>{formatPrice(oneTimeTotal)}</Text>
+                  <Text style={[styles.breakdownLabel, { color: themeColors.textSecondary }]}>Direct Purchase Equipment</Text>
+                  <Text style={[styles.breakdownValue, { color: themeColors.textPrimary }]}>{formatPrice(oneTimeTotal)}</Text>
                 </View>
               )}
 
               {monthlyTotal > 0 && (
                 <View style={styles.breakdownRow}>
                   <View>
-                    <Text style={styles.breakdownLabel}>Month 1 Advance Rental</Text>
-                    <Text style={styles.breakdownSubLabel}>(Recurring mandate activates on delivery)</Text>
+                    <Text style={[styles.breakdownLabel, { color: themeColors.textSecondary }]}>Month 1 Advance Rental</Text>
+                    <Text style={[styles.breakdownSubLabel, { color: themeColors.textMuted }]}>
+                      (Recurring mandate activates on delivery)
+                    </Text>
                   </View>
-                  <Text style={styles.breakdownValue}>{formatPrice(monthlyTotal)}</Text>
+                  <Text style={[styles.breakdownValue, { color: themeColors.textPrimary }]}>{formatPrice(monthlyTotal)}</Text>
                 </View>
               )}
 
               <View style={styles.breakdownRow}>
-                <Text style={styles.breakdownLabel}>Subtotal Due at Checkout</Text>
-                <Text style={styles.breakdownValue}>{formatPrice(subtotal)}</Text>
+                <Text style={[styles.breakdownLabel, { color: themeColors.textSecondary }]}>Subtotal Due at Checkout</Text>
+                <Text style={[styles.breakdownValue, { color: themeColors.textPrimary }]}>{formatPrice(subtotal)}</Text>
               </View>
 
               {appliedDiscount && (
@@ -651,29 +734,29 @@ export default function CartScreen() {
               )}
 
               <View style={styles.breakdownRow}>
-                <Text style={styles.breakdownLabel}>Insured Pan-India Logistics</Text>
+                <Text style={[styles.breakdownLabel, { color: themeColors.textSecondary }]}>Insured Pan-India Logistics</Text>
                 <Text style={styles.freeShippingBadge}>FREE</Text>
               </View>
 
-              <View style={styles.divider} />
+              <View style={[styles.divider, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : themeColors.borderHairline }]} />
 
               <View style={styles.totalRow}>
-                <Text style={styles.totalLabel}>Payable Total (INR)</Text>
-                <Text style={styles.totalValue}>{formatPrice(finalAmount)}</Text>
+                <Text style={[styles.totalLabel, { color: themeColors.textPrimary }]}>Total Amount</Text>
+                <Text style={[styles.totalValue, { color: themeColors.primary }]}>{formatPrice(finalAmount)}</Text>
               </View>
-              <Text style={styles.taxNotice}>
+              <Text style={[styles.taxNotice, { color: themeColors.textMuted }]}>
                 All statutory GST taxes calculated and itemized on invoice.
               </Text>
 
               {/* Trust & Guarantee Badges */}
-              <View style={styles.trustSection}>
+              <View style={[styles.trustSection, { borderTopColor: isDark ? 'rgba(255,255,255,0.08)' : themeColors.borderHairline }]}>
                 <View style={styles.trustItem}>
                   <ShieldCheck size={14} color={colors.verifiedDefault} weight="fill" />
-                  <Text style={styles.trustText}>50+ Point Inspected & 256-Bit Encrypted</Text>
+                  <Text style={[styles.trustText, { color: themeColors.textSecondary }]}>50+ Point Inspected & 256-Bit Encrypted</Text>
                 </View>
                 <View style={styles.trustItem}>
                   <CheckCircle size={14} color={colors.verifiedDefault} weight="fill" />
-                  <Text style={styles.trustText}>
+                  <Text style={[styles.trustText, { color: themeColors.textSecondary }]}>
                     {supportConfig?.returnWindowDays
                       ? `${supportConfig.returnWindowDays}-Day Doorstep Replacement Guarantee`
                       : '7-Day Replacement Guarantee'}

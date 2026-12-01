@@ -30,6 +30,7 @@
       "expo-font",
       "expo-image",
       "expo-secure-store",
+      "expo-video",
       [
         "expo-notifications",
         {

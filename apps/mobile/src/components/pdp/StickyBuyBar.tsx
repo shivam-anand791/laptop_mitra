@@ -1,6 +1,7 @@
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { ShoppingCart, Lightning } from 'phosphor-react-native';
-import { colors, radius, spacing, typography } from '../../theme/tokens';
+import { radius, spacing, typography } from '../../theme/tokens';
+import { useTheme } from '../../theme/ThemeContext';
 
 interface StickyBuyBarProps {
   price: number;
@@ -19,19 +20,35 @@ export default function StickyBuyBar({
   onAddToCart,
   onBuyNow,
 }: StickyBuyBarProps) {
+  const { colors, isDark } = useTheme();
   const formatPrice = (p: number) => `₹${Math.round(p).toLocaleString('en-IN')}`;
 
   return (
-    <View style={[styles.container, { paddingBottom: Math.max(bottomInset, 12) + 4 }]}>
+    <View
+      style={[
+        styles.container,
+        {
+          paddingBottom: Math.max(bottomInset, 12) + 4,
+          backgroundColor: isDark ? '#141615' : colors.bgCanvas,
+          borderTopColor: isDark ? 'rgba(255,255,255,0.08)' : colors.borderDefault,
+        },
+      ]}
+    >
       <View style={styles.priceCol}>
-        <Text style={styles.priceLabel}>TOTAL AMOUNT</Text>
-        <Text style={styles.priceMain}>{formatPrice(price)}</Text>
+        <Text style={[styles.priceLabel, { color: colors.textMuted }]}>TOTAL AMOUNT</Text>
+        <Text style={[styles.priceMain, { color: colors.textPrimary }]}>{formatPrice(price)}</Text>
       </View>
 
       <View style={styles.actionsRow}>
         {/* Add to Cart */}
         <TouchableOpacity
-          style={styles.cartBtn}
+          style={[
+            styles.cartBtn,
+            {
+              backgroundColor: isDark ? '#1A1D1C' : colors.cardBg,
+              borderColor: colors.accentDefault,
+            },
+          ]}
           onPress={onAddToCart}
           activeOpacity={0.8}
           disabled={!isAvailable || isPending}
@@ -40,12 +57,18 @@ export default function StickyBuyBar({
           accessibilityLabel="Add to cart"
         >
           <ShoppingCart size={16} color={colors.accentDefault} weight="light" />
-          <Text style={styles.cartBtnText}>{isPending ? 'ADDING...' : 'CART'}</Text>
+          <Text style={[styles.cartBtnText, { color: colors.accentDefault }]}>
+            {isPending ? 'ADDING...' : 'CART'}
+          </Text>
         </TouchableOpacity>
 
         {/* Buy Now CTA */}
         <TouchableOpacity
-          style={[styles.buyBtn, !isAvailable && styles.buyBtnDisabled]}
+          style={[
+            styles.buyBtn,
+            { backgroundColor: colors.accentDefault, borderColor: colors.accentDefault },
+            !isAvailable && [styles.buyBtnDisabled, { backgroundColor: colors.textMuted, borderColor: colors.textMuted }],
+          ]}
           onPress={onBuyNow}
           activeOpacity={0.8}
           disabled={!isAvailable || isPending}
@@ -67,9 +90,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: colors.bgCanvas,
     borderTopWidth: 1,
-    borderTopColor: colors.borderDefault,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -84,14 +105,12 @@ const styles = StyleSheet.create({
     fontFamily: typography.fontFamilies.mono,
     fontSize: 8,
     fontWeight: '700',
-    color: colors.textMuted,
     letterSpacing: 0.5,
   },
   priceMain: {
     fontFamily: typography.fontFamilies.mono,
     fontSize: 18,
     fontWeight: '700',
-    color: colors.textPrimary,
   },
   actionsRow: {
     flexDirection: 'row',
@@ -106,15 +125,12 @@ const styles = StyleSheet.create({
     height: 44, // 44pt touch target
     borderRadius: radius.xs,
     borderWidth: 1,
-    borderColor: colors.accentDefault,
-    backgroundColor: colors.cardBg,
     justifyContent: 'center',
   },
   cartBtnText: {
     fontFamily: typography.fontFamilies.mono,
     fontSize: 10,
     fontWeight: '700',
-    color: colors.accentDefault,
     letterSpacing: 0.4,
   },
   buyBtn: {
@@ -124,15 +140,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     height: 44, // 44pt touch target
     borderRadius: radius.xs,
-    backgroundColor: colors.accentDefault,
     borderWidth: 1,
-    borderColor: colors.accentDefault,
     justifyContent: 'center',
   },
-  buyBtnDisabled: {
-    backgroundColor: colors.textMuted,
-    borderColor: colors.textMuted,
-  },
+  buyBtnDisabled: {},
   buyBtnText: {
     fontFamily: typography.fontFamilies.mono,
     fontSize: 10,

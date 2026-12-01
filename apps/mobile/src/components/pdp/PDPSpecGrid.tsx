@@ -1,6 +1,7 @@
 import { View, Text, StyleSheet } from 'react-native';
 import { Cpu, HardDrives, DeviceMobile, Monitor } from 'phosphor-react-native';
-import { colors, radius, spacing, typography } from '../../theme/tokens';
+import { radius, spacing, typography } from '../../theme/tokens';
+import { useTheme } from '../../theme/ThemeContext';
 
 interface PDPSpecGridProps {
   processor?: string | undefined;
@@ -15,6 +16,7 @@ export default function PDPSpecGrid({
   storage = '512GB NVMe SSD',
   display = '14" FHD IPS Anti-Glare',
 }: PDPSpecGridProps) {
+  const { colors, isDark } = useTheme();
   const specs = [
     { label: 'PROCESSOR', value: processor, icon: Cpu },
     { label: 'RAM / MEMORY', value: ram, icon: DeviceMobile },
@@ -22,20 +24,23 @@ export default function PDPSpecGrid({
     { label: 'DISPLAY PANEL', value: display, icon: Monitor },
   ];
 
+  const cardBg = isDark ? '#1A1D1C' : '#FFFFFF';
+  const borderCol = isDark ? 'rgba(255,255,255,0.08)' : colors.borderDefault;
+
   return (
     <View style={styles.container}>
-      <Text style={styles.sectionMono}>02. HARDWARE BENCH SPECIFICATIONS</Text>
+      <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Key Specifications</Text>
       
       <View style={styles.grid}>
         {specs.map((item, i) => {
           const IconComp = item.icon;
           return (
-            <View key={i} style={styles.card}>
+            <View key={i} style={[styles.card, { backgroundColor: cardBg, borderColor: borderCol }]}>
               <View style={styles.cardHeader}>
                 <IconComp size={15} color={colors.accentDefault} weight="light" />
-                <Text style={styles.specLabel}>{item.label}</Text>
+                <Text style={[styles.specLabel, { color: colors.textMuted }]}>{item.label}</Text>
               </View>
-              <Text style={styles.specValue} numberOfLines={2}>
+              <Text style={[styles.specValue, { color: colors.textPrimary }]} numberOfLines={2}>
                 {item.value}
               </Text>
             </View>
@@ -51,12 +56,11 @@ const styles = StyleSheet.create({
     marginHorizontal: spacing.lg,
     marginTop: spacing.md,
   },
-  sectionMono: {
-    fontFamily: typography.fontFamilies.mono,
-    fontSize: 9,
+  sectionTitle: {
+    fontFamily: typography.fontFamilies.serif,
+    fontSize: 16,
     fontWeight: '700',
-    color: colors.accentDefault,
-    letterSpacing: 0.5,
+    letterSpacing: -0.3,
     marginBottom: spacing.xs + 2,
   },
   grid: {
@@ -66,10 +70,8 @@ const styles = StyleSheet.create({
   },
   card: {
     width: '48.5%',
-    backgroundColor: colors.cardBg,
     borderRadius: radius.xs,
     borderWidth: 1,
-    borderColor: colors.borderDefault,
     padding: spacing.sm,
     gap: 4,
   },
@@ -82,14 +84,12 @@ const styles = StyleSheet.create({
     fontFamily: typography.fontFamilies.mono,
     fontSize: 8,
     fontWeight: '700',
-    color: colors.textMuted,
     letterSpacing: 0.4,
   },
   specValue: {
     fontFamily: typography.fontFamilies.sans,
     fontSize: 12,
     fontWeight: '600',
-    color: colors.textPrimary,
     lineHeight: 16,
   },
 });

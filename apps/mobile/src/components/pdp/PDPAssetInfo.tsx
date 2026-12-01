@@ -1,6 +1,7 @@
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { BatteryCharging, CreditCard, ShieldCheck } from 'phosphor-react-native';
 import { colors, radius, spacing, typography } from '../../theme/tokens';
+import { useTheme } from '../../theme/ThemeContext';
 
 interface PDPAssetInfoProps {
   serialCode: string;
@@ -16,7 +17,7 @@ interface PDPAssetInfoProps {
 }
 
 export default function PDPAssetInfo({
-  serialCode,
+  serialCode: _serialCode,
   grade,
   batteryHealth,
   cycleCount = 142,
@@ -27,15 +28,34 @@ export default function PDPAssetInfo({
   discountPercent,
   onViewEmiPlans,
 }: PDPAssetInfoProps) {
+  const { colors, isDark } = useTheme();
   const formatPrice = (p: number) => `₹${Math.round(p).toLocaleString('en-IN')}`;
   const isGradeAPlus = grade.toUpperCase().includes('A+');
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: isDark ? '#1A1D1C' : '#FFFFFF',
+          borderColor: isDark ? 'rgba(255,255,255,0.08)' : colors.borderDefault,
+        },
+      ]}
+    >
       {/* Top Asset & Grade Row */}
       <View style={styles.assetRow}>
-        <View style={styles.serialBox}>
-          <Text style={styles.serialText}>SERIAL # {serialCode}</Text>
+        <View
+          style={[
+            styles.serialBox,
+            {
+              backgroundColor: isDark ? '#232725' : '#F7F6F3',
+              borderColor: isDark ? 'rgba(255,255,255,0.1)' : colors.borderHairline,
+            },
+          ]}
+        >
+          <Text style={[styles.serialText, { color: colors.accentDefault }]}>
+            CERTIFIED REFURBISHED • 50-POINT PASS
+          </Text>
         </View>
 
         <View style={[styles.gradeStamp, isGradeAPlus ? styles.gradeAPlus : styles.gradeA]}>
@@ -46,38 +66,54 @@ export default function PDPAssetInfo({
       </View>
 
       {/* Battery Health Readout */}
-      <View style={styles.batteryHealthMeter}>
+      <View
+        style={[
+          styles.batteryHealthMeter,
+          {
+            backgroundColor: isDark ? 'rgba(16,185,129,0.12)' : colors.verifiedSubtle,
+            borderColor: colors.verifiedDefault,
+          },
+        ]}
+      >
         <View style={styles.batteryIconWrap}>
           <BatteryCharging size={14} color={colors.verifiedDefault} weight="regular" />
         </View>
-        <Text style={styles.batteryText}>
+        <Text style={[styles.batteryText, { color: colors.verifiedDefault }]}>
           {batteryHealth} CERTIFIED BATTERY HEALTH ({cycleCount} CYCLES)
         </Text>
       </View>
 
       {/* Title & Subtitle */}
-      <Text style={styles.title}>{title}</Text>
-      <Text style={styles.subtitle}>{subtitle}</Text>
+      <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
+      <Text style={[styles.subtitle, { color: colors.textMuted }]}>{subtitle}</Text>
 
       {/* Price & Savings Row */}
       <View style={styles.priceRow}>
-        <Text style={styles.mainPrice}>{formatPrice(price)}</Text>
+        <Text style={[styles.mainPrice, { color: colors.textPrimary }]}>{formatPrice(price)}</Text>
         {compareAtPrice && compareAtPrice > price && (
-          <Text style={styles.comparePrice}>{formatPrice(compareAtPrice)}</Text>
+          <Text style={[styles.comparePrice, { color: colors.textMuted }]}>{formatPrice(compareAtPrice)}</Text>
         )}
         {discountPercent !== undefined && discountPercent > 0 && (
-          <View style={styles.saveBadge}>
-            <Text style={styles.saveBadgeText}>SAVE {discountPercent}%</Text>
+          <View style={[styles.saveBadge, { backgroundColor: colors.accentSubtle, borderColor: colors.accentDefault }]}>
+            <Text style={[styles.saveBadgeText, { color: colors.accentDefault }]}>SAVE {discountPercent}%</Text>
           </View>
         )}
       </View>
 
       {/* Low-Cost EMI Strip */}
-      <View style={styles.emiStrip}>
+      <View
+        style={[
+          styles.emiStrip,
+          {
+            backgroundColor: isDark ? '#222624' : colors.bgCanvas,
+            borderColor: isDark ? 'rgba(255,255,255,0.08)' : colors.borderHairline,
+          },
+        ]}
+      >
         <View style={styles.emiLeft}>
           <CreditCard size={14} color={colors.accentDefault} weight="light" />
-          <Text style={styles.emiText}>
-            No-Cost EMI from <Text style={styles.emiHighlight}>₹{Math.round(price / 12).toLocaleString('en-IN')}/mo</Text>
+          <Text style={[styles.emiText, { color: colors.textSecondary }]}>
+            No-Cost EMI from <Text style={[styles.emiHighlight, { color: colors.textPrimary }]}>₹{Math.round(price / 12).toLocaleString('en-IN')}/mo</Text>
           </Text>
         </View>
         <TouchableOpacity
@@ -87,14 +123,14 @@ export default function PDPAssetInfo({
           accessibilityRole="button"
           accessibilityLabel="View EMI plans"
         >
-          <Text style={styles.emiLink}>VIEW PLANS →</Text>
+          <Text style={[styles.emiLink, { color: colors.accentDefault }]}>VIEW PLANS →</Text>
         </TouchableOpacity>
       </View>
 
       {/* Warranty Micro Tag */}
       <View style={styles.warrantyRow}>
         <ShieldCheck size={13} color={colors.verifiedDefault} weight="regular" />
-        <Text style={styles.warrantyText}>
+        <Text style={[styles.warrantyText, { color: colors.verifiedDefault }]}>
           Backed by 6-Month Comprehensive Doorstep Warranty & 7-Day Returns
         </Text>
       </View>

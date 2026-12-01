@@ -46,3 +46,14 @@ predeploy.md
 memory/
 newdesi/
 *.zip
+
+# Large build artifacts, handoff snapshots, scratch files, and unused root videos
+*.apk
+*.apks
+*.aab
+bundletool.jar
+AI_CODEBASE_HANDOFF/
+scratch/
+gemini_generated_video_*.mp4
+Mobile_app_splash_screen_animation_*.mp4
+Laptop_Mitra_logo_animation_*.mp4

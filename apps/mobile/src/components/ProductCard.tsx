@@ -436,16 +436,21 @@ export default function ProductCard({
 
         {/* Product Details */}
         <View style={styles.gridDetailsWrap}>
-          <Text style={[styles.gridTitle, { color: colors.textPrimary }]} numberOfLines={1}>
+          <Text
+            style={[styles.gridTitle, { color: colors.textPrimary }]}
+            numberOfLines={2}
+          >
             {product.name}
           </Text>
 
           <View style={styles.gridSpecRow}>
             <View style={styles.gridHealthPill}>
               <BatteryCharging size={10} color="#10B981" weight="fill" />
-              <Text style={styles.gridHealthText}>{batteryHealth}</Text>
+              <Text style={styles.gridHealthText}>{batteryHealth} Health</Text>
             </View>
-            <Text style={[styles.gridGradeText, { color: colors.textMuted }]}>Grade {grade}</Text>
+            <View style={[styles.gridGradePill, { backgroundColor: isDark ? '#232725' : '#F3F4F6' }]}>
+              <Text style={[styles.gridGradeText, { color: isDark ? '#D1D5DB' : '#374151' }]}>Grade {grade}</Text>
+            </View>
           </View>
 
           {/* Pricing */}
@@ -454,9 +459,14 @@ export default function ProductCard({
               {formatPrice(product.price)}
             </Text>
             {hasDiscount && (
-              <Text style={[styles.gridComparePrice, { color: colors.textMuted }]}>
-                {formatPrice(comparePriceNum!)}
-              </Text>
+              <View style={styles.discountRow}>
+                <Text style={[styles.gridComparePrice, { color: colors.textMuted }]}>
+                  {formatPrice(comparePriceNum!)}
+                </Text>
+                {discountPercent > 0 && (
+                  <Text style={styles.discountBadgeText}>{discountPercent}% OFF</Text>
+                )}
+              </View>
             )}
           </View>
 
@@ -465,8 +475,8 @@ export default function ProductCard({
             style={[
               styles.gridAddToCartBtn,
               {
-                backgroundColor: colors.primary,
-                shadowColor: colors.primary,
+                backgroundColor: isAdded ? '#10B981' : colors.primary,
+                shadowColor: isAdded ? '#10B981' : colors.primary,
               },
             ]}
             onPress={(e) => {
@@ -486,7 +496,7 @@ export default function ProductCard({
               <ShoppingCart size={15} color="#FFFFFF" weight="bold" />
             )}
             <Text style={styles.gridAddToCartText}>
-              {isAdded ? 'Added' : 'Add to Cart'}
+              {isAdded ? 'Added ✓' : 'Add to Cart'}
             </Text>
           </TouchableOpacity>
         </View>
@@ -731,25 +741,41 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#10B981',
   },
+  gridGradePill: {
+    paddingHorizontal: 5,
+    paddingVertical: 1.5,
+    borderRadius: 6,
+  },
   gridGradeText: {
-    fontSize: 10,
-    fontWeight: '600',
+    fontSize: 9,
+    fontWeight: '700',
   },
   gridPriceRow: {
     flexDirection: 'row',
     alignItems: 'baseline',
-    gap: 4,
+    gap: 6,
     marginVertical: 3,
+    flexWrap: 'wrap',
   },
   gridPrice: {
     fontFamily: typography.fontFamilies.mono,
     fontSize: 15,
     fontWeight: '700',
   },
+  discountRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
   gridComparePrice: {
     fontFamily: typography.fontFamilies.mono,
     fontSize: 10,
     textDecorationLine: 'line-through',
+  },
+  discountBadgeText: {
+    fontSize: 9,
+    fontWeight: '700',
+    color: '#10B981',
   },
   gridAddToCartBtn: {
     flexDirection: 'row',

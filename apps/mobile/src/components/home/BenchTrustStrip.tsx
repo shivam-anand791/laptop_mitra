@@ -1,3 +1,4 @@
+import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { ShieldCheck } from 'phosphor-react-native';
 import { radius, spacing, typography } from '../../theme/tokens';

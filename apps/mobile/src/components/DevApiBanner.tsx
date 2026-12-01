@@ -3,10 +3,13 @@ import { View, Text, StyleSheet } from 'react-native';
 import { API_BASE_URL, isTunnelMode } from '../config';
 
 export function DevApiBanner() {
+  // Gated: Never shown in consumer builds to keep experience clean and immersive
+  const isDebugEnabled = false;
   const isDev = typeof __DEV__ !== 'undefined' ? Boolean(__DEV__) : process.env.NODE_ENV !== 'production';
   const [dataSource, setDataSource] = useState<string>('Live');
 
   useEffect(() => {
+    if (!isDebugEnabled || !isDev) return;
     let mounted = true;
     const checkSource = async () => {
       try {
@@ -19,15 +22,13 @@ export function DevApiBanner() {
         if (mounted) setDataSource('Unreachable');
       }
     };
-    if (isDev) {
-      void checkSource();
-    }
+    void checkSource();
     return () => {
       mounted = false;
     };
   }, [isDev]);
 
-  if (!isDev) {
+  if (!isDebugEnabled || !isDev) {
     return null;
   }
 

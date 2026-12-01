@@ -48,7 +48,7 @@ import * as Haptics from 'expo-haptics';
 import { useProfile, useSignoutEverywhere, useDeleteAccount } from '../../hooks/useApi';
 import { useAuth } from '../../providers/AuthProvider';
 import { MainStackNavigationProp } from '../../navigation/types';
-import { API_BASE_URL, SUPPORT_PHONE, SUPPORT_PHONE_DISPLAY, WHATSAPP_NUMBER } from '../../config';
+import { SUPPORT_PHONE, SUPPORT_PHONE_DISPLAY, WHATSAPP_NUMBER } from '../../config';
 import CorporateQuoteModal from '../../components/CorporateQuoteModal';
 import { colors, radii, typography } from '../../theme/tokens';
 import { useTheme } from '../../theme/ThemeContext';
@@ -259,7 +259,7 @@ export default function AccountScreen() {
         { icon: Info, label: 'About LaptopMitra & Inspection Protocol', route: 'About' as const },
       ],
     },
-    ...(__DEV__ || profile?.role === 'ADMIN'
+    ...(profile?.role === 'ADMIN'
       ? [
           {
             title: 'OPERATIONAL COMMAND & DEV TOOLS',
@@ -288,15 +288,6 @@ export default function AccountScreen() {
         { paddingBottom: Math.max(insets.bottom + 90, 110) },
       ]}
     >
-      {/* Dev API URL Banner */}
-      {__DEV__ && (
-        <View style={styles.devBanner}>
-          <Text style={styles.devBannerText} numberOfLines={1}>
-            [DEV NODE: {API_BASE_URL}]
-          </Text>
-        </View>
-      )}
-
       {/* Guest Banner */}
       {isGuest && (
         <View style={styles.guestBanner}>

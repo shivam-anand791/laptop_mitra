@@ -29,11 +29,11 @@ export default function ServiceEntryPoints({
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
-        <Text style={[styles.sectionMono, { color: colors.accentDefault }]}>
-          03. WORKSHOP ENTERPRISE PORTALS
+        <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
+          Business & Leasing
         </Text>
         <Text style={[styles.benchTag, { color: colors.textMuted }]}>
-          INSTITUTIONAL & BULK
+          CORPORATE FLEET & LEASING
         </Text>
       </View>
 
@@ -163,6 +163,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: spacing.xs + 2,
+  },
+  sectionTitle: {
+    fontFamily: typography.fontFamilies.serif,
+    fontSize: 18,
+    fontWeight: '700',
+    letterSpacing: -0.3,
   },
   sectionMono: {
     fontFamily: typography.fontFamilies.mono,

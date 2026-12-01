@@ -2,6 +2,7 @@ import { View, Text, TouchableOpacity, ScrollView, StyleSheet, Dimensions } from
 import { Image } from 'expo-image';
 import { Heart, CaretLeft, CaretRight, Cpu } from 'phosphor-react-native';
 import { colors, radius, spacing, typography } from '../../theme/tokens';
+import { useTheme } from '../../theme/ThemeContext';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -22,13 +23,28 @@ export default function PDPGallery({
   onIndexChange,
   onToggleWishlist,
 }: PDPGalleryProps) {
+  const { colors, isDark } = useTheme();
   const cardWidth = SCREEN_WIDTH - 32;
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: isDark ? '#1A1D1C' : '#FFFFFF',
+          borderColor: isDark ? 'rgba(255,255,255,0.08)' : colors.borderDefault,
+        },
+      ]}
+    >
       {/* Wishlist Button */}
       <TouchableOpacity
-        style={[styles.wishlistBtn, isWishlisted && styles.wishlistBtnActive]}
+        style={[
+          styles.wishlistBtn,
+          {
+            backgroundColor: isWishlisted ? colors.accentDefault : isDark ? '#232725' : colors.bgCanvas,
+            borderColor: isWishlisted ? colors.accentDefault : isDark ? 'rgba(255,255,255,0.1)' : colors.borderDefault,
+          },
+        ]}
         onPress={onToggleWishlist}
         activeOpacity={0.8}
         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -57,7 +73,16 @@ export default function PDPGallery({
         }}
       >
         {images.map((item, idx) => (
-          <View key={item.id || idx} style={[styles.imageSlide, { width: cardWidth }]}>
+          <View
+            key={item.id || idx}
+            style={[
+              styles.imageSlide,
+              {
+                width: cardWidth,
+                backgroundColor: isDark ? '#141615' : colors.bgCanvas,
+              },
+            ]}
+          >
             {item.url ? (
               <Image
                 source={{ uri: item.url }}

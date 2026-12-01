@@ -4,10 +4,10 @@ import { radius, spacing, typography } from '../../theme/tokens';
 import { useTheme } from '../../theme/ThemeContext';
 
 const TICKER_ITEMS = [
-  { text: 'Rajesh S. from Bengaluru claimed ThinkPad T480 (Saved ₹45k)', icon: Lightning },
-  { text: 'MacBook Pro 14" M1 Pro passed 50-point diagnostic check', icon: CheckCircle },
-  { text: '12 Dell Latitudes dispatched to corporate client in Gurugram', icon: Truck },
-  { text: 'Order #LM-8842 dispatched via Insured Bluedart Air Courier', icon: ShieldCheck },
+  { text: '6-Month Comprehensive Doorstep Warranty Included', icon: ShieldCheck, tag: 'WARRANTY' },
+  { text: '50-Point Certified Bench Hardware Inspection Pass', icon: CheckCircle, tag: 'CERTIFIED' },
+  { text: 'No-Cost EMI Options Available from ₹1,499/mo', icon: Lightning, tag: 'BENCH EMI' },
+  { text: 'Free Insured Express Delivery across India (2-4 Days)', icon: Truck, tag: 'DISPATCH' },
 ];
 
 interface LiveTickerBarProps {
@@ -39,7 +39,7 @@ export default function LiveTickerBar({ activeIndex }: LiveTickerBarProps) {
         ]}
       >
         <View style={[styles.pulseDot, { backgroundColor: colors.accentDefault }]} />
-        <Text style={[styles.tagText, { color: colors.accentDefault }]}>LIVE BENCH</Text>
+        <Text style={[styles.tagText, { color: colors.accentDefault }]}>{current.tag}</Text>
       </View>
       <View style={styles.contentRow}>
         <IconComponent size={13} color={colors.accentDefault} weight="regular" />

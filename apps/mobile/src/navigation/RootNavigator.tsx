@@ -4,16 +4,18 @@ import MainStack from './MainStack';
 import AuthStack from './AuthStack';
 import { RootStackParamList } from './types';
 import { ActivityIndicator, View } from 'react-native';
+import { useTheme } from '../theme/ThemeContext';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function RootNavigator() {
   const { isLoading } = useAuth();
+  const { colors } = useTheme();
 
   if (isLoading) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#fff' }}>
-        <ActivityIndicator size="large" color="#2563eb" />
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bgCanvas }}>
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }

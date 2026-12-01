@@ -1,6 +1,7 @@
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { ArrowLeft, MagnifyingGlass, ShoppingCart } from 'phosphor-react-native';
-import { colors, radius, spacing, typography } from '../../theme/tokens';
+import { radius, spacing, typography } from '../../theme/tokens';
+import { useTheme } from '../../theme/ThemeContext';
 
 interface PDPHeaderProps {
   topInset: number;
@@ -13,16 +14,33 @@ interface PDPHeaderProps {
 
 export default function PDPHeader({
   topInset,
-  serialCode,
+  serialCode: _serialCode,
   cartCount,
   onBack,
   onSearch,
   onCart,
 }: PDPHeaderProps) {
+  const { colors, isDark } = useTheme();
+
   return (
-    <View style={[styles.container, { paddingTop: Math.max(topInset, 10) + 4 }]}>
+    <View
+      style={[
+        styles.container,
+        {
+          paddingTop: Math.max(topInset, 10) + 4,
+          backgroundColor: isDark ? '#141615' : colors.bgCanvas,
+          borderBottomColor: isDark ? 'rgba(255,255,255,0.08)' : colors.borderDefault,
+        },
+      ]}
+    >
       <TouchableOpacity
-        style={styles.iconBtn}
+        style={[
+          styles.iconBtn,
+          {
+            backgroundColor: isDark ? '#1A1D1C' : '#FFFFFF',
+            borderColor: isDark ? 'rgba(255,255,255,0.1)' : colors.borderDefault,
+          },
+        ]}
         onPress={onBack}
         activeOpacity={0.8}
         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -33,13 +51,19 @@ export default function PDPHeader({
       </TouchableOpacity>
 
       <View style={styles.titleCol}>
-        <Text style={styles.brandTitle}>LAPTOPMITRA</Text>
-        <Text style={styles.recordTag}>BENCH RECORD • {serialCode}</Text>
+        <Text style={[styles.brandTitle, { color: colors.textPrimary }]}>LAPTOP MITRA</Text>
+        <Text style={[styles.recordTag, { color: colors.accentDefault }]}>CERTIFIED BENCH INSPECTION</Text>
       </View>
 
       <View style={styles.rightActions}>
         <TouchableOpacity
-          style={styles.iconBtn}
+          style={[
+            styles.iconBtn,
+            {
+              backgroundColor: isDark ? '#1A1D1C' : '#FFFFFF',
+              borderColor: isDark ? 'rgba(255,255,255,0.1)' : colors.borderDefault,
+            },
+          ]}
           onPress={onSearch}
           activeOpacity={0.8}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -50,7 +74,13 @@ export default function PDPHeader({
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={styles.iconBtn}
+          style={[
+            styles.iconBtn,
+            {
+              backgroundColor: isDark ? '#1A1D1C' : '#FFFFFF',
+              borderColor: isDark ? 'rgba(255,255,255,0.1)' : colors.borderDefault,
+            },
+          ]}
           onPress={onCart}
           activeOpacity={0.8}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -59,7 +89,7 @@ export default function PDPHeader({
         >
           <ShoppingCart size={18} color={colors.textPrimary} weight="light" />
           {cartCount > 0 && (
-            <View style={styles.cartBadge}>
+            <View style={[styles.cartBadge, { backgroundColor: colors.primary }]}>
               <Text style={styles.cartBadgeText}>{cartCount > 9 ? '9+' : cartCount}</Text>
             </View>
           )}
@@ -76,9 +106,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: spacing.lg,
     paddingBottom: spacing.sm,
-    backgroundColor: colors.bgCanvas,
     borderBottomWidth: 1,
-    borderBottomColor: colors.borderDefault,
   },
   titleCol: {
     alignItems: 'center',
@@ -88,14 +116,12 @@ const styles = StyleSheet.create({
     fontFamily: typography.fontFamilies.serif,
     fontSize: 16,
     fontWeight: '700',
-    color: colors.textPrimary,
     letterSpacing: -0.3,
   },
   recordTag: {
     fontFamily: typography.fontFamilies.mono,
     fontSize: 8,
     fontWeight: '700',
-    color: colors.accentDefault,
     letterSpacing: 0.5,
   },
   rightActions: {
@@ -108,8 +134,6 @@ const styles = StyleSheet.create({
     height: 38,
     borderRadius: radius.xs,
     borderWidth: 1,
-    borderColor: colors.borderDefault,
-    backgroundColor: colors.cardBg,
     justifyContent: 'center',
     alignItems: 'center',
     position: 'relative',
@@ -118,7 +142,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -4,
     right: -4,
-    backgroundColor: colors.accentDefault,
     borderRadius: radius.xs,
     width: 16,
     height: 16,

@@ -111,7 +111,7 @@ export default function HeroBannerCarousel({ onExplorePress }: HeroBannerCarouse
             {item.title}
           </Text>
 
-          <Text style={[styles.subtitleText, { color: colors.textMuted }]} numberOfLines={1}>
+          <Text style={[styles.subtitleText, { color: colors.textSecondary }]} numberOfLines={1}>
             {item.subtitle}
           </Text>
 

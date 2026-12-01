@@ -5,7 +5,6 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  ActivityIndicator,
   Alert,
   Linking,
   TextInput,
@@ -43,7 +42,9 @@ import PDPAssetInfo from '../../components/pdp/PDPAssetInfo';
 import PDPSpecGrid from '../../components/pdp/PDPSpecGrid';
 import PDPInspectionAccordion from '../../components/pdp/PDPInspectionAccordion';
 import StickyBuyBar from '../../components/pdp/StickyBuyBar';
+import { ProductDetailSkeleton } from '../../components/Skeleton';
 import { colors, radius, spacing, typography } from '../../theme/tokens';
+import { useTheme } from '../../theme/ThemeContext';
 import { RentalTenureMonths } from '@laptopmitra/types';
 
 type ProductDetailRouteProp = RouteProp<MainStackParamList, 'ProductDetail'>;
@@ -95,6 +96,7 @@ export default function ProductDetailScreen() {
   const route = useRoute<ProductDetailRouteProp>();
   const navigation = useNavigation<MainStackNavigationProp>();
   const insets = useSafeAreaInsets();
+  const { colors: themeColors, isDark } = useTheme();
   const { productId } = route.params;
   const { isAuthenticated, user } = useAuth();
 
@@ -331,15 +333,14 @@ export default function ProductDetailScreen() {
 
   if (isLoading && !product) {
     return (
-      <View style={[styles.center, { paddingTop: insets.top }]}>
-        <ActivityIndicator size="large" color={colors.accentDefault} />
-        <Text style={styles.loadingText}>Loading inspection bench...</Text>
+      <View style={{ flex: 1, backgroundColor: themeColors.bgCanvas, paddingTop: insets.top }}>
+        <ProductDetailSkeleton />
       </View>
     );
   }
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, { backgroundColor: themeColors.bgCanvas }]}>
       {/* 1. Header */}
       <PDPHeader
         topInset={insets.top}
@@ -396,25 +397,43 @@ export default function ProductDetailScreen() {
         />
 
         {/* 5. Procurement Mode Selector (Buy Outright vs Rent / Lease) */}
-        <View style={styles.modeContainer}>
+        <View
+          style={[
+            styles.modeContainer,
+            {
+              backgroundColor: isDark ? '#1A1D1C' : '#FFFFFF',
+              borderColor: isDark ? 'rgba(255,255,255,0.08)' : themeColors.borderDefault,
+            },
+          ]}
+        >
           <TouchableOpacity
-            style={[styles.modeTab, purchaseMode === 'sell' && styles.modeTabActive]}
+            style={[styles.modeTab, purchaseMode === 'sell' && { backgroundColor: themeColors.primary }]}
             onPress={() => setPurchaseMode('sell')}
             activeOpacity={0.8}
           >
-            <Text style={[styles.modeTabText, purchaseMode === 'sell' && styles.modeTabTextActive]}>
+            <Text
+              style={[
+                styles.modeTabText,
+                { color: purchaseMode === 'sell' ? '#FFFFFF' : themeColors.textPrimary },
+              ]}
+            >
               BUY OUTRIGHT
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.modeTab, purchaseMode === 'lease' && styles.modeTabActive]}
+            style={[styles.modeTab, purchaseMode === 'lease' && { backgroundColor: themeColors.primary }]}
             onPress={() => {
               setPurchaseMode('lease');
               setHasWarranty(false);
             }}
             activeOpacity={0.8}
           >
-            <Text style={[styles.modeTabText, purchaseMode === 'lease' && styles.modeTabTextActive]}>
+            <Text
+              style={[
+                styles.modeTabText,
+                { color: purchaseMode === 'lease' ? '#FFFFFF' : themeColors.textPrimary },
+              ]}
+            >
               RENT / LEASE
             </Text>
           </TouchableOpacity>
@@ -435,7 +454,13 @@ export default function ProductDetailScreen() {
 
         {/* 8. WhatsApp Share Deal Banner */}
         <TouchableOpacity
-          style={styles.whatsAppShareBtn}
+          style={[
+            styles.whatsAppShareBtn,
+            {
+              backgroundColor: isDark ? '#15241C' : '#F0FDF4',
+              borderColor: isDark ? 'rgba(16,185,129,0.3)' : '#BBF7D0',
+            },
+          ]}
           onPress={handleWhatsAppShare}
           activeOpacity={0.8}
           accessibilityRole="button"
@@ -447,38 +472,71 @@ export default function ProductDetailScreen() {
 
         {/* 9. 36-Month Buyback Assurance Trust Card */}
         <TouchableOpacity
-          style={styles.buybackCard}
+          style={[
+            styles.buybackCard,
+            {
+              backgroundColor: isDark ? '#1A1D1C' : '#FFFFFF',
+              borderColor: isDark ? 'rgba(255,255,255,0.08)' : themeColors.borderDefault,
+            },
+          ]}
           onPress={() => setBuybackModalVisible(true)}
           activeOpacity={0.8}
           accessibilityRole="button"
           accessibilityLabel="Open 36-month buyback guarantee calculator"
         >
-          <View style={styles.buybackIconBox}>
-            <ShieldCheck size={20} color={colors.accentDefault} weight="regular" />
+          <View
+            style={[
+              styles.buybackIconBox,
+              {
+                backgroundColor: isDark ? '#232725' : themeColors.accentSubtle,
+                borderColor: themeColors.accentDefault,
+              },
+            ]}
+          >
+            <ShieldCheck size={20} color={themeColors.accentDefault} weight="regular" />
           </View>
           <View style={styles.buybackTextCol}>
             <View style={styles.buybackTagRow}>
               <Text style={styles.buybackTag}>ASSURED BUYBACK</Text>
               <Text style={styles.buybackValue}>UP TO 70% VALUE</Text>
             </View>
-            <Text style={styles.buybackTitle}>36-Month Buyback Guarantee</Text>
-            <Text style={styles.buybackSub}>
+            <Text style={[styles.buybackTitle, { color: themeColors.textPrimary }]}>
+              36-Month Buyback Guarantee
+            </Text>
+            <Text style={[styles.buybackSub, { color: themeColors.textMuted }]}>
               Calculate guaranteed return value up to 36 months (70% → 20%)
             </Text>
           </View>
         </TouchableOpacity>
 
         {/* 10. Delivery & Pincode Checker Card */}
-        <View style={styles.deliveryCard}>
+        <View
+          style={[
+            styles.deliveryCard,
+            {
+              backgroundColor: isDark ? '#1A1D1C' : '#FFFFFF',
+              borderColor: isDark ? 'rgba(255,255,255,0.08)' : themeColors.borderDefault,
+            },
+          ]}
+        >
           <View style={styles.deliveryHeader}>
-            <MapPin size={16} color={colors.accentDefault} weight="regular" />
-            <Text style={styles.deliveryTitle}>DOORSTEP DELIVERY & PINCODE CHECK</Text>
+            <MapPin size={16} color={themeColors.accentDefault} weight="regular" />
+            <Text style={[styles.deliveryTitle, { color: themeColors.textPrimary }]}>
+              DOORSTEP DELIVERY & PINCODE CHECK
+            </Text>
           </View>
           <View style={styles.pincodeRow}>
             <TextInput
-              style={styles.pincodeInput}
+              style={[
+                styles.pincodeInput,
+                {
+                  backgroundColor: isDark ? '#232725' : themeColors.bgCanvas,
+                  color: themeColors.textPrimary,
+                  borderColor: isDark ? 'rgba(255,255,255,0.1)' : themeColors.borderDefault,
+                },
+              ]}
               placeholder="Enter 6-digit Indian PIN code"
-              placeholderTextColor={colors.textMuted}
+              placeholderTextColor={themeColors.textMuted}
               keyboardType="number-pad"
               maxLength={6}
               value={pincode}
@@ -488,7 +546,7 @@ export default function ProductDetailScreen() {
               }}
             />
             <TouchableOpacity
-              style={styles.pincodeBtn}
+              style={[styles.pincodeBtn, { backgroundColor: themeColors.primary }]}
               onPress={handleCheckPincode}
               activeOpacity={0.8}
               accessibilityRole="button"

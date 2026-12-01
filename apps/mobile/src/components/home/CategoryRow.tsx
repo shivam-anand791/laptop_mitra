@@ -42,9 +42,9 @@ export default function CategoryRow({
       {/* Header Row: Category Title + See All */}
       <View style={styles.headerRow}>
         <View>
-          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Category</Text>
+          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Shop by Category</Text>
           <Text style={[styles.sectionMono, { color: colors.textMuted }]}>
-            01. INVENTORY CATEGORIES • SORTED BY FORM-FACTOR
+            SORTED BY FORM-FACTOR & PERFORMANCE
           </Text>
         </View>
         <TouchableOpacity

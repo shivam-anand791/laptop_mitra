@@ -272,8 +272,8 @@ export default function HomeScreen() {
         <View style={styles.section}>
           <View style={styles.sectionHeaderRow}>
             <View>
-              <Text style={styles.sectionMono}>02. CERTIFIED BENCH FAVORITES</Text>
-              <Text style={styles.sectionSub}>INSPECTION-GRADED HARDWARE IN STOCK</Text>
+              <Text style={[styles.sectionTitle, { color: themeColors.textPrimary }]}>Top Certified Picks</Text>
+              <Text style={styles.sectionSub}>TESTED HARDWARE READY FOR DISPATCH</Text>
             </View>
             <TouchableOpacity
               style={styles.viewAllRow}
@@ -325,8 +325,8 @@ export default function HomeScreen() {
         <View style={styles.section}>
           <View style={styles.sectionHeaderRow}>
             <View>
-              <Text style={styles.sectionMono}>04. FRESH BENCH RELEASES</Text>
-              <Text style={styles.sectionSub}>JUST CLEARED QUALITY INSPECTION</Text>
+              <Text style={[styles.sectionTitle, { color: themeColors.textPrimary }]}>Fresh Arrivals</Text>
+              <Text style={styles.sectionSub}>RECENTLY INSPECTED QUALITY HARDWARE</Text>
             </View>
             <TouchableOpacity
               style={styles.viewAllRow}
@@ -395,6 +395,12 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     paddingHorizontal: spacing.lg,
     marginBottom: spacing.xs + 4,
+  },
+  sectionTitle: {
+    fontFamily: typography.fontFamilies.serif,
+    fontSize: 18,
+    fontWeight: '700',
+    letterSpacing: -0.3,
   },
   sectionMono: {
     fontFamily: typography.fontFamilies.mono,

@@ -17,13 +17,13 @@ import { WishlistItem } from '@laptopmitra/types';
 import { MainStackNavigationProp } from '../../navigation/types';
 import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
-import { colors, radius, shadows, spacing, typography } from '../../theme/tokens';
+import { colors as staticColors, radius, shadows, spacing, typography } from '../../theme/tokens';
 import { useTheme } from '../../theme/ThemeContext';
 
 export default function WishlistScreen() {
   const navigation = useNavigation<MainStackNavigationProp>();
   const insets = useSafeAreaInsets();
-  const { colors: themeColors } = useTheme();
+  const { colors, isDark } = useTheme();
   const { isAuthenticated } = useAuth();
   const { data: wishlist, isLoading } = useWishlist();
   const removeItem = useRemoveWishlistItem();
@@ -86,12 +86,12 @@ export default function WishlistScreen() {
 
   if (!isAuthenticated) {
     return (
-      <View style={[styles.center, { paddingTop: insets.top, backgroundColor: themeColors.bgCanvas }]}>
-        <View style={[styles.emptyIconCircle, { backgroundColor: themeColors.cardBg, borderColor: themeColors.borderDefault }]}>
-          <Ionicons name="heart-outline" size={40} color={themeColors.primary} />
+      <View style={[styles.center, { paddingTop: insets.top, backgroundColor: colors.bgCanvas }]}>
+        <View style={[styles.emptyIconCircle, { backgroundColor: colors.cardBg, borderColor: colors.borderDefault }]}>
+          <Ionicons name="heart-outline" size={40} color={colors.primary} />
         </View>
-        <Text style={[styles.emptyTitle, { color: themeColors.textPrimary }]}>Login to View Your Wishlist</Text>
-        <Text style={[styles.emptySubtitle, { color: themeColors.textMuted }]}>
+        <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>Login to View Your Wishlist</Text>
+        <Text style={[styles.emptySubtitle, { color: colors.textMuted }]}>
           Save and track refurbished laptops you love.
         </Text>
         <Button
@@ -107,9 +107,9 @@ export default function WishlistScreen() {
 
   if (isLoading) {
     return (
-      <View style={[styles.center, { paddingTop: insets.top, backgroundColor: themeColors.bgCanvas }]}>
-        <ActivityIndicator size="large" color={themeColors.primary} />
-        <Text style={[styles.loadingText, { color: themeColors.textMuted }]}>Loading wishlist...</Text>
+      <View style={[styles.center, { paddingTop: insets.top, backgroundColor: colors.bgCanvas }]}>
+        <ActivityIndicator size="large" color={colors.primary} />
+        <Text style={[styles.loadingText, { color: colors.textMuted }]}>Loading wishlist...</Text>
       </View>
     );
   }
@@ -118,12 +118,12 @@ export default function WishlistScreen() {
 
   if (items.length === 0) {
     return (
-      <View style={[styles.center, { paddingTop: insets.top, backgroundColor: themeColors.bgCanvas }]}>
-        <View style={[styles.emptyIconCircle, { backgroundColor: themeColors.cardBg, borderColor: themeColors.borderDefault }]}>
-          <Ionicons name="heart-outline" size={44} color={themeColors.primary} />
+      <View style={[styles.center, { paddingTop: insets.top, backgroundColor: colors.bgCanvas }]}>
+        <View style={[styles.emptyIconCircle, { backgroundColor: colors.cardBg, borderColor: colors.borderDefault }]}>
+          <Ionicons name="heart-outline" size={44} color={colors.primary} />
         </View>
-        <Text style={[styles.emptyTitle, { color: themeColors.textPrimary }]}>Your Wishlist is Empty</Text>
-        <Text style={[styles.emptySubtitle, { color: themeColors.textMuted }]}>
+        <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>Your Wishlist is Empty</Text>
+        <Text style={[styles.emptySubtitle, { color: colors.textMuted }]}>
           Save laptops you like and get notified of price drops.
         </Text>
         <Button
@@ -216,17 +216,17 @@ export default function WishlistScreen() {
   };
 
   return (
-    <View style={[styles.container, { paddingTop: Math.max(insets.top, 12), backgroundColor: themeColors.bgCanvas }]}>
+    <View style={[styles.container, { paddingTop: Math.max(insets.top, 12), backgroundColor: colors.bgCanvas }]}>
       {/* Header */}
       <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <Text style={[styles.title, { color: themeColors.textPrimary }]}>My Wishlist</Text>
-          <View style={[styles.countPill, { backgroundColor: themeColors.primary }]}>
+          <Text style={[styles.title, { color: colors.textPrimary }]}>My Wishlist</Text>
+          <View style={[styles.countPill, { backgroundColor: colors.primary }]}>
             <Text style={styles.countPillText}>{items.length}</Text>
           </View>
         </View>
         <TouchableOpacity onPress={handleClearWishlist} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <Text style={[styles.clearText, { color: themeColors.danger }]}>Clear All</Text>
+          <Text style={[styles.clearText, { color: colors.danger }]}>Clear All</Text>
         </TouchableOpacity>
       </View>
 

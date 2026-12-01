@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { View, StyleSheet, Animated, Easing, ViewStyle } from 'react-native';
+import { useTheme } from '../theme/ThemeContext';
 
 interface SkeletonProps {
   width?: number | `${number}%`;
@@ -9,6 +10,7 @@ interface SkeletonProps {
 }
 
 export function Skeleton({ width = '100%', height = 16, borderRadius = 4, style }: SkeletonProps) {
+  const { isDark } = useTheme();
   const shimmer = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -34,14 +36,19 @@ export function Skeleton({ width = '100%', height = 16, borderRadius = 4, style 
 
   const opacity = shimmer.interpolate({
     inputRange: [0, 1],
-    outputRange: [0.3, 0.7],
+    outputRange: [0.35, 0.75],
   });
 
   return (
     <Animated.View
       style={[
-        styles.skeleton,
-        { width, height, borderRadius, opacity },
+        {
+          width,
+          height,
+          borderRadius,
+          opacity,
+          backgroundColor: isDark ? '#2A2E2C' : '#E2E8F0',
+        },
         style,
       ]}
     />
@@ -49,8 +56,17 @@ export function Skeleton({ width = '100%', height = 16, borderRadius = 4, style 
 }
 
 export function ProductCardSkeleton() {
+  const { isDark } = useTheme();
   return (
-    <View style={cardStyles.card}>
+    <View
+      style={[
+        cardStyles.card,
+        {
+          backgroundColor: isDark ? '#1A1D1C' : '#FFFFFF',
+          borderColor: isDark ? 'rgba(255,255,255,0.08)' : '#F1F5F9',
+        },
+      ]}
+    >
       <Skeleton width="100%" height={140} borderRadius={0} />
       <View style={cardStyles.info}>
         <Skeleton width="40%" height={10} />
@@ -73,13 +89,14 @@ export function ProductListSkeleton({ count = 6 }: { count?: number }) {
 }
 
 export function ProductDetailSkeleton() {
+  const { isDark } = useTheme();
   return (
-    <View style={detailStyles.container}>
-      <Skeleton width="100%" height={320} borderRadius={0} />
+    <View style={[detailStyles.container, { backgroundColor: isDark ? '#0E100F' : '#FAF8F5' }]}>
+      <Skeleton width="100%" height={280} borderRadius={0} />
       <View style={detailStyles.content}>
-        <Skeleton width="80%" height={24} borderRadius={4} />
-        <Skeleton width="30%" height={14} />
-        <Skeleton width="40%" height={28} borderRadius={4} />
+        <Skeleton width="40%" height={12} />
+        <Skeleton width="85%" height={22} borderRadius={4} />
+        <Skeleton width="35%" height={26} borderRadius={4} />
         <Skeleton width="100%" height={14} />
         <Skeleton width="100%" height={14} />
         <Skeleton width="70%" height={14} />
@@ -87,12 +104,6 @@ export function ProductDetailSkeleton() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  skeleton: {
-    backgroundColor: '#e2e8f0',
-  },
-});
 
 const cardStyles = StyleSheet.create({
   card: {

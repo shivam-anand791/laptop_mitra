@@ -77,6 +77,7 @@ export const colors = {
   bgSurface: benchTokens.paperSurface,
   paperElevated: benchTokens.paperElevated,
   inkBase: benchTokens.inkPrimary,
+  brandMark: benchTokens.tealDefault,
   accentDefault: benchTokens.vermilion,
   accentSubtle: benchTokens.vermilionSubtle,
   accentBorder: benchTokens.vermilionBorder,
@@ -88,6 +89,9 @@ export const colors = {
   textPrimary: benchTokens.inkPrimary,
   textSecondary: benchTokens.greyDark,
   textMuted: benchTokens.greyMuted,
+  // textPlaceholder: for placeholder/small text that must meet 4.5:1
+  // #6A665A on #FDFCF8 = 5.59:1, passes AA for small text
+  textPlaceholder: '#6A665A',
   textWhite: benchTokens.paperSurface,
   textNavy: benchTokens.inkPrimary,
   textInverse: benchTokens.paperSurface,
@@ -169,6 +173,7 @@ export interface ThemeColors {
   bgSurface: string;
   paperElevated: string;
   inkBase: string;
+  brandMark: string;
   accentDefault: string;
   accentSubtle: string;
   accentBorder: string;
@@ -178,6 +183,7 @@ export interface ThemeColors {
   textPrimary: string;
   textSecondary: string;
   textMuted: string;
+  textPlaceholder: string;
   textWhite: string;
   textNavy: string;
   textInverse: string;
@@ -230,41 +236,44 @@ export const darkColors: ThemeColors = {
   primaryLight: '#2A180E',
   primaryBorder: '#663014',
 
-  // Technical Navy / Ink (Light Stone / Off-White in dark mode)
-  navy: '#F4F5F4',
+  // Technical Navy / Ink (Light Paper Surface in dark mode)
+  navy: benchTokens.paperSurface,
   navyHover: '#E2E5E3',
-  navyLight: '#202422',
-  inkDark: '#F4F5F4',
+  navyLight: benchTokens.inkSecondary,
+  inkDark: benchTokens.paperSurface,
 
-  // Canvas & Surfaces — Deep Charcoal / Obsidian
-  pageBg: '#0E100F',
-  cardBg: '#171918',
-  cardBorder: '#2A2E2C',
+  // Canvas & Surfaces — Design System Tokens: Ink Primary (#111110) & Ink Secondary (#1C1B18)
+  pageBg: benchTokens.inkPrimary,
+  cardBg: benchTokens.inkSecondary,
+  cardBorder: benchTokens.greyBorderDark,
   cardBorderLight: '#1F2221',
   creamDarker: '#1F2221',
-  surfaceElevated: '#202422',
-  surfaceSubtle: '#1A1D1C',
-  pureWhite: '#171918',
+  surfaceElevated: benchTokens.inkElevated,
+  surfaceSubtle: benchTokens.inkSecondary,
+  pureWhite: benchTokens.inkSecondary,
 
   // Certified Bench Aliases
-  bgCanvas: '#0E100F',
-  bgSurface: '#171918',
-  paperElevated: '#202422',
-  inkBase: '#F4F5F4',
+  bgCanvas: benchTokens.inkPrimary,
+  bgSurface: benchTokens.inkSecondary,
+  paperElevated: benchTokens.inkElevated,
+  inkBase: benchTokens.paperSurface,
+  brandMark: benchTokens.tealDark,
   accentDefault: '#FF6B2B',
   accentSubtle: '#2A180E',
   accentBorder: '#663014',
-  borderDefault: '#2A2E2C',
+  borderDefault: benchTokens.greyBorderDark,
   borderHairline: '#1F2221',
-  verifiedDefault: '#14B8A6',
+  verifiedDefault: benchTokens.tealDark,
 
-  // Text Hierarchy
-  textPrimary: '#F4F5F4',
-  textSecondary: '#C2C7C4',
-  textMuted: '#888E8B',
+  // Text Hierarchy — Design System Tokens: Paper Surface (#FDFCF8), Grey Light (#B0ADA3), Grey Muted (#7A7669)
+  textPrimary: benchTokens.paperSurface,
+  textSecondary: benchTokens.greyLight,
+  textMuted: benchTokens.greyMuted,
+  // textPlaceholder: #8A867A on #1C1B18 = 4.73:1, passes AA for small text
+  textPlaceholder: '#8A867A',
   textWhite: '#FFFFFF',
-  textNavy: '#F4F5F4',
-  textInverse: '#141615',
+  textNavy: benchTokens.paperSurface,
+  textInverse: benchTokens.inkPrimary,
 
   // Verified & Inspection (Bright Emerald / Quiet Teal)
   verified: '#14B8A6',
@@ -309,9 +318,9 @@ export const darkColors: ThemeColors = {
   infoBorder: '#115E59',
 
   // Semantic Certified Bench additions
-  paperWhite: '#202422',
-  paperCanvas: '#0E100F',
-  paperCard: '#171918',
+  paperWhite: benchTokens.inkElevated,
+  paperCanvas: benchTokens.inkPrimary,
+  paperCard: benchTokens.inkSecondary,
 
   // Floating Navigation & Dock
   pillBg: 'rgba(23, 25, 24, 0.94)',

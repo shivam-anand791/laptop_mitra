@@ -48,6 +48,7 @@
     "expo-notifications": "~58.1.6",
     "expo-secure-store": "~58.0.2",
     "expo-status-bar": "~58.0.4",
+    "expo-video": "~58.0.14",
     "firebase": "^12.19.0",
     "phosphor-react-native": "^3.0.6",
     "react": "19.3.0",

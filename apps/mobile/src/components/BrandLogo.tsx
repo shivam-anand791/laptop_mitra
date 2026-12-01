@@ -1,300 +1,177 @@
-import { View, Text, StyleSheet } from 'react-native';
-import Svg, { Rect, Path, Line, Defs, LinearGradient, Stop } from 'react-native-svg';
-import { typography } from '../theme/tokens';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ViewStyle,
+} from 'react-native';
+import Svg, { G, Path } from 'react-native-svg';
 import { useTheme } from '../theme/ThemeContext';
+import { typography } from '../theme/tokens';
+import { MONOGRAM_PATHS, WORDMARK_PATH_D } from './brandLogoPaths';
 
 export interface BrandLogoProps {
   size?: 'sm' | 'md' | 'lg' | 'xl' | number;
+  height?: number;
   layout?: 'horizontal' | 'vertical' | 'icon-only';
   showTagline?: boolean;
+  showBadge?: boolean;
+  badgeText?: string;
   accentColor?: string;
   textColor?: string;
   glow?: boolean;
+  onPress?: () => void;
+  style?: ViewStyle;
 }
+
+const LOGO_VIEWBOX_WIDTH = 719;
+const LOGO_VIEWBOX_HEIGHT = 197;
+const LOGO_ASPECT_RATIO = LOGO_VIEWBOX_WIDTH / LOGO_VIEWBOX_HEIGHT; // ~3.65
 
 export default function BrandLogo({
   size = 'md',
-  layout = 'horizontal',
-  showTagline = true,
+  height: explicitHeight,
+  showBadge = false,
+  badgeText = 'Certified Store',
+  glow = false,
   accentColor,
   textColor,
-  glow = false,
+  onPress,
+  style,
 }: BrandLogoProps) {
   const { colors, isDark } = useTheme();
 
-  // Dimensions based on size preset
-  const dim = typeof size === 'number'
-    ? size
-    : size === 'sm'
-    ? 26
-    : size === 'md'
-    ? 38
-    : size === 'lg'
-    ? 64
-    : 92;
-
-  const primaryStroke = accentColor || colors.primary;
-  const secondaryStroke = isDark ? '#FFFFFF' : '#141413';
-  const finalTextColor = textColor || (isDark ? '#F4F5F4' : '#141413');
-
-  // SVG dimensions: 80 x 72 base
-  const svgWidth = dim;
-  const svgHeight = Math.round((dim * 72) / 80);
-
-  const iconElement = (
-    <View style={[styles.iconWrap, glow && styles.glowWrap]}>
-      <Svg
-        width={svgWidth}
-        height={svgHeight}
-        viewBox="0 0 80 72"
-        fill="none"
-      >
-        <Defs>
-          <LinearGradient id="orangeGrad" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0%" stopColor="#FFA05C" />
-            <Stop offset="50%" stopColor="#FF6B2B" />
-            <Stop offset="100%" stopColor="#E04800" />
-          </LinearGradient>
-        </Defs>
-
-        {/* 1. Laptop Screen (Upper Chassis) */}
-        <Rect
-          x="20"
-          y="6"
-          width="40"
-          height="26"
-          rx="3.5"
-          stroke="url(#orangeGrad)"
-          strokeWidth="2.8"
-          fill="none"
-        />
-        {/* Inner Screen Bezel Highlight */}
-        <Line
-          x1="26"
-          y1="28"
-          x2="54"
-          y2="28"
-          stroke={primaryStroke}
-          strokeWidth="1.8"
-          strokeLinecap="round"
-        />
-
-        {/* 2. Laptop Keyboard Base (Plate & Trackpad) */}
-        <Path
-          d="M 13 36 L 67 36 L 62 42 L 18 42 Z"
-          stroke={primaryStroke}
-          strokeWidth="2.4"
-          strokeLinejoin="round"
-          fill="none"
-        />
-        {/* Trackpad Notch */}
-        <Line
-          x1="36"
-          y1="42"
-          x2="44"
-          y2="42"
-          stroke="url(#orangeGrad)"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-        />
-
-        {/* 3. Certified Workbench Surface */}
-        <Line
-          x1="6"
-          y1="46"
-          x2="74"
-          y2="46"
-          stroke={primaryStroke}
-          strokeWidth="3.2"
-          strokeLinecap="round"
-        />
-        {/* Desk Under-Rail Support */}
-        <Line
-          x1="12"
-          y1="50"
-          x2="68"
-          y2="50"
-          stroke={secondaryStroke}
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        />
-
-        {/* 4. Left Workbench Trestle Desk Legs */}
-        <Line
-          x1="16"
-          y1="50"
-          x2="8"
-          y2="69"
-          stroke={primaryStroke}
-          strokeWidth="2.8"
-          strokeLinecap="round"
-        />
-        <Line
-          x1="24"
-          y1="50"
-          x2="28"
-          y2="69"
-          stroke={secondaryStroke}
-          strokeWidth="2.2"
-          strokeLinecap="round"
-        />
-        <Line
-          x1="12"
-          y1="61"
-          x2="26"
-          y2="61"
-          stroke={primaryStroke}
-          strokeWidth="1.8"
-        />
-
-        {/* 5. Right Workbench Trestle Desk Legs */}
-        <Line
-          x1="64"
-          y1="50"
-          x2="72"
-          y2="69"
-          stroke={primaryStroke}
-          strokeWidth="2.8"
-          strokeLinecap="round"
-        />
-        <Line
-          x1="56"
-          y1="50"
-          x2="52"
-          y2="69"
-          stroke={secondaryStroke}
-          strokeWidth="2.2"
-          strokeLinecap="round"
-        />
-        <Line
-          x1="54"
-          y1="61"
-          x2="68"
-          y2="61"
-          stroke={primaryStroke}
-          strokeWidth="1.8"
-        />
-      </Svg>
-    </View>
-  );
-
-  if (layout === 'icon-only') {
-    return iconElement;
+  // Dimensions based on preset or explicit height
+  let logoHeight: number;
+  if (explicitHeight) {
+    logoHeight = explicitHeight;
+  } else if (typeof size === 'number') {
+    logoHeight = size;
+  } else {
+    switch (size) {
+      case 'sm':
+        logoHeight = 24;
+        break;
+      case 'lg':
+        logoHeight = 44;
+        break;
+      case 'xl':
+        logoHeight = 56;
+        break;
+      case 'md':
+      default:
+        logoHeight = 32;
+        break;
+    }
   }
 
-  const titleFontSize = dim >= 64 ? 26 : dim >= 38 ? 19 : 16;
-  const tagFontSize = dim >= 64 ? 9 : 8;
+  const logoWidth = Math.round(logoHeight * LOGO_ASPECT_RATIO);
+  const markFill = accentColor || colors.brandMark;
+  const wordmarkFill = textColor || colors.textPrimary;
 
-  if (layout === 'vertical') {
-    return (
-      <View style={styles.verticalContainer}>
-        {iconElement}
-        <View style={styles.verticalTextWrap}>
-          <Text
-            style={[
-              styles.brandTitle,
-              {
-                color: finalTextColor,
-                fontSize: titleFontSize,
-                letterSpacing: 2,
-              },
-            ]}
-          >
-            LAPTOP MITRA
-          </Text>
-          {showTagline && (
-            <Text
-              style={[
-                styles.brandTagline,
-                {
-                  color: primaryStroke,
-                  fontSize: tagFontSize,
-                  letterSpacing: 1.2,
-                },
-              ]}
-            >
-              THE CERTIFIED BENCH • REFURBISHED IN INDIA
-            </Text>
-          )}
-        </View>
-      </View>
-    );
-  }
-
-  // Default: Horizontal Layout
-  return (
-    <View style={styles.horizontalContainer}>
-      {iconElement}
-      <View style={styles.horizontalTextWrap}>
-        <Text
+  const content = (
+    <View
+      style={[styles.container, style]}
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel="Laptop Mitra"
+    >
+      {glow && (
+        <View
           style={[
-            styles.brandTitle,
+            styles.glowAura,
             {
-              color: finalTextColor,
-              fontSize: titleFontSize,
-              letterSpacing: 0.8,
+              width: logoWidth + 24,
+              height: logoHeight + 24,
+              backgroundColor: isDark ? 'rgba(20, 184, 166, 0.2)' : 'rgba(15, 118, 110, 0.12)',
+            },
+          ]}
+        />
+      )}
+
+      <Svg
+        width={logoWidth}
+        height={logoHeight}
+        viewBox={`0 0 ${LOGO_VIEWBOX_WIDTH} ${LOGO_VIEWBOX_HEIGHT}`}
+      >
+        {/* Monogram Laptop [LM] */}
+        <G id="monogram" fill={markFill}>
+          <Path fillRule="evenodd" d={MONOGRAM_PATHS.screenShell} />
+          <Path d={MONOGRAM_PATHS.letterL} />
+          <Path d={MONOGRAM_PATHS.letterM} />
+          <Path d={MONOGRAM_PATHS.baseDeck} />
+        </G>
+
+        {/* Wordmark "Laptop Mitra" */}
+        <G id="wordmark" fill={wordmarkFill} fillRule="evenodd">
+          <Path d={WORDMARK_PATH_D} />
+        </G>
+      </Svg>
+
+      {showBadge && (
+        <View
+          style={[
+            styles.badge,
+            {
+              backgroundColor: isDark ? 'rgba(20, 184, 166, 0.15)' : '#CCFBF1',
+              borderColor: isDark ? 'rgba(20, 184, 166, 0.4)' : '#0F766E',
             },
           ]}
         >
-          LAPTOP MITRA
-        </Text>
-        {showTagline && (
-          <Text
-            style={[
-              styles.brandTagline,
-              {
-                color: primaryStroke,
-                fontSize: tagFontSize,
-                letterSpacing: 0.6,
-              },
-            ]}
-          >
-            THE CERTIFIED BENCH • REFURBISHED IN INDIA
+          <View style={[styles.badgePulseDot, { backgroundColor: isDark ? '#2DD4BF' : '#0F766E' }]} />
+          <Text style={[styles.badgeText, { color: isDark ? '#2DD4BF' : '#0F766E' }]}>
+            {badgeText}
           </Text>
-        )}
-      </View>
+        </View>
+      )}
     </View>
   );
+
+  if (onPress) {
+    return (
+      <TouchableOpacity
+        onPress={onPress}
+        activeOpacity={0.8}
+        accessibilityRole="button"
+        accessibilityLabel="Laptop Mitra"
+      >
+        {content}
+      </TouchableOpacity>
+    );
+  }
+
+  return content;
 }
 
 const styles = StyleSheet.create({
-  horizontalContainer: {
+  container: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 9,
+    gap: 8,
   },
-  horizontalTextWrap: {
-    justifyContent: 'center',
-    gap: 2,
+  glowAura: {
+    position: 'absolute',
+    borderRadius: 999,
+    alignSelf: 'center',
   },
-  verticalContainer: {
+  badge: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 12,
+    gap: 4.5,
+    paddingHorizontal: 7.5,
+    paddingVertical: 2.5,
+    borderRadius: 999,
+    borderWidth: 1,
   },
-  verticalTextWrap: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
+  badgePulseDot: {
+    width: 5.5,
+    height: 5.5,
+    borderRadius: 3,
   },
-  iconWrap: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  glowWrap: {
-    shadowColor: '#FF6B2B',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.5,
-    shadowRadius: 14,
-    elevation: 8,
-  },
-  brandTitle: {
-    fontFamily: typography.fontFamilies.serif,
-    fontWeight: '800',
-    lineHeight: undefined,
-  },
-  brandTagline: {
-    fontFamily: typography.fontFamilies.mono,
+  badgeText: {
+    fontFamily: typography.fontFamilies.sans,
+    fontSize: 10,
     fontWeight: '700',
+    letterSpacing: 0.2,
   },
 });
