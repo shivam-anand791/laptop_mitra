@@ -1,21 +1,52 @@
 import { useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Animated } from 'react-native';
 import { Image } from 'expo-image';
-import { Timer, ArrowRight, BatteryCharging, ShieldCheck } from 'phosphor-react-native';
+import { Timer, ArrowRight, BatteryCharging, ShieldCheck, Cpu } from 'phosphor-react-native';
 import * as Haptics from 'expo-haptics';
+import { CERTIFIED_BENCH_TRUST, Product } from '@laptopmitra/types';
 import { radius, spacing, typography } from '../../theme/tokens';
 import { useTheme } from '../../theme/ThemeContext';
 
 interface DealOfDayCardProps {
+  product?: Product | null;
+  isLoading?: boolean;
   timeLeft: { hours: number; minutes: number; seconds: number };
   onPress: () => void;
 }
 
-export default function DealOfDayCard({ timeLeft, onPress }: DealOfDayCardProps) {
+export default function DealOfDayCard({
+  product,
+  isLoading = false,
+  timeLeft,
+  onPress,
+}: DealOfDayCardProps) {
   const { colors, isDark } = useTheme();
   const scaleAnim = useRef(new Animated.Value(1)).current;
 
   const pad = (n: number) => String(n).padStart(2, '0');
+
+  if (isLoading && !product) {
+    return (
+      <View
+        style={[
+          styles.card,
+          styles.loadingCard,
+          {
+            backgroundColor: colors.cardBg,
+            borderColor: colors.borderDefault,
+          },
+        ]}
+      >
+        <View style={[styles.skeletonBar, { width: '40%', height: 14, backgroundColor: colors.surfaceSubtle }]} />
+        <View style={[styles.skeletonBar, { width: '75%', height: 18, backgroundColor: colors.surfaceSubtle }]} />
+        <View style={[styles.skeletonBar, { width: '55%', height: 14, backgroundColor: colors.surfaceSubtle }]} />
+      </View>
+    );
+  }
+
+  if (!product) {
+    return null;
+  }
 
   const handlePressIn = () => {
     Animated.spring(scaleAnim, {
@@ -42,6 +73,31 @@ export default function DealOfDayCard({ timeLeft, onPress }: DealOfDayCardProps)
     onPress();
   };
 
+  const priceNum = typeof product.price === 'string' ? parseFloat(product.price) : product.price;
+  const compareNum = product.compareAtPrice
+    ? typeof product.compareAtPrice === 'string'
+      ? parseFloat(product.compareAtPrice)
+      : product.compareAtPrice
+    : null;
+  const hasDiscount = compareNum !== null && compareNum > priceNum;
+  const discountPercent = hasDiscount
+    ? Math.round(((compareNum! - priceNum) / compareNum!) * 100)
+    : 0;
+  const formatPrice = (val: number) => `₹${Math.round(val).toLocaleString('en-IN')}`;
+
+  const meta = (product.metadata as Record<string, unknown>) || {};
+  const grade = String(meta.grade || 'A+').toUpperCase();
+  const batteryHealth = String(meta.batteryHealth || '94%');
+  const serialTag = product.sku ? product.sku.toUpperCase() : product.id.slice(0, 8).toUpperCase();
+  const primaryImage = product.images?.find((img) => img.isPrimary) ?? product.images?.[0];
+  const stockCount = typeof product.stock === 'number' ? product.stock : 0;
+  const stockCopy =
+    stockCount > 0 && stockCount <= 5
+      ? `Only ${stockCount} ${stockCount === 1 ? 'unit' : 'units'} left at this rate`
+      : stockCount > 5
+        ? 'In stock • Ready for express dispatch'
+        : 'Limited bench allocation';
+
   return (
     <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
       <TouchableOpacity
@@ -58,7 +114,7 @@ export default function DealOfDayCard({ timeLeft, onPress }: DealOfDayCardProps)
         onPressOut={handlePressOut}
         activeOpacity={0.9}
         accessibilityRole="button"
-        accessibilityLabel="Deal of the Day: Apple MacBook Air M1"
+        accessibilityLabel={`Deal of the Day: ${product.name}`}
       >
         {/* Top Banner Row */}
         <View
@@ -126,13 +182,13 @@ export default function DealOfDayCard({ timeLeft, onPress }: DealOfDayCardProps)
           {/* Left Info Column */}
           <View style={styles.infoCol}>
             <Text style={[styles.serialTag, { color: colors.accentDefault }]}>
-              SERIAL # LM-M1-0042 • GRADE A+
+              SKU # {serialTag} • GRADE {grade}
             </Text>
             <Text
               style={[styles.productTitle, { color: colors.textPrimary }]}
               numberOfLines={2}
             >
-              MacBook Air 13" (M1 / 8GB / 256GB)
+              {product.name}
             </Text>
 
             {/* Micro Specs */}
@@ -148,7 +204,7 @@ export default function DealOfDayCard({ timeLeft, onPress }: DealOfDayCardProps)
               >
                 <BatteryCharging size={11} color={colors.verifiedDefault} weight="regular" />
                 <Text style={[styles.specChipText, { color: colors.verifiedDefault }]}>
-                  95% BATT HEALTH
+                  {batteryHealth} BATT
                 </Text>
               </View>
               <View
@@ -162,40 +218,57 @@ export default function DealOfDayCard({ timeLeft, onPress }: DealOfDayCardProps)
               >
                 <ShieldCheck size={11} color={colors.verifiedDefault} weight="regular" />
                 <Text style={[styles.specChipText, { color: colors.verifiedDefault }]}>
-                  6M WARRANTY
+                  {CERTIFIED_BENCH_TRUST.warrantyMonths}M WARRANTY
                 </Text>
               </View>
             </View>
 
             {/* Pricing */}
             <View style={styles.priceRow}>
-              <Text style={[styles.priceMain, { color: colors.textPrimary }]}>₹48,999</Text>
-              <Text style={[styles.priceStrike, { color: colors.textMuted }]}>₹92,900</Text>
-              <View style={[styles.saveBadge, { backgroundColor: colors.accentSubtle }]}>
-                <Text style={[styles.saveBadgeText, { color: colors.accentDefault }]}>
-                  SAVE 47%
-                </Text>
-              </View>
+              <Text style={[styles.priceMain, { color: colors.textPrimary }]}>
+                {formatPrice(priceNum)}
+              </Text>
+              {hasDiscount && (
+                <>
+                  <Text style={[styles.priceStrike, { color: colors.textMuted }]}>
+                    {formatPrice(compareNum!)}
+                  </Text>
+                  {discountPercent > 0 && (
+                    <View style={[styles.saveBadge, { backgroundColor: colors.accentSubtle }]}>
+                      <Text style={[styles.saveBadgeText, { color: colors.accentDefault }]}>
+                        SAVE {discountPercent}%
+                      </Text>
+                    </View>
+                  )}
+                </>
+              )}
             </View>
           </View>
 
           {/* Right Thumbnail */}
-          <View style={styles.thumbBox}>
-            <Image
-              source={{
-                uri: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800&auto=format&fit=crop&q=80',
-              }}
-              style={styles.thumbImage}
-              contentFit="cover"
-              transition={200}
-            />
+          <View
+            style={[
+              styles.thumbBox,
+              { backgroundColor: isDark ? '#252420' : '#F2EFE9' },
+            ]}
+          >
+            {primaryImage ? (
+              <Image
+                source={{ uri: primaryImage.url }}
+                style={styles.thumbImage}
+                contentFit="contain"
+                transition={200}
+              />
+            ) : (
+              <Cpu size={28} color={colors.textMuted} weight="light" />
+            )}
             <View
               style={[
                 styles.thumbWatermark,
                 { backgroundColor: 'rgba(0,0,0,0.65)' },
               ]}
             >
-              <Text style={styles.watermarkText}>[ LM-0042 ]</Text>
+              <Text style={styles.watermarkText}>[ {serialTag} ]</Text>
             </View>
           </View>
         </View>
@@ -211,7 +284,7 @@ export default function DealOfDayCard({ timeLeft, onPress }: DealOfDayCardProps)
           ]}
         >
           <Text style={[styles.footerStock, { color: colors.textMuted }]}>
-            Only 3 units left at this rate
+            {stockCopy}
           </Text>
           <View style={styles.ctaRow}>
             <Text style={[styles.ctaText, { color: colors.accentDefault }]}>
@@ -236,6 +309,15 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     shadowRadius: 10,
     elevation: 3,
+  },
+  loadingCard: {
+    padding: spacing.md,
+    gap: 10,
+    minHeight: 150,
+    justifyContent: 'center',
+  },
+  skeletonBar: {
+    borderRadius: radius.xs,
   },
   topRow: {
     flexDirection: 'row',
@@ -307,6 +389,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     marginTop: 2,
+    flexWrap: 'wrap',
   },
   specChip: {
     flexDirection: 'row',
@@ -327,6 +410,7 @@ const styles = StyleSheet.create({
     alignItems: 'baseline',
     gap: 8,
     marginTop: 6,
+    flexWrap: 'wrap',
   },
   priceMain: {
     fontFamily: typography.fontFamilies.monoBold,
@@ -352,6 +436,10 @@ const styles = StyleSheet.create({
     width: 95,
     height: 95,
     borderRadius: radius.md,
+    padding: 6,
+    paddingBottom: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
     overflow: 'hidden',
     position: 'relative',
   },

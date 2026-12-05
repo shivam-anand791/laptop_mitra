@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
 import { Buildings, ArrowsLeftRight, Briefcase, ArrowUpRight } from 'phosphor-react-native';
 import * as Haptics from 'expo-haptics';
 import { radius, spacing, typography } from '../../theme/tokens';
@@ -37,7 +37,11 @@ export default function ServiceEntryPoints({
         </Text>
       </View>
 
-      <View style={styles.grid}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.grid}
+      >
         {/* Bulk Corporate Quotes */}
         <TouchableOpacity
           style={[
@@ -148,20 +152,20 @@ export default function ServiceEntryPoints({
             Zero-capex fleet leasing for funded startups & labs
           </Text>
         </TouchableOpacity>
-      </View>
+      </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    marginHorizontal: spacing.lg,
     marginTop: spacing.lg,
   },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    paddingHorizontal: spacing.lg,
     marginBottom: spacing.xs + 2,
   },
   sectionTitle: {
@@ -182,11 +186,12 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
   grid: {
-    flexDirection: 'row',
-    gap: 10,
+    paddingHorizontal: spacing.lg,
+    gap: 12,
+    paddingVertical: 2,
   },
   portalCard: {
-    flex: 1,
+    width: 176,
     padding: spacing.md,
     borderRadius: radius.md,
     borderWidth: 1,
@@ -211,13 +216,13 @@ const styles = StyleSheet.create({
   },
   portalTitle: {
     fontFamily: typography.fontFamilies.sansBold,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
     marginTop: 2,
   },
   portalSub: {
     fontFamily: typography.fontFamilies.sans,
-    fontSize: 10,
-    lineHeight: 13,
+    fontSize: 11,
+    lineHeight: 15,
   },
 });

@@ -91,7 +91,9 @@ export default function ProductCard({
   const handleCardPress = () => {
     try {
       void Haptics.selectionAsync();
-    } catch {}
+    } catch {
+      // safe fallback
+    }
     onPress();
   };
 
@@ -104,7 +106,9 @@ export default function ProductCard({
     }
     try {
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    } catch {}
+    } catch {
+      // safe fallback
+    }
     if (onToggleWishlist) {
       onToggleWishlist();
     }
@@ -131,9 +135,18 @@ export default function ProductCard({
 
   // Metadata extraction for Certified Bench
   const meta = (product.metadata as Record<string, any>) || {};
-  const grade = (meta.grade || 'A++').toUpperCase();
+  const grade = (meta.grade || 'A+').toUpperCase();
   const batteryHealth = meta.batteryHealth || '94%';
   const cycleCount = meta.cycleCount || '52';
+  const specParts = [meta.cpu || meta.processor, meta.ram, meta.storage].filter(Boolean);
+  const specLine = specParts.length > 0 ? specParts.join(' · ') : `${batteryHealth} Batt`;
+  const gradeColors =
+    grade === 'A+'
+      ? { text: colors.gradeAplus, bg: colors.gradeAplusBg, border: colors.accentBorder }
+      : grade === 'B'
+        ? { text: colors.gradeB, bg: colors.gradeBBg, border: colors.borderDefault }
+        : { text: colors.gradeA, bg: colors.gradeABg, border: colors.orangeBorder };
+  const studioBackdropBg = isDark ? '#252420' : '#F2EFE9';
 
   // Heart particle interpolations
   const particle1TranslateY = burstAnim1.interpolate({
@@ -197,7 +210,7 @@ export default function ProductCard({
               style={[
                 styles.listThumbWrap,
                 {
-                  backgroundColor: isDark ? '#222624' : '#F7F6F3',
+                  backgroundColor: studioBackdropBg,
                   borderColor: colors.borderHairline,
                 },
               ]}
@@ -233,38 +246,34 @@ export default function ProductCard({
                   style={[
                     styles.gradeBadgePill,
                     {
-                      backgroundColor: colors.verifiedSubtle,
-                      borderColor: colors.verifiedBorder,
+                      backgroundColor: gradeColors.bg,
+                      borderColor: gradeColors.border,
                     },
                   ]}
                 >
-                  <Text style={[styles.gradeBadgeText, { color: colors.verifiedDefault }]}>
+                  <Text style={[styles.gradeBadgeText, { color: gradeColors.text }]}>
                     Grade {grade}
                   </Text>
                 </View>
               </View>
 
-              {/* Diagnostic Specs Badges Row */}
+              {/* Spec Summary & Diagnostic Badges Row */}
+              <Text style={[styles.listSpecLine, { color: colors.textSecondary }]} numberOfLines={1}>
+                {specLine}
+              </Text>
               <View style={styles.diagnosticRow}>
                 <View style={[styles.diagPill, { backgroundColor: colors.verifiedSubtle }]}>
                   <BatteryCharging size={11} color={colors.verifiedDefault} weight="fill" />
                   <Text style={[styles.diagPillText, { color: colors.verifiedDefault }]}>
-                    {batteryHealth} Battery Health
+                    {batteryHealth} Batt
                   </Text>
                 </View>
                 <View style={[styles.diagPill, { backgroundColor: colors.verifiedSubtle }]}>
                   <ShieldCheck size={11} color={colors.verifiedDefault} weight="fill" />
                   <Text style={[styles.diagPillText, { color: colors.verifiedDefault }]}>
-                    {cycleCount} Cycle Count
+                    {cycleCount} Cycles
                   </Text>
                 </View>
-              </View>
-
-              {/* Secondary Spec (Battery Life) */}
-              <View style={styles.batteryLifeTag}>
-                <Text style={[styles.batteryLifeText, { color: colors.verifiedDefault }]}>
-                  14+ Hrs Battery Life
-                </Text>
               </View>
 
               {/* Price */}
@@ -294,6 +303,7 @@ export default function ProductCard({
                 },
               ]}
               onPress={handleWishlistPress}
+              hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
               activeOpacity={0.8}
             >
               <Heart
@@ -323,11 +333,14 @@ export default function ProductCard({
                 e.stopPropagation?.();
                 try {
                   void Haptics.selectionAsync();
-                } catch {}
+                } catch {
+                  // safe fallback
+                }
                 setIsAdded(true);
                 onAddToCart?.();
                 setTimeout(() => setIsAdded(false), 1500);
               }}
+              hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
               activeOpacity={0.85}
             >
               {isAdded ? (
@@ -434,8 +447,8 @@ export default function ProductCard({
           </View>
         )}
 
-        {/* Center Laptop Image */}
-        <View style={styles.gridImageWrap}>
+        {/* Center Laptop Image on Tonal Studio Backdrop */}
+        <View style={[styles.gridImageWrap, { backgroundColor: studioBackdropBg }]}>
           {primaryImage ? (
             <Image
               source={{ uri: primaryImage.url }}
@@ -459,15 +472,26 @@ export default function ProductCard({
             {product.name}
           </Text>
 
+          <Text style={[styles.gridSpecLine, { color: colors.textSecondary }]} numberOfLines={1}>
+            {specLine}
+          </Text>
+
           <View style={styles.gridSpecRow}>
             <View style={[styles.gridHealthPill, { backgroundColor: colors.verifiedSubtle }]}>
               <BatteryCharging size={10} color={colors.verifiedDefault} weight="fill" />
               <Text style={[styles.gridHealthText, { color: colors.verifiedDefault }]}>
-                {batteryHealth} Health
+                {batteryHealth} Batt
               </Text>
             </View>
-            <View style={[styles.gridGradePill, { backgroundColor: isDark ? '#232725' : '#F3F4F6' }]}>
-              <Text style={[styles.gridGradeText, { color: isDark ? '#D1D5DB' : '#374151' }]}>Grade {grade}</Text>
+            <View
+              style={[
+                styles.gridGradePill,
+                { backgroundColor: gradeColors.bg, borderColor: gradeColors.border },
+              ]}
+            >
+              <Text style={[styles.gridGradeText, { color: gradeColors.text }]}>
+                Grade {grade}
+              </Text>
             </View>
           </View>
 
@@ -477,16 +501,9 @@ export default function ProductCard({
               {formatPrice(product.price)}
             </Text>
             {hasDiscount && (
-              <View style={styles.discountRow}>
-                <Text style={[styles.gridComparePrice, { color: colors.textMuted }]}>
-                  {formatPrice(comparePriceNum!)}
-                </Text>
-                {discountPercent > 0 && (
-                  <Text style={[styles.discountBadgeText, { color: colors.verifiedDefault }]}>
-                    {discountPercent}% OFF
-                  </Text>
-                )}
-              </View>
+              <Text style={[styles.gridComparePrice, { color: colors.textMuted }]}>
+                {formatPrice(comparePriceNum!)}
+              </Text>
             )}
           </View>
 
@@ -503,11 +520,14 @@ export default function ProductCard({
               e.stopPropagation?.();
               try {
                 void Haptics.selectionAsync();
-              } catch {}
+              } catch {
+                // safe fallback
+              }
               setIsAdded(true);
               onAddToCart?.();
               setTimeout(() => setIsAdded(false), 1500);
             }}
+            hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
             activeOpacity={0.85}
           >
             {isAdded ? (
@@ -605,12 +625,10 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '600',
   },
-  batteryLifeTag: {
-    marginTop: 2,
-  },
-  batteryLifeText: {
+  listSpecLine: {
+    fontFamily: typography.fontFamilies.mono,
     fontSize: 10,
-    fontWeight: '600',
+    marginTop: 3,
   },
   priceRow: {
     flexDirection: 'row',
@@ -713,14 +731,18 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   gridImageWrap: {
-    height: 105,
+    height: 118,
+    borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 8,
-    marginBottom: 6,
+    paddingTop: 32,
+    paddingHorizontal: 10,
+    paddingBottom: 8,
+    marginBottom: 8,
+    overflow: 'hidden',
   },
   gridImage: {
-    width: '90%',
+    width: '92%',
     height: '100%',
   },
   gridPlaceholder: {
@@ -728,12 +750,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   gridDetailsWrap: {
-    gap: 3,
+    gap: 4,
   },
   gridTitle: {
     fontSize: 13,
     fontWeight: '700',
     letterSpacing: -0.2,
+  },
+  gridSpecLine: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
   },
   gridSpecRow: {
     flexDirection: 'row',
@@ -757,6 +783,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
     paddingVertical: 1.5,
     borderRadius: radius.sm,
+    borderWidth: 1,
   },
   gridGradeText: {
     fontSize: 10,
@@ -774,19 +801,10 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '700',
   },
-  discountRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
   gridComparePrice: {
     fontFamily: typography.fontFamilies.mono,
     fontSize: 10,
     textDecorationLine: 'line-through',
-  },
-  discountBadgeText: {
-    fontSize: 10,
-    fontWeight: '700',
   },
   gridAddToCartBtn: {
     flexDirection: 'row',

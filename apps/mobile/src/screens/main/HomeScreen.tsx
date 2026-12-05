@@ -240,6 +240,8 @@ export default function HomeScreen() {
 
         {/* 4. Deal of the Day (Countdown + Certified Bench Unit) */}
         <DealOfDayCard
+          product={featuredProducts[0] ?? null}
+          isLoading={featuredLoading && rawFeatured.length === 0}
           timeLeft={dealTimeLeft}
           onPress={() => navigateToProduct(featuredProducts[0]?.id || 'prod-macbook-air')}
         />
