@@ -26,7 +26,6 @@ import { ProductCardSkeleton } from '../../components/Skeleton';
 import CorporateQuoteModal from '../../components/CorporateQuoteModal';
 import QualityProcessModal from '../../components/QualityProcessModal';
 import HomeHeader from '../../components/home/HomeHeader';
-import LiveTickerBar from '../../components/home/LiveTickerBar';
 import HeroBannerCarousel from '../../components/home/HeroBannerCarousel';
 import DealOfDayCard from '../../components/home/DealOfDayCard';
 import CategoryRow from '../../components/home/CategoryRow';
@@ -119,14 +118,6 @@ export default function HomeScreen() {
   const [corporateModalVisible, setCorporateModalVisible] = useState(false);
   const [qualityModalVisible, setQualityModalVisible] = useState(false);
   const [dealTimeLeft, setDealTimeLeft] = useState({ hours: 14, minutes: 28, seconds: 50 });
-  const [liveIndex, setLiveIndex] = useState(0);
-
-  useEffect(() => {
-    const ticker = setInterval(() => {
-      setLiveIndex((prev) => (prev + 1) % 4);
-    }, 3800);
-    return () => clearInterval(ticker);
-  }, []);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -216,9 +207,6 @@ export default function HomeScreen() {
         onSearchPress={() => navigation.navigate('Search')}
         onNotificationPress={() => navigation.navigate('NotificationPreferences')}
       />
-
-      {/* 2. Live Activity Social Proof Bar */}
-      <LiveTickerBar activeIndex={liveIndex} />
 
       <ScrollView
         style={styles.scroll}

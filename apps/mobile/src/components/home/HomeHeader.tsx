@@ -63,9 +63,8 @@ export default function HomeHeader({
       style={[
         styles.container,
         {
-          paddingTop: Math.max(topInset, 12) + 6,
+          paddingTop: Math.max(topInset, 10) + 2,
           backgroundColor: colors.bgCanvas,
-          borderBottomColor: colors.borderHairline,
         },
       ]}
     >
@@ -128,8 +127,7 @@ export default function HomeHeader({
         style={[
           styles.searchBar,
           {
-            backgroundColor: colors.cardBg,
-            borderColor: colors.borderDefault,
+            backgroundColor: colors.surfaceSubtle,
           },
         ]}
         onPress={onSearchPress}
@@ -171,14 +169,13 @@ export default function HomeHeader({
 const styles = StyleSheet.create({
   container: {
     paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.md,
-    borderBottomWidth: 1,
+    paddingBottom: spacing.sm,
   },
   brandRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    marginBottom: spacing.sm,
+    marginBottom: spacing.xs,
   },
   brandTitleCol: {
     gap: 2,
@@ -231,22 +228,16 @@ const styles = StyleSheet.create({
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
     borderRadius: radius.lg,
-    paddingLeft: 14,
-    paddingRight: 6,
-    height: 48,
+    paddingLeft: 12,
+    paddingRight: 5,
+    height: 42,
     gap: 10,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
   },
   placeholderContainer: {
     flex: 1,
     overflow: 'hidden',
-    height: 24,
+    height: 22,
     justifyContent: 'center',
   },
   searchPlaceholder: {
@@ -255,9 +246,9 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   searchCircleBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 32,
+    height: 32,
+    borderRadius: radius.md,
     justifyContent: 'center',
     alignItems: 'center',
   },
