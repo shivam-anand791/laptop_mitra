@@ -11,6 +11,7 @@ import RevealOnScroll from '../components/RevealOnScroll';
 import { useReducedMotion } from '../lib/hooks/useReducedMotion';
 import { ProductCardSkeleton } from '../components/ui/Skeleton';
 import { Product } from '../lib/types';
+import { CERTIFIED_BENCH_TRUST } from '@laptopmitra/types';
 import { api } from '../lib/api';
 import { NEXT_PUBLIC_WHATSAPP_NUMBER } from '../lib/config';
 import CorporateQuoteModal from '../components/CorporateQuoteModal';
@@ -335,7 +336,7 @@ export default function HomePage() {
   return (
     <CustomerLayout>
       {/* ─── 1. HERO SECTION ─── */}
-      <section className="relative overflow-hidden bg-[#071433] text-white">
+      <section className="relative overflow-hidden bg-[#141615] text-white">
         {/* Photographic Scene Background with subtle restrained parallax & entrance */}
         <div
           className="absolute inset-0 z-0 animate-fade-in"
@@ -421,7 +422,7 @@ export default function HomePage() {
               >
                 Genuine products. Tested brands. Transparent bulk pricing.<br />
                 LaptopMitra helps businesses equip high-performance devices<br />
-                backed by 32-point inspection and doorstep warranty.
+                backed by {CERTIFIED_BENCH_TRUST.benchCheckCount}-point inspection and doorstep warranty.
               </p>
 
               {/* CTA Buttons Row */}
@@ -435,7 +436,7 @@ export default function HomePage() {
               >
                 <Link
                   href="/products"
-                  className="px-5 sm:px-6 py-3 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-blue-900/40 transition-all flex items-center gap-2 active:scale-95 hover:-translate-y-0.5 hover-scale-subtle"
+                  className="px-5 sm:px-6 py-3 bg-[#FF4B1F] hover:bg-[#E83E14] text-white text-xs sm:text-sm font-bold rounded-xl shadow-lg shadow-[#FF4B1F]/25 transition-all flex items-center gap-2 active:scale-95 hover:-translate-y-0.5 hover-scale-subtle"
                 >
                   <span>Explore Certified Laptops</span>
                   <span>→</span>
@@ -585,16 +586,16 @@ export default function HomePage() {
                     className="block relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-gradient-to-b from-white/5 to-white/0 p-3 sm:p-4 transition-all duration-300 hover:scale-[1.02]"
                     title={`View ${activeProduct.name}`}
                   >
-                    {/* Floating Spec Badge 1 (Top-Left): 32-Point Inspected */}
-                    <div className="absolute top-2 left-2 z-20 px-2 py-0.5 rounded-md bg-[#071433]/85 backdrop-blur-md border border-[#38BDF8]/40 text-[9px] font-bold text-[#38BDF8] shadow-xs flex items-center gap-1">
-                      <CheckCircle2 className="w-2.5 h-2.5 text-[#38BDF8]" />
-                      <span>32-Point Diagnostics Passed</span>
+                    {/* Floating Spec Badge 1 (Top-Left): Bench Inspected */}
+                    <div className="absolute top-2 left-2 z-20 px-2 py-0.5 rounded-md bg-[#141615]/85 backdrop-blur-md border border-[#14B8A6]/40 text-[10px] font-bold text-[#14B8A6] shadow-xs flex items-center gap-1">
+                      <CheckCircle2 className="w-2.5 h-2.5 text-[#14B8A6]" />
+                      <span>{CERTIFIED_BENCH_TRUST.benchCheckCount}-Point Diagnostics Passed</span>
                     </div>
 
                     {/* Floating Spec Badge 2 (Top-Right): Doorstep Warranty */}
-                    <div className="absolute top-2 right-2 z-20 px-2 py-0.5 rounded-md bg-[#071433]/85 backdrop-blur-md border border-white/20 text-[9px] font-bold text-white shadow-xs flex items-center gap-1">
+                    <div className="absolute top-2 right-2 z-20 px-2 py-0.5 rounded-md bg-[#141615]/85 backdrop-blur-md border border-white/20 text-[10px] font-bold text-white shadow-xs flex items-center gap-1">
                       <ShieldCheck className="w-2.5 h-2.5 text-emerald-400" />
-                      <span>1-Year Doorstep Warranty</span>
+                      <span>{CERTIFIED_BENCH_TRUST.warrantyMonths}-Month Doorstep Warranty</span>
                     </div>
 
                     {/* Laptop Centerpiece Image with 300ms transition */}
@@ -1019,7 +1020,7 @@ export default function HomePage() {
                     </div>
 
                     <div className="absolute top-3 right-3 z-10 px-2.5 py-0.5 rounded-full bg-emerald-500/20 backdrop-blur-md border border-emerald-400/30 text-[10px] font-bold text-emerald-300 shadow-xs">
-                      🛡️ 1-Yr Warranty
+                      🛡️ {CERTIFIED_BENCH_TRUST.warrantyMonths}-Mo Warranty
                     </div>
 
                     {/* eslint-disable-next-line @next/next/no-img-element */}

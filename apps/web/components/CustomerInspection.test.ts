@@ -12,8 +12,12 @@ describe('Customer-Friendly Quality Inspection & Diagnostic Bench', () => {
 
     // Reconciled count
     assert.ok(
-      src.includes('32-Point Certified'),
-      'Must contain verified 32-Point Certified badge'
+      src.includes('benchCheckCount'),
+      'Must read reconciled benchCheckCount from CERTIFIED_BENCH_TRUST'
+    );
+    assert.ok(
+      !src.includes('32-Point Certified'),
+      'Must not contain contradictory hardcoded 32-Point Certified'
     );
     assert.ok(
       !src.includes('50-Point Bench Testing'),
@@ -81,6 +85,6 @@ describe('Customer-Friendly Quality Inspection & Diagnostic Bench', () => {
     assert.ok(src.includes('Certified Excellent'), 'Must label Grade A as Certified Excellent');
     assert.ok(src.includes('Grade B'), 'Must contain Grade B');
     assert.ok(src.includes('Certified Value Workhorse'), 'Must label Grade B as Certified Value Workhorse');
-    assert.ok(src.includes('1 Year Full Hardware Warranty Included'), 'Must provide 1 Year Full Hardware Warranty');
+    assert.ok(src.includes('warrantyMonths'), 'Must read warrantyMonths from CERTIFIED_BENCH_TRUST');
   });
 });

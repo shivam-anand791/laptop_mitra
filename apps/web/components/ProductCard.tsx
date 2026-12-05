@@ -3,6 +3,7 @@
 import React, { useState, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { CERTIFIED_BENCH_TRUST } from '@laptopmitra/types';
 import { Product, CartItem } from '../lib/types';
 import { useCart } from '../lib/cart-context';
 import { useWishlist } from '../lib/wishlist-context';
@@ -366,9 +367,9 @@ function DefaultCard({ product, onAddToCart, onToggleWishlist, className = '' }:
         {/* Grade & Warranty Pills overlay */}
         <div className="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between pointer-events-none">
           <GradeBadge grade={grade} size="sm" />
-          <span className="px-2 py-0.5 rounded-md bg-white/95 text-slate-800 text-[10px] font-bold backdrop-blur-sm border border-slate-200/80 flex items-center gap-1 shadow-xs">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB]" />
-            1-Yr Warranty
+          <span className="px-2 py-0.5 rounded-md bg-[#FDFCF8]/95 text-[#111110] text-[10px] font-bold backdrop-blur-sm border border-[#D6D2C8] flex items-center gap-1 shadow-xs">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#0F766E]" />
+            {CERTIFIED_BENCH_TRUST.warrantyMonths}-Mo Warranty
           </span>
         </div>
       </Link>

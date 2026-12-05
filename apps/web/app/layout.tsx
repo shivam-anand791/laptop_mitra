@@ -1,6 +1,7 @@
 import './globals.css';
 import type { Metadata } from 'next';
-import { Inter, Caveat } from 'next/font/google';
+import { Inter, Caveat, Fraunces, JetBrains_Mono } from 'next/font/google';
+import { CERTIFIED_BENCH_TRUST } from '@laptopmitra/types';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -15,11 +16,25 @@ const caveat = Caveat({
   display: 'swap',
 });
 
+const fraunces = Fraunces({
+  subsets: ['latin'],
+  weight: ['400', '700'],
+  variable: '--font-fraunces',
+  display: 'swap',
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '700'],
+  variable: '--font-jetbrains-mono',
+  display: 'swap',
+});
+
 import { Providers } from './providers';
 
 export const metadata: Metadata = {
   title: 'LaptopMitra | Certified Pre-Owned & Refurbished Laptops',
-  description: 'India\'s #1 marketplace for certified refurbished laptops. 32-point inspection, 1-year warranty, free express delivery, and flat ₹500 discounts with Mitra codes.',
+  description: `India's #1 marketplace for certified refurbished laptops. ${CERTIFIED_BENCH_TRUST.benchCheckCount}-point inspection, ${CERTIFIED_BENCH_TRUST.warrantyMonths}-month warranty, free express delivery, and flat ₹500 discounts with Mitra codes.`,
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: 'any' },
@@ -42,9 +57,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${caveat.variable} h-full antialiased font-sans`}
+      className={`${inter.variable} ${caveat.variable} ${fraunces.variable} ${jetbrainsMono.variable} h-full antialiased font-sans`}
     >
-      <body className="min-h-full flex flex-col font-sans bg-[#F5F7FA] text-[#0F172A]">
+      <body className="min-h-full flex flex-col font-sans bg-[#F4F1EA] text-[#111110]">
         <Providers>{children}</Providers>
       </body>
     </html>

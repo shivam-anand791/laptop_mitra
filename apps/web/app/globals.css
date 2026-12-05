@@ -6,39 +6,39 @@
    ============================================================ */
 
 :root {
-  /* ── LaptopMitra Core Palette (Light Mode Default) ── */
-  --lm-blue: #2563EB;
-  --lm-blue-hover: #1D4ED8;
-  --lm-blue-active: #1E40AF;
-  --lm-blue-light: #EFF6FF;
-  --lm-navy: #0B1F4B;
-  --lm-navy-hover: #071433;
-  --lm-navy-light: #132E6B;
-  --lm-page-bg: #F7F4EE;
-  --lm-card-bg: #FFFDF9;
-  --lm-surface-elevated: #FAF6EF;
-  --lm-surface-subtle: #F2ECE2;
-  --lm-border: #E6DFD5;
-  --lm-border-subtle: #F0EAE1;
+  /* ── Certified Bench Core Palette (Light Mode Default) ── */
+  --lm-blue: #FF4B1F;
+  --lm-blue-hover: #E83E14;
+  --lm-blue-active: #C8320E;
+  --lm-blue-light: #FFF0EC;
+  --lm-navy: #111110;
+  --lm-navy-hover: #0D0D0C;
+  --lm-navy-light: #1C1B18;
+  --lm-page-bg: #F4F1EA;
+  --lm-card-bg: #FDFCF8;
+  --lm-surface-elevated: #FFFFFF;
+  --lm-surface-subtle: #EDE9DF;
+  --lm-border: #D6D2C8;
+  --lm-border-subtle: #E8E4DC;
   --lm-pure-white: #FFFFFF;
 
-  --bg-deep: #F7F4EE;
-  --bg-surface: #FFFDF9;
-  --bg-elevated: #FAF6EF;
-  --bg-subtle: #F2ECE2;
+  --bg-deep: #F4F1EA;
+  --bg-surface: #FDFCF8;
+  --bg-elevated: #FFFFFF;
+  --bg-subtle: #EDE9DF;
 
-  --border-default: #E6DFD5;
-  --border-subtle: #F0EAE1;
+  --border-default: #D6D2C8;
+  --border-subtle: #E8E4DC;
 
-  --text-primary: #111827;
-  --text-secondary: #475569;
-  --text-muted: #94A3B8;
-  --text-navy: #0B1F4B;
+  --text-primary: #111110;
+  --text-secondary: #3D3B35;
+  --text-muted: #6A665A;
+  --text-navy: #111110;
 
-  --accent: #2563EB;
-  --accent-dim: #1D4ED8;
-  --accent-active: #1E40AF;
-  --accent-bg: rgba(37, 99, 235, 0.08);
+  --accent: #FF4B1F;
+  --accent-dim: #E83E14;
+  --accent-active: #C8320E;
+  --accent-bg: rgba(255, 75, 31, 0.08);
 
   --warning: #D97706;
   --danger: #DC2626;

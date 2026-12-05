@@ -1,4 +1,5 @@
 import React from 'react';
+import { CERTIFIED_BENCH_TRUST } from '@laptopmitra/types';
 
 const trustItems = [
   {
@@ -40,11 +41,11 @@ const trustItems = [
 ];
 
 const certificationBadges = [
-  { label: '32-Point Hardware Diagnostics Passed', tag: 'Certified' },
+  { label: `${CERTIFIED_BENCH_TRUST.benchCheckCount}-Point Hardware Diagnostics Passed`, tag: 'Certified' },
   { label: 'NIST 800-88 Data Sanitized', tag: 'Secure' },
-  { label: '1-Year Comprehensive Warranty', tag: 'Protected' },
+  { label: `${CERTIFIED_BENCH_TRUST.warrantyMonths}-Month Comprehensive Warranty`, tag: 'Protected' },
   { label: '24–48h Insured Courier Dispatch', tag: 'Fast' },
-  { label: '14-Day Buyback & Replacement', tag: 'Guaranteed' },
+  { label: `${CERTIFIED_BENCH_TRUST.returnWindowDays}-Day Buyback & Replacement`, tag: 'Guaranteed' },
   { label: '80%+ Battery Health Guaranteed', tag: 'Tested' },
   { label: 'GST Compliant Tax Invoicing', tag: 'B2B Ready' },
   { label: '100% Encrypted Safe Payments', tag: 'Secure' },

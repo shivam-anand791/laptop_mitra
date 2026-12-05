@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { CERTIFIED_BENCH_TRUST } from '@laptopmitra/types';
 import {
   ShieldCheck,
   Zap,
@@ -329,7 +330,7 @@ export const QUALITY_GRADES = [
     screen: 'Flawless display, zero dead pixels or scratches',
     battery: '85% – 100% health capacity verified',
     casing: 'Showroom condition, minimal handling wear',
-    warranty: '1 Year Full Hardware Warranty Included',
+    warranty: `${CERTIFIED_BENCH_TRUST.warrantyMonths}-Month Full Hardware Warranty Included`,
   },
   {
     grade: 'Grade A',
@@ -339,7 +340,7 @@ export const QUALITY_GRADES = [
     screen: 'Clean, bright display with zero active blemishes',
     battery: '80% – 90% health capacity verified',
     casing: 'Very light cosmetic micro-scratches on outer lid',
-    warranty: '1 Year Full Hardware Warranty Included',
+    warranty: `${CERTIFIED_BENCH_TRUST.warrantyMonths}-Month Full Hardware Warranty Included`,
   },
   {
     grade: 'Grade B',
@@ -349,7 +350,7 @@ export const QUALITY_GRADES = [
     screen: 'Clear, crisp display, 100% functional',
     battery: '80%+ health capacity verified',
     casing: 'Visible wear on corners or lid, structurally solid',
-    warranty: '1 Year Full Hardware Warranty Included',
+    warranty: `${CERTIFIED_BENCH_TRUST.warrantyMonths}-Month Full Hardware Warranty Included`,
   },
 ];
 
@@ -363,7 +364,7 @@ export const INSPECTION_TIMELINE = [
   {
     step: '02',
     title: 'Thoroughly Checked',
-    desc: 'Every unit passes our rigorous 32-point checklist across screen, battery, performance, and thermals.',
+    desc: `Every unit passes our rigorous ${CERTIFIED_BENCH_TRUST.benchCheckCount}-point checklist across screen, battery, performance, and thermals.`,
     icon: ShieldCheck,
   },
   {
@@ -375,7 +376,7 @@ export const INSPECTION_TIMELINE = [
   {
     step: '04',
     title: 'Certified & Guaranteed',
-    desc: 'Sealed with an official test certificate, 1-year doorstep warranty, and 14-day hassle-free replacement.',
+    desc: `Sealed with an official test certificate, ${CERTIFIED_BENCH_TRUST.warrantyMonths}-month doorstep warranty, and ${CERTIFIED_BENCH_TRUST.returnWindowDays}-day hassle-free replacement.`,
     icon: Sparkles,
   },
 ];
@@ -394,32 +395,34 @@ export default function CertifiedBench({ className = '' }: { className?: string 
   return (
     <section className={`space-y-10 sm:space-y-12 pb-8 ${className}`}>
       {/* Top Banner / Hero */}
-      <div className="bg-[#FFFDF9] rounded-3xl p-6 sm:p-10 border border-[#E6DFD5] shadow-xs space-y-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-[#E6DFD5] pb-6">
+      <div className="bg-[#FDFCF8] rounded-xl p-6 sm:p-10 border border-[#E8E4DC] shadow-xs space-y-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-[#E8E4DC] pb-6">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-blue-50 text-[#2563EB] border border-blue-200">
-              <ShieldCheck className="w-4 h-4 text-[#2563EB]" /> Refurbished, Perfected.
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#FFF0EC] text-[#FF4B1F] border border-[#FFBFAE]">
+              <ShieldCheck className="w-4 h-4 text-[#FF4B1F]" /> Refurbished, Perfected.
             </div>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#0B1F4B] tracking-tight">
+            <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-[#111110] tracking-tight">
               Tested for Real Life. Built to Last.
             </h2>
-            <p className="text-sm text-slate-600 max-w-2xl leading-relaxed">
+            <p className="text-sm text-[#3D3B35] max-w-2xl leading-relaxed">
               Every refurbished laptop is hand-picked, serviced, and tested so it boots instantly, runs cool and quiet, and delivers all-day battery life from day one.
             </p>
           </div>
 
           {/* Honest Assurance Badge */}
-          <div className="flex items-center gap-3.5 shrink-0 bg-[#FAF6EF] p-4 sm:p-5 rounded-2xl border border-[#E6DFD5]">
-            <div className="w-12 h-12 rounded-xl bg-blue-50 border border-blue-200 text-[#2563EB] flex items-center justify-center font-bold text-xl shadow-xs">
-              <Sparkles className="w-6 h-6 text-[#2563EB]" />
+          <div className="flex items-center gap-3.5 shrink-0 bg-[#F4F1EA] p-4 sm:p-5 rounded-xl border border-[#D6D2C8]">
+            <div className="w-12 h-12 rounded-lg bg-[#CCFBF1] border border-[#99F6E4] text-[#0F766E] flex items-center justify-center font-bold text-xl shadow-xs">
+              <Sparkles className="w-6 h-6 text-[#0F766E]" />
             </div>
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#6A665A] block">
                 Verified Assurance
               </span>
-              <span className="text-xl font-black text-[#0B1F4B]">32-Point Certified</span>
-              <span className="text-[11px] text-emerald-700 font-semibold block">
-                1-Year Doorstep Warranty Included
+              <span className="text-xl font-black text-[#111110]">
+                {CERTIFIED_BENCH_TRUST.benchCheckCount}-Point Certified
+              </span>
+              <span className="text-[11px] text-[#0F766E] font-semibold block">
+                {CERTIFIED_BENCH_TRUST.warrantyMonths}-Month Doorstep Warranty Included
               </span>
             </div>
           </div>
@@ -609,19 +612,19 @@ export default function CertifiedBench({ className = '' }: { className?: string 
               <span className="flex items-center gap-1">
                 <Check className="w-3.5 h-3.5 text-emerald-600" /> 100% Genuine Hardware &amp; Components
               </span>
-              <span>32-Point Quality Certified Before Dispatch</span>
+              <span>{CERTIFIED_BENCH_TRUST.benchCheckCount}-Point Quality Certified Before Dispatch</span>
             </div>
           </div>
         </div>
       </div>
 
       {/* Quality Grading Standards Section */}
-      <div className="bg-[#FFFDF9] rounded-3xl p-6 sm:p-10 border border-[#E6DFD5] shadow-xs space-y-6">
+      <div className="bg-[#FDFCF8] rounded-xl p-6 sm:p-10 border border-[#E8E4DC] shadow-xs space-y-6">
         <div>
-          <span className="text-[#2563EB] font-bold tracking-widest uppercase text-xs">
+          <span className="text-[#FF4B1F] font-bold tracking-widest uppercase text-xs font-mono">
             Simple &amp; Honest Choices
           </span>
-          <h3 className="text-2xl font-black text-[#0B1F4B] mt-1">Pick Your Preferred Condition</h3>
+          <h3 className="font-serif text-2xl font-bold text-[#111110] mt-1">Pick Your Preferred Condition</h3>
           <p className="text-xs text-slate-500 mt-1">
             Every grade has 100% healthy, tested internal hardware. You only choose the exterior cosmetic finish that fits your budget.
           </p>
@@ -679,7 +682,7 @@ export default function CertifiedBench({ className = '' }: { className?: string 
               </h4>
             </div>
             <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 shrink-0 self-start sm:self-auto">
-              1 Year Full Hardware Warranty Included
+              {CERTIFIED_BENCH_TRUST.warrantyMonths}-Month Full Hardware Warranty Included
             </span>
           </div>
 
