@@ -1215,3 +1215,5 @@ export interface SoldUnitDto {
   serialHistory?: SerialHistoryDto[];
 }
 
+export * from './trust';
+

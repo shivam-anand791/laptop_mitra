@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Animated } from 'react-native';
 import { MagnifyingGlass, Bell, Sun, Moon } from 'phosphor-react-native';
 import * as Haptics from 'expo-haptics';
-import { spacing, typography } from '../../theme/tokens';
+import { radius, spacing, typography } from '../../theme/tokens';
 import { useTheme } from '../../theme/ThemeContext';
 import BrandLogo from '../BrandLogo';
 
@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
   },
   inspectionMark: {
     fontFamily: typography.fontFamilies.sans,
-    fontSize: 9.5,
+    fontSize: 10,
     fontWeight: '600',
     letterSpacing: 0.5,
     marginTop: 2,
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderRadius: 26,
+    borderRadius: radius.lg,
     paddingLeft: 14,
     paddingRight: 6,
     height: 48,

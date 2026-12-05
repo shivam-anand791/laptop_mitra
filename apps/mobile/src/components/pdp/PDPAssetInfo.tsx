@@ -1,5 +1,6 @@
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { BatteryCharging, CreditCard, ShieldCheck } from 'phosphor-react-native';
+import { CERTIFIED_BENCH_TRUST } from '@laptopmitra/types';
 import { colors, radius, spacing, typography } from '../../theme/tokens';
 import { useTheme } from '../../theme/ThemeContext';
 
@@ -54,7 +55,7 @@ export default function PDPAssetInfo({
           ]}
         >
           <Text style={[styles.serialText, { color: colors.accentDefault }]}>
-            CERTIFIED REFURBISHED • 50-POINT PASS
+            CERTIFIED REFURBISHED • {CERTIFIED_BENCH_TRUST.benchCheckCount}-POINT PASS
           </Text>
         </View>
 
@@ -131,7 +132,7 @@ export default function PDPAssetInfo({
       <View style={styles.warrantyRow}>
         <ShieldCheck size={13} color={colors.verifiedDefault} weight="regular" />
         <Text style={[styles.warrantyText, { color: colors.verifiedDefault }]}>
-          Backed by 6-Month Comprehensive Doorstep Warranty & 7-Day Returns
+          Backed by {CERTIFIED_BENCH_TRUST.warrantyMonths}-Month Comprehensive Doorstep Warranty & {CERTIFIED_BENCH_TRUST.returnWindowDays}-Day Returns
         </Text>
       </View>
     </View>
@@ -143,7 +144,7 @@ const styles = StyleSheet.create({
     marginHorizontal: spacing.lg,
     marginTop: spacing.md,
     backgroundColor: colors.cardBg,
-    borderRadius: radius.sm,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.borderDefault,
     padding: spacing.md,
@@ -164,7 +165,7 @@ const styles = StyleSheet.create({
   },
   serialText: {
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: '700',
     color: colors.accentDefault,
     letterSpacing: 0.5,
@@ -185,7 +186,7 @@ const styles = StyleSheet.create({
   },
   gradeStampText: {
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: '700',
     letterSpacing: 0.4,
   },
@@ -213,7 +214,7 @@ const styles = StyleSheet.create({
   },
   batteryText: {
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: '700',
     color: colors.verifiedDefault,
     letterSpacing: 0.3,
@@ -260,7 +261,7 @@ const styles = StyleSheet.create({
   },
   saveBadgeText: {
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: '700',
     color: colors.accentDefault,
   },
@@ -293,7 +294,7 @@ const styles = StyleSheet.create({
   },
   emiLink: {
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: '700',
     color: colors.accentDefault,
     letterSpacing: 0.3,
@@ -306,7 +307,7 @@ const styles = StyleSheet.create({
   },
   warrantyText: {
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 9,
+    fontSize: 10,
     color: colors.verifiedDefault,
   },
 });

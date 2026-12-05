@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
     marginHorizontal: spacing.lg,
     marginTop: spacing.md,
     backgroundColor: colors.cardBg,
-    borderRadius: radius.sm, // 4px
+    borderRadius: radius.md, // 8px
     borderWidth: 1,
     borderColor: colors.borderDefault,
     overflow: 'hidden',
@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
   },
   phText: {
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: '700',
     color: colors.textMuted,
     letterSpacing: 0.5,
@@ -234,14 +234,14 @@ const styles = StyleSheet.create({
   },
   watermarkText: {
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 8,
+    fontSize: 10,
     fontWeight: '700',
     color: colors.accentDefault,
     letterSpacing: 0.5,
   },
   counterText: {
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 8,
+    fontSize: 10,
     fontWeight: '700',
     color: colors.textMuted,
     letterSpacing: 0.3,

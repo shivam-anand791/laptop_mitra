@@ -88,7 +88,8 @@ export const colors = {
   // Text Hierarchy — Ink Primary (#111110)
   textPrimary: benchTokens.inkPrimary,
   textSecondary: benchTokens.greyDark,
-  textMuted: benchTokens.greyMuted,
+  // #6A665A on #FDFCF8 = 5.59:1, passes AA for small text
+  textMuted: '#6A665A',
   // textPlaceholder: for placeholder/small text that must meet 4.5:1
   // #6A665A on #FDFCF8 = 5.59:1, passes AA for small text
   textPlaceholder: '#6A665A',
@@ -265,10 +266,11 @@ export const darkColors: ThemeColors = {
   borderHairline: '#1F2221',
   verifiedDefault: benchTokens.tealDark,
 
-  // Text Hierarchy — Design System Tokens: Paper Surface (#FDFCF8), Grey Light (#B0ADA3), Grey Muted (#7A7669)
+  // Text Hierarchy — Design System Tokens: Paper Surface (#FDFCF8), Grey Light (#B0ADA3), AA Muted (#9A968A)
   textPrimary: benchTokens.paperSurface,
   textSecondary: benchTokens.greyLight,
-  textMuted: benchTokens.greyMuted,
+  // #9A968A on #1C1B18 >= 5.7:1, passes AA for small text
+  textMuted: '#9A968A',
   // textPlaceholder: #8A867A on #1C1B18 = 4.73:1, passes AA for small text
   textPlaceholder: '#8A867A',
   textWhite: '#FFFFFF',
@@ -348,7 +350,7 @@ export const radius = {
   none: 0,
   xs: 2,
   sm: 4,
-  md: 6,
+  md: 8,
   lg: 12,
   xl: 16,
   xxl: 24,

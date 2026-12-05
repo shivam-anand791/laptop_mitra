@@ -30,7 +30,7 @@ import LiveTickerBar from '../../components/home/LiveTickerBar';
 import HeroBannerCarousel from '../../components/home/HeroBannerCarousel';
 import DealOfDayCard from '../../components/home/DealOfDayCard';
 import CategoryRow from '../../components/home/CategoryRow';
-import BenchTrustStrip from '../../components/home/BenchTrustStrip';
+import TrustStrip from '../../components/ui/TrustStrip';
 import ServiceEntryPoints from '../../components/home/ServiceEntryPoints';
 import { colors, spacing, typography } from '../../theme/tokens';
 import { useTheme } from '../../theme/ThemeContext';
@@ -358,7 +358,7 @@ export default function HomeScreen() {
         </View>
 
         {/* 8. Single Certified Bench Trust Strip */}
-        <BenchTrustStrip />
+        <TrustStrip />
       </ScrollView>
 
       {/* Modals */}
@@ -404,14 +404,14 @@ const styles = StyleSheet.create({
   },
   sectionMono: {
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: '700',
     color: colors.accentDefault,
     letterSpacing: 0.5,
   },
   sectionSub: {
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 8,
+    fontSize: 10,
     color: colors.textMuted,
     letterSpacing: 0.3,
     marginTop: 1,
@@ -423,7 +423,7 @@ const styles = StyleSheet.create({
   },
   viewAllText: {
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: '700',
     color: colors.accentDefault,
     letterSpacing: 0.4,

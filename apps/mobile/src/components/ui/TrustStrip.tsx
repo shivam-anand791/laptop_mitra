@@ -1,65 +1,48 @@
 import { View, Text, StyleSheet, ViewStyle, StyleProp } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { radius, spacing } from '../../theme/tokens';
+import { ShieldCheck } from 'phosphor-react-native';
+import { CERTIFIED_BENCH_TRUST } from '@laptopmitra/types';
+import { radius, spacing, typography } from '../../theme/tokens';
 import { useTheme } from '../../theme/ThemeContext';
-import { useSupportConfig } from '../../hooks/useApi';
 
-interface TrustStripProps {
+export interface TrustStripProps {
   style?: StyleProp<ViewStyle>;
 }
 
 export default function TrustStrip({ style }: TrustStripProps) {
-  const { colors } = useTheme();
-  const { data: supportConfig } = useSupportConfig();
-  const warrantyMonths = supportConfig
-    ? Math.max(1, Math.round(supportConfig.standardWarrantyDays / 30))
-    : null;
-  const items = [
-    {
-      icon: 'shield-checkmark' as const,
-      title: '32-Point Check',
-      subtitle: 'Certified Quality',
-    },
-    {
-      icon: 'ribbon' as const,
-      title: warrantyMonths ? `${warrantyMonths}-Month Warranty` : 'Warranty',
-      subtitle: 'Pan-India Cover',
-    },
-    {
-      icon: 'swap-horizontal' as const,
-      title: supportConfig?.returnWindowDays
-        ? `${supportConfig.returnWindowDays}-Day Return`
-        : 'Returns',
-      subtitle: 'Easy Replacement',
-    },
-  ];
+  const { colors, isDark } = useTheme();
+  const { benchCheckCount, warrantyMonths, returnWindowDays } = CERTIFIED_BENCH_TRUST;
 
   return (
-    <View style={[styles.container, style]}>
-      {items.map((item, index) => (
-        <View
-          key={index}
-          style={[
-            styles.item,
-            {
-              backgroundColor: colors.cardBg,
-              borderColor: colors.cardBorder,
-            },
-          ]}
-        >
-          <View style={[styles.iconCircle, { backgroundColor: colors.primaryLight }]}>
-            <Ionicons name={item.icon} size={16} color={colors.primary} />
-          </View>
-          <View style={styles.textWrap}>
-            <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
-              {item.title}
-            </Text>
-            <Text style={[styles.subtitle, { color: colors.textSecondary }]} numberOfLines={1}>
-              {item.subtitle}
-            </Text>
-          </View>
-        </View>
-      ))}
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: colors.verifiedSubtle,
+          borderColor: colors.verifiedBorder,
+          shadowOpacity: isDark ? 0.3 : 0.05,
+        },
+        style,
+      ]}
+    >
+      <View
+        style={[
+          styles.shieldBox,
+          {
+            backgroundColor: colors.cardBg,
+            borderColor: colors.verifiedBorder,
+          },
+        ]}
+      >
+        <ShieldCheck size={14} color={colors.verifiedDefault} weight="bold" />
+      </View>
+      <View style={styles.textCol}>
+        <Text style={[styles.trustTitle, { color: colors.verifiedDefault }]}>
+          THE CERTIFIED BENCH STANDARD
+        </Text>
+        <Text style={[styles.trustDetail, { color: colors.textPrimary }]}>
+          {benchCheckCount}+ Hardware Bench Checks • {warrantyMonths}-Month Warranty • {returnWindowDays}-Day Doorstep Replacement
+        </Text>
+      </View>
     </View>
   );
 }
@@ -67,43 +50,40 @@ export default function TrustStrip({ style }: TrustStripProps) {
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    alignItems: 'stretch',
-    justifyContent: 'space-between',
-    gap: spacing.xs,
+    alignItems: 'center',
     marginHorizontal: spacing.lg,
-    backgroundColor: 'transparent',
-    paddingVertical: 0,
-    paddingHorizontal: 0,
-  },
-  item: {
-    flex: 1,
-    flexDirection: 'column',
-    alignItems: 'center',
-    borderRadius: radius.md,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.xs,
+    marginTop: spacing.md,
     borderWidth: 1,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm + 2,
+    gap: 10,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 4,
+    elevation: 1,
   },
-  iconCircle: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    alignItems: 'center',
+  shieldBox: {
+    width: 28,
+    height: 28,
+    borderRadius: radius.xs,
+    borderWidth: 1,
     justifyContent: 'center',
-    marginBottom: 4,
-  },
-  textWrap: {
     alignItems: 'center',
   },
-  title: {
+  textCol: {
+    flex: 1,
+    gap: 2,
+  },
+  trustTitle: {
+    fontFamily: typography.fontFamilies.mono,
     fontSize: 10,
     fontWeight: '800',
-    textAlign: 'center',
+    letterSpacing: 0.5,
   },
-  subtitle: {
-    fontSize: 8.5,
-    fontWeight: '500',
-    textAlign: 'center',
-    marginTop: 2,
+  trustDetail: {
+    fontFamily: typography.fontFamilies.mono,
+    fontSize: 10,
+    lineHeight: 14,
   },
 });

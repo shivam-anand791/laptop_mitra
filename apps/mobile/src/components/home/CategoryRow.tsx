@@ -9,7 +9,7 @@ import {
 } from 'phosphor-react-native';
 import * as Haptics from 'expo-haptics';
 import { Category } from '@laptopmitra/types';
-import { spacing, typography } from '../../theme/tokens';
+import { radius, spacing, typography } from '../../theme/tokens';
 import { useTheme } from '../../theme/ThemeContext';
 
 interface CategoryRowProps {
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
   },
   sectionMono: {
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: '600',
     letterSpacing: 0.5,
     marginTop: 2,
@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
   squircleCard: {
     width: 82,
     height: 94,
-    borderRadius: 20,
+    borderRadius: radius.lg,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
   iconContainer: {
     width: 44,
     height: 44,
-    borderRadius: 14,
+    borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 6,

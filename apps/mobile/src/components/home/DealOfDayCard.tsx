@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import { useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Animated } from 'react-native';
 import { Image } from 'expo-image';
 import { Timer, ArrowRight, BatteryCharging, ShieldCheck } from 'phosphor-react-native';
@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
   },
   dealBadgeText: {
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: '800',
     color: '#FFFFFF',
     letterSpacing: 0.5,
@@ -292,7 +292,7 @@ const styles = StyleSheet.create({
   },
   serialTag: {
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: '700',
     letterSpacing: 0.4,
   },
@@ -319,7 +319,7 @@ const styles = StyleSheet.create({
   },
   specChipText: {
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 8,
+    fontSize: 10,
     fontWeight: '700',
   },
   priceRow: {
@@ -345,13 +345,13 @@ const styles = StyleSheet.create({
   },
   saveBadgeText: {
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: '800',
   },
   thumbBox: {
     width: 95,
     height: 95,
-    borderRadius: radius.sm,
+    borderRadius: radius.md,
     overflow: 'hidden',
     position: 'relative',
   },
@@ -369,7 +369,7 @@ const styles = StyleSheet.create({
   },
   watermarkText: {
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 7,
+    fontSize: 10,
     fontWeight: '700',
     color: '#FFFFFF',
     letterSpacing: 0.5,
@@ -384,7 +384,7 @@ const styles = StyleSheet.create({
   },
   footerStock: {
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 9,
+    fontSize: 10,
   },
   ctaRow: {
     flexDirection: 'row',
@@ -393,7 +393,7 @@ const styles = StyleSheet.create({
   },
   ctaText: {
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: '800',
     letterSpacing: 0.5,
   },

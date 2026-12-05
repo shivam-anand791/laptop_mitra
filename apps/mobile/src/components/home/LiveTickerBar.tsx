@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
   },
   tagText: {
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 8,
+    fontSize: 10,
     fontWeight: '800',
     letterSpacing: 0.5,
   },
@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
   tickerText: {
     flex: 1,
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 9,
+    fontSize: 10,
     letterSpacing: 0.2,
   },
 });

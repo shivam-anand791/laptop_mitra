@@ -20,7 +20,7 @@ import {
 } from 'phosphor-react-native';
 import * as Haptics from 'expo-haptics';
 import { Product } from '@laptopmitra/types';
-import { typography } from '../theme/tokens';
+import { radius, typography } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeContext';
 
 export interface ProductCardProps {
@@ -180,7 +180,7 @@ export default function ProductCard({
           style={[
             styles.listCard,
             {
-              backgroundColor: isDark ? '#1A1D1C' : '#FFFFFF',
+              backgroundColor: colors.cardBg,
               borderColor: isDark ? 'rgba(255,255,255,0.08)' : colors.borderHairline,
               shadowOpacity: isDark ? 0.35 : 0.08,
             },
@@ -229,26 +229,42 @@ export default function ProductCard({
                 </View>
 
                 {/* Grade Badge */}
-                <View style={styles.gradeBadgePill}>
-                  <Text style={styles.gradeBadgeText}>Grade {grade}</Text>
+                <View
+                  style={[
+                    styles.gradeBadgePill,
+                    {
+                      backgroundColor: colors.verifiedSubtle,
+                      borderColor: colors.verifiedBorder,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.gradeBadgeText, { color: colors.verifiedDefault }]}>
+                    Grade {grade}
+                  </Text>
                 </View>
               </View>
 
               {/* Diagnostic Specs Badges Row */}
               <View style={styles.diagnosticRow}>
-                <View style={styles.diagPill}>
-                  <BatteryCharging size={11} color="#10B981" weight="fill" />
-                  <Text style={styles.diagPillText}>{batteryHealth} Battery Health</Text>
+                <View style={[styles.diagPill, { backgroundColor: colors.verifiedSubtle }]}>
+                  <BatteryCharging size={11} color={colors.verifiedDefault} weight="fill" />
+                  <Text style={[styles.diagPillText, { color: colors.verifiedDefault }]}>
+                    {batteryHealth} Battery Health
+                  </Text>
                 </View>
-                <View style={styles.diagPill}>
-                  <ShieldCheck size={11} color="#10B981" weight="fill" />
-                  <Text style={styles.diagPillText}>{cycleCount} Cycle Count</Text>
+                <View style={[styles.diagPill, { backgroundColor: colors.verifiedSubtle }]}>
+                  <ShieldCheck size={11} color={colors.verifiedDefault} weight="fill" />
+                  <Text style={[styles.diagPillText, { color: colors.verifiedDefault }]}>
+                    {cycleCount} Cycle Count
+                  </Text>
                 </View>
               </View>
 
               {/* Secondary Spec (Battery Life) */}
               <View style={styles.batteryLifeTag}>
-                <Text style={styles.batteryLifeText}>14+ Hrs Battery Life</Text>
+                <Text style={[styles.batteryLifeText, { color: colors.verifiedDefault }]}>
+                  14+ Hrs Battery Life
+                </Text>
               </View>
 
               {/* Price */}
@@ -344,7 +360,7 @@ export default function ProductCard({
         style={[
           styles.gridCard,
           {
-            backgroundColor: isDark ? '#1A1D1C' : '#FFFFFF',
+            backgroundColor: colors.cardBg,
             borderColor: isDark ? 'rgba(255,255,255,0.08)' : colors.borderHairline,
             shadowOpacity: isDark ? 0.35 : 0.08,
           },
@@ -444,9 +460,11 @@ export default function ProductCard({
           </Text>
 
           <View style={styles.gridSpecRow}>
-            <View style={styles.gridHealthPill}>
-              <BatteryCharging size={10} color="#10B981" weight="fill" />
-              <Text style={styles.gridHealthText}>{batteryHealth} Health</Text>
+            <View style={[styles.gridHealthPill, { backgroundColor: colors.verifiedSubtle }]}>
+              <BatteryCharging size={10} color={colors.verifiedDefault} weight="fill" />
+              <Text style={[styles.gridHealthText, { color: colors.verifiedDefault }]}>
+                {batteryHealth} Health
+              </Text>
             </View>
             <View style={[styles.gridGradePill, { backgroundColor: isDark ? '#232725' : '#F3F4F6' }]}>
               <Text style={[styles.gridGradeText, { color: isDark ? '#D1D5DB' : '#374151' }]}>Grade {grade}</Text>
@@ -464,7 +482,9 @@ export default function ProductCard({
                   {formatPrice(comparePriceNum!)}
                 </Text>
                 {discountPercent > 0 && (
-                  <Text style={styles.discountBadgeText}>{discountPercent}% OFF</Text>
+                  <Text style={[styles.discountBadgeText, { color: colors.verifiedDefault }]}>
+                    {discountPercent}% OFF
+                  </Text>
                 )}
               </View>
             )}
@@ -475,8 +495,8 @@ export default function ProductCard({
             style={[
               styles.gridAddToCartBtn,
               {
-                backgroundColor: isAdded ? '#10B981' : colors.primary,
-                shadowColor: isAdded ? '#10B981' : colors.primary,
+                backgroundColor: isAdded ? colors.verifiedDefault : colors.primary,
+                shadowColor: isAdded ? colors.verifiedDefault : colors.primary,
               },
             ]}
             onPress={(e) => {
@@ -508,7 +528,7 @@ export default function ProductCard({
 const styles = StyleSheet.create({
   // List Layout Styles
   listCard: {
-    borderRadius: 20,
+    borderRadius: radius.lg,
     borderWidth: 1,
     padding: 14,
     marginBottom: 12,
@@ -524,7 +544,7 @@ const styles = StyleSheet.create({
   listThumbWrap: {
     width: 105,
     height: 105,
-    borderRadius: 16,
+    borderRadius: radius.md,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -560,15 +580,12 @@ const styles = StyleSheet.create({
   gradeBadgePill: {
     paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: 12,
-    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    borderRadius: radius.sm,
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.3)',
   },
   gradeBadgeText: {
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: '700',
-    color: '#10B981',
   },
   diagnosticRow: {
     flexDirection: 'row',
@@ -580,15 +597,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    backgroundColor: 'rgba(16, 185, 129, 0.08)',
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 8,
+    borderRadius: radius.sm,
   },
   diagPillText: {
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: '600',
-    color: '#10B981',
   },
   batteryLifeTag: {
     marginTop: 2,
@@ -596,7 +611,6 @@ const styles = StyleSheet.create({
   batteryLifeText: {
     fontSize: 10,
     fontWeight: '600',
-    color: '#059669',
   },
   priceRow: {
     flexDirection: 'row',
@@ -627,7 +641,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     height: 40,
-    borderRadius: 14,
+    borderRadius: radius.md,
     borderWidth: 1,
   },
   wishlistBtnText: {
@@ -641,7 +655,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     height: 40,
-    borderRadius: 14,
+    borderRadius: radius.md,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.3,
     shadowRadius: 6,
@@ -655,7 +669,7 @@ const styles = StyleSheet.create({
 
   // Grid Layout Styles
   gridCard: {
-    borderRadius: 20,
+    borderRadius: radius.lg,
     borderWidth: 1,
     padding: 10,
     position: 'relative',
@@ -690,12 +704,12 @@ const styles = StyleSheet.create({
     left: 8,
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 8,
+    borderRadius: radius.sm,
     zIndex: 5,
   },
   gridDiscountText: {
     color: '#FFFFFF',
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: '800',
   },
   gridImageWrap: {
@@ -731,23 +745,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    backgroundColor: 'rgba(16, 185, 129, 0.1)',
     paddingHorizontal: 5,
     paddingVertical: 1.5,
-    borderRadius: 6,
+    borderRadius: radius.sm,
   },
   gridHealthText: {
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: '700',
-    color: '#10B981',
   },
   gridGradePill: {
     paddingHorizontal: 5,
     paddingVertical: 1.5,
-    borderRadius: 6,
+    borderRadius: radius.sm,
   },
   gridGradeText: {
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: '700',
   },
   gridPriceRow: {
@@ -773,9 +785,8 @@ const styles = StyleSheet.create({
     textDecorationLine: 'line-through',
   },
   discountBadgeText: {
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: '700',
-    color: '#10B981',
   },
   gridAddToCartBtn: {
     flexDirection: 'row',
@@ -783,7 +794,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     height: 36,
-    borderRadius: 12,
+    borderRadius: radius.md,
     marginTop: 4,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,

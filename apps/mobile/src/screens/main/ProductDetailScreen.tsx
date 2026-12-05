@@ -35,7 +35,7 @@ import { useAuth } from '../../providers/AuthProvider';
 import { MainStackParamList, MainStackNavigationProp } from '../../navigation/types';
 import CorporateQuoteModal from '../../components/CorporateQuoteModal';
 import BuybackCalculatorModal from '../../components/BuybackCalculatorModal';
-import BenchTrustStrip from '../../components/home/BenchTrustStrip';
+import TrustStrip from '../../components/ui/TrustStrip';
 import PDPHeader from '../../components/pdp/PDPHeader';
 import PDPGallery from '../../components/pdp/PDPGallery';
 import PDPAssetInfo from '../../components/pdp/PDPAssetInfo';
@@ -440,7 +440,7 @@ export default function ProductDetailScreen() {
         </View>
 
         {/* 6. Single Certified Bench Trust Strip */}
-        <BenchTrustStrip />
+        <TrustStrip />
 
         {/* 7. Expandable Inspection Accordions */}
         <PDPInspectionAccordion

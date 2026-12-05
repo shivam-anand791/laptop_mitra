@@ -172,13 +172,13 @@ const styles = StyleSheet.create({
   },
   sectionMono: {
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: '700',
     letterSpacing: 0.5,
   },
   benchTag: {
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 8,
+    fontSize: 10,
     letterSpacing: 0.3,
   },
   grid: {
@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
   },
   portalSub: {
     fontFamily: typography.fontFamilies.sans,
-    fontSize: 9,
-    lineHeight: 12,
+    fontSize: 10,
+    lineHeight: 13,
   },
 });

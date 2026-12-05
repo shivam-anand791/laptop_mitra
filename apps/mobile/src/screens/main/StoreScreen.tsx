@@ -41,7 +41,7 @@ import FilterModal, { FilterState } from '../../components/FilterModal';
 import Button from '../../components/ui/Button';
 import { DataErrorView } from '../../components/DataErrorView';
 import { ProductListSkeleton } from '../../components/Skeleton';
-import { colors, radius, spacing, typography } from '../../theme/tokens';
+import { radius, spacing, typography } from '../../theme/tokens';
 import { useTheme } from '../../theme/ThemeContext';
 
 const PAGE_SIZE = 50;
@@ -117,7 +117,7 @@ export default function StoreScreen() {
   const navigation = useNavigation<MainStackNavigationProp>();
   const route = useRoute<StoreRouteProp>();
   const insets = useSafeAreaInsets();
-  const { colors: themeColors, isDark } = useTheme();
+  const { colors, isDark } = useTheme();
   const { isAuthenticated } = useAuth();
   const addToCart = useAddToCart();
   const { retryCartSync } = useCartSyncState();
@@ -350,11 +350,16 @@ export default function StoreScreen() {
     }
     return (
       <View style={styles.emptyContainer}>
-        <View style={styles.emptyIconCircle}>
+        <View
+          style={[
+            styles.emptyIconCircle,
+            { backgroundColor: colors.cardBg, borderColor: colors.borderDefault },
+          ]}
+        >
           <Laptop size={32} color={colors.accentDefault} weight="light" />
         </View>
-        <Text style={styles.emptyTitle}>No matching laptops found</Text>
-        <Text style={styles.emptySubtitle}>
+        <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>No matching laptops found</Text>
+        <Text style={[styles.emptySubtitle, { color: colors.textMuted }]}>
           {appliedSearch || activeFilterCount > 0
             ? 'Try adjusting your search query or clearing active filters'
             : 'Check back soon for freshly tested inventory batches'}
@@ -377,14 +382,14 @@ export default function StoreScreen() {
   };
 
   return (
-    <View style={[styles.container, { paddingTop: Math.max(insets.top, 12), backgroundColor: themeColors.bgCanvas }]}>
+    <View style={[styles.container, { paddingTop: Math.max(insets.top, 12), backgroundColor: colors.bgCanvas }]}>
       {/* Search Bar */}
       <View style={styles.searchContainer}>
         <View
           style={[
             styles.searchBar,
             {
-              backgroundColor: isDark ? '#1A1D1C' : '#FFFFFF',
+              backgroundColor: colors.cardBg,
               borderColor: colors.borderHairline,
               shadowOpacity: isDark ? 0.35 : 0.06,
             },
@@ -431,7 +436,7 @@ export default function StoreScreen() {
           style={[
             styles.tactileFilterPill,
             {
-              backgroundColor: showSortPicker ? colors.primary : isDark ? '#1A1D1C' : '#FFFFFF',
+              backgroundColor: showSortPicker ? colors.primary : colors.cardBg,
               borderColor: showSortPicker ? colors.primary : colors.borderHairline,
             },
           ]}
@@ -458,7 +463,7 @@ export default function StoreScreen() {
           style={[
             styles.tactileFilterPill,
             {
-              backgroundColor: activeFilterCount > 0 ? colors.primary : isDark ? '#1A1D1C' : '#FFFFFF',
+              backgroundColor: activeFilterCount > 0 ? colors.primary : colors.cardBg,
               borderColor: activeFilterCount > 0 ? colors.primary : colors.borderHairline,
             },
           ]}
@@ -479,8 +484,8 @@ export default function StoreScreen() {
             Filters ▾
           </Text>
           {activeFilterCount > 0 && (
-            <View style={styles.pillCountDot}>
-              <Text style={styles.pillCountText}>{activeFilterCount}</Text>
+            <View style={[styles.pillCountDot, { backgroundColor: colors.cardBg }]}>
+              <Text style={[styles.pillCountText, { color: colors.primary }]}>{activeFilterCount}</Text>
             </View>
           )}
         </TouchableOpacity>
@@ -490,7 +495,7 @@ export default function StoreScreen() {
           style={[
             styles.tactileFilterPill,
             {
-              backgroundColor: filters.brand ? colors.primary : isDark ? '#1A1D1C' : '#FFFFFF',
+              backgroundColor: filters.brand ? colors.primary : colors.cardBg,
               borderColor: filters.brand ? colors.primary : colors.borderHairline,
             },
           ]}
@@ -517,7 +522,7 @@ export default function StoreScreen() {
           style={[
             styles.viewModeBtn,
             {
-              backgroundColor: isDark ? '#1A1D1C' : '#FFFFFF',
+              backgroundColor: colors.cardBg,
               borderColor: colors.borderHairline,
             },
           ]}
@@ -536,9 +541,14 @@ export default function StoreScreen() {
 
       {/* Active Category Pill if routed from Category */}
       {selectedCategory && (
-        <View style={styles.activeCategoryPill}>
+        <View
+          style={[
+            styles.activeCategoryPill,
+            { backgroundColor: colors.accentSubtle, borderColor: colors.accentDefault },
+          ]}
+        >
           <FolderSimple size={13} color={colors.accentDefault} weight="regular" />
-          <Text style={styles.activeCategoryText} numberOfLines={1}>
+          <Text style={[styles.activeCategoryText, { color: colors.accentDefault }]} numberOfLines={1}>
             CATEGORY: {selectedCategory.name?.toUpperCase() || selectedCategory.id}
           </Text>
           <TouchableOpacity
@@ -556,11 +566,23 @@ export default function StoreScreen() {
 
       {/* Sort Options Strip */}
       {showSortPicker && (
-        <View style={styles.sortPicker}>
+        <View
+          style={[
+            styles.sortPicker,
+            { backgroundColor: colors.cardBg, borderBottomColor: colors.borderHairline },
+          ]}
+        >
           {SORT_OPTIONS.map((option) => (
             <TouchableOpacity
               key={option.value}
-              style={[styles.sortOption, sortBy === option.value && styles.sortOptionActive]}
+              style={[
+                styles.sortOption,
+                { backgroundColor: colors.bgCanvas, borderColor: colors.borderDefault },
+                sortBy === option.value && {
+                  backgroundColor: colors.accentDefault,
+                  borderColor: colors.accentDefault,
+                },
+              ]}
               onPress={() => {
                 setSortBy(option.value);
                 setShowSortPicker(false);
@@ -570,6 +592,7 @@ export default function StoreScreen() {
               <Text
                 style={[
                   styles.sortOptionText,
+                  { color: colors.textSecondary },
                   sortBy === option.value && styles.sortOptionTextActive,
                 ]}
               >
@@ -582,12 +605,12 @@ export default function StoreScreen() {
 
       {/* Results Count & Bench Metrics Row */}
       <View style={styles.resultsRow}>
-        <Text style={styles.resultsText}>
+        <Text style={[styles.resultsText, { color: colors.textMuted }]}>
           [ {sortedProducts.length} {sortedProducts.length === 1 ? 'UNIT' : 'UNITS'} TESTED & CERTIFIED ]
         </Text>
         {activeFilterCount > 0 && (
           <TouchableOpacity onPress={clearAllFilters} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
-            <Text style={styles.clearAllText}>RESET ALL</Text>
+            <Text style={[styles.clearAllText, { color: colors.accentDefault }]}>RESET ALL</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -612,8 +635,13 @@ export default function StoreScreen() {
             showsHorizontalScrollIndicator={false}
             keyExtractor={(item) => item.key}
             renderItem={({ item }) => (
-              <View style={styles.chip}>
-                <Text style={styles.chipText}>{item.label}</Text>
+              <View
+                style={[
+                  styles.chip,
+                  { backgroundColor: colors.accentSubtle, borderColor: colors.accentDefault },
+                ]}
+              >
+                <Text style={[styles.chipText, { color: colors.accentDefault }]}>{item.label}</Text>
                 <TouchableOpacity
                   onPress={() => {
                     setFilters((prev) => ({
@@ -681,7 +709,6 @@ export default function StoreScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bgCanvas,
   },
   searchContainer: {
     paddingHorizontal: spacing.lg,
@@ -691,7 +718,7 @@ const styles = StyleSheet.create({
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 24,
+    borderRadius: radius.lg,
     borderWidth: 1,
     paddingLeft: 12,
     paddingRight: 5,
@@ -710,7 +737,7 @@ const styles = StyleSheet.create({
   searchActionBtn: {
     width: 38,
     height: 38,
-    borderRadius: 19,
+    borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -727,7 +754,7 @@ const styles = StyleSheet.create({
     gap: 5,
     height: 36,
     paddingHorizontal: 12,
-    borderRadius: 18,
+    borderRadius: radius.md,
     borderWidth: 1,
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 2 },
@@ -740,23 +767,21 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   pillCountDot: {
-    backgroundColor: '#FFFFFF',
     width: 16,
     height: 16,
-    borderRadius: 8,
+    borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 2,
   },
   pillCountText: {
-    color: colors.primary,
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: '800',
   },
   viewModeBtn: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: radius.md,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -766,22 +791,17 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: radius.xs,
-    backgroundColor: colors.cardBg,
     borderWidth: 1,
-    borderColor: colors.borderDefault,
     justifyContent: 'center',
     alignItems: 'center',
     position: 'relative',
   },
   actionButtonActive: {
-    backgroundColor: colors.accentSubtle,
-    borderColor: colors.accentDefault,
   },
   filterBadge: {
     position: 'absolute',
     top: -4,
     right: -4,
-    backgroundColor: colors.accentDefault,
     borderRadius: radius.xs,
     width: 16,
     height: 16,
@@ -791,7 +811,7 @@ const styles = StyleSheet.create({
   filterBadgeText: {
     color: '#FFFFFF',
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: '700',
   },
   sortPicker: {
@@ -799,27 +819,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.xs + 2,
     gap: spacing.sm,
-    backgroundColor: colors.cardBg,
     borderBottomWidth: 1,
-    borderBottomColor: colors.borderHairline,
   },
   sortOption: {
     paddingVertical: 5,
     paddingHorizontal: 8,
     borderRadius: radius.xs,
-    backgroundColor: colors.bgCanvas,
     borderWidth: 1,
-    borderColor: colors.borderDefault,
   },
   sortOptionActive: {
-    backgroundColor: colors.accentDefault,
-    borderColor: colors.accentDefault,
   },
   sortOptionText: {
     fontFamily: typography.fontFamilies.mono,
     fontSize: 10,
     fontWeight: '600',
-    color: colors.textSecondary,
   },
   sortOptionTextActive: {
     color: '#FFFFFF',
@@ -828,9 +841,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
-    backgroundColor: colors.accentSubtle,
     borderWidth: 1,
-    borderColor: colors.accentDefault,
     borderRadius: radius.xs,
     paddingHorizontal: spacing.sm,
     paddingVertical: 4,
@@ -840,9 +851,8 @@ const styles = StyleSheet.create({
   },
   activeCategoryText: {
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: '700',
-    color: colors.accentDefault,
     maxWidth: 220,
   },
   resultsRow: {
@@ -855,16 +865,14 @@ const styles = StyleSheet.create({
   },
   resultsText: {
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 9,
-    color: colors.textMuted,
+    fontSize: 10,
     fontWeight: '700',
     letterSpacing: 0.4,
   },
   clearAllText: {
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: '700',
-    color: colors.accentDefault,
     letterSpacing: 0.3,
   },
   activeFiltersContainer: {
@@ -880,16 +888,13 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     paddingHorizontal: 6,
     borderRadius: radius.xs,
-    backgroundColor: colors.accentSubtle,
     borderWidth: 1,
-    borderColor: colors.accentDefault,
     gap: 4,
   },
   chipText: {
     fontFamily: typography.fontFamilies.mono,
-    fontSize: 8,
+    fontSize: 10,
     fontWeight: '700',
-    color: colors.accentDefault,
   },
   productGrid: {
     paddingHorizontal: spacing.lg,
@@ -914,7 +919,6 @@ const styles = StyleSheet.create({
   loadingText: {
     fontFamily: typography.fontFamilies.mono,
     fontSize: 11,
-    color: colors.textMuted,
     fontWeight: '600',
   },
   emptyContainer: {
@@ -926,10 +930,8 @@ const styles = StyleSheet.create({
   emptyIconCircle: {
     width: 56,
     height: 56,
-    borderRadius: radius.xs,
-    backgroundColor: colors.cardBg,
+    borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.borderDefault,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.xs,
@@ -938,12 +940,10 @@ const styles = StyleSheet.create({
     fontFamily: typography.fontFamilies.serif,
     fontSize: 18,
     fontWeight: '700',
-    color: colors.textPrimary,
   },
   emptySubtitle: {
     fontFamily: typography.fontFamilies.sans,
     fontSize: 12,
-    color: colors.textMuted,
     textAlign: 'center',
     lineHeight: 18,
   },
