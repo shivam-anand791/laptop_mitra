@@ -8,6 +8,7 @@ import {
   SafeAreaView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { CERTIFIED_BENCH_TRUST } from '@laptopmitra/types';
 import { colors, radius, spacing, shadows } from '../theme/tokens';
 import Button from './ui/Button';
 
@@ -17,13 +18,15 @@ interface QualityProcessModalProps {
   onExploreLaptops?: () => void;
 }
 
+const { benchCheckCount, warrantyMonths, returnWindowDays } = CERTIFIED_BENCH_TRUST;
+
 const INSPECTION_STAGES = [
   {
     step: '01',
-    title: '32-Point Hardware Diagnostics',
+    title: `${benchCheckCount}-Point Hardware Diagnostics`,
     description: 'CPU stress analysis, dual-channel RAM tests, SSD read/write speeds, and motherboard thermals verified under sustained load.',
     icon: 'hardware-chip-outline' as const,
-    badge: '32 Tests',
+    badge: `${benchCheckCount} Tests`,
     badgeColor: colors.primary,
   },
   {
@@ -60,10 +63,10 @@ const INSPECTION_STAGES = [
   },
   {
     step: '06',
-    title: 'Doorstep Warranty & 14-Day Return',
-    description: 'Every certified machine includes 1-year doorstep warranty, 14-day hassle-free replacement, and up to 70% assured buyback.',
+    title: `Doorstep Warranty & ${returnWindowDays}-Day Return`,
+    description: `Every certified machine includes ${warrantyMonths}-month doorstep warranty, ${returnWindowDays}-day hassle-free replacement, and up to 70% assured buyback.`,
     icon: 'ribbon-outline' as const,
-    badge: '1-Yr Warranty',
+    badge: `${warrantyMonths}-Mo Warranty`,
     badgeColor: '#16A34A',
   },
 ];
@@ -95,7 +98,7 @@ export default function QualityProcessModal({
                   <Ionicons name="shield-checkmark" size={13} color="#38BDF8" />
                   <Text style={styles.headerBadgeText}>LAPTOPMITRA CERTIFIED BENCH</Text>
                 </View>
-                <Text style={styles.title}>The 32-Point Quality Promise</Text>
+                <Text style={styles.title}>The {benchCheckCount}-Point Quality Promise</Text>
                 <Text style={styles.subtitle}>
                   How every laptop is inspected, tested, and certified before reaching your hands.
                 </Text>
@@ -145,7 +148,7 @@ export default function QualityProcessModal({
                 <View style={styles.guaranteeTextWrap}>
                   <Text style={styles.guaranteeTitle}>Zero Functional Defects Guarantee</Text>
                   <Text style={styles.guaranteeDesc}>
-                    Any machine failing even 1 of the 32 checkpoints is rejected and never listed for sale.
+                    Any machine failing even 1 of the {benchCheckCount} checkpoints is rejected and never listed for sale.
                   </Text>
                 </View>
               </View>

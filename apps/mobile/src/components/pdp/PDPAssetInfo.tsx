@@ -38,7 +38,7 @@ export default function PDPAssetInfo({
       style={[
         styles.container,
         {
-          backgroundColor: isDark ? '#1A1D1C' : '#FFFFFF',
+          backgroundColor: colors.cardBg,
           borderColor: isDark ? 'rgba(255,255,255,0.08)' : colors.borderDefault,
         },
       ]}
@@ -49,7 +49,7 @@ export default function PDPAssetInfo({
           style={[
             styles.serialBox,
             {
-              backgroundColor: isDark ? '#232725' : '#F7F6F3',
+              backgroundColor: colors.surfaceSubtle,
               borderColor: isDark ? 'rgba(255,255,255,0.1)' : colors.borderHairline,
             },
           ]}
@@ -106,7 +106,7 @@ export default function PDPAssetInfo({
         style={[
           styles.emiStrip,
           {
-            backgroundColor: isDark ? '#222624' : colors.bgCanvas,
+            backgroundColor: colors.surfaceSubtle,
             borderColor: isDark ? 'rgba(255,255,255,0.08)' : colors.borderHairline,
           },
         ]}

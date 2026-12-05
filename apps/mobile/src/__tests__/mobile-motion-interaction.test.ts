@@ -173,21 +173,21 @@ describe('Phase 9: Expo Mobile Motion & Interaction Enhancement Tests', () => {
       expect(thinkpad.discount).toBe(56);
     });
 
-    it('verifies 32-point inspection stages contract for mobile quality modal', () => {
+    it('verifies 50-point inspection stages contract for mobile quality modal', () => {
       const stages = [
-        { step: '01', title: '32-Point Hardware Diagnostics', badge: '32 Tests' },
+        { step: '01', title: '50-Point Hardware Diagnostics', badge: '50 Tests' },
         { step: '02', title: 'Battery Health Benchmark (≥85%)', badge: '≥85% Health' },
         { step: '03', title: 'Display & Color Accuracy', badge: 'Grade A+ Screen' },
         { step: '04', title: 'Keyboard & Port Connectivity', badge: '100% Functional' },
         { step: '05', title: 'Enterprise Data Sanitization', badge: 'NIST 800-88' },
-        { step: '06', title: 'Doorstep Warranty & 14-Day Return', badge: '1-Yr Warranty' },
+        { step: '06', title: 'Doorstep Warranty & 7-Day Return', badge: '6-Mo Warranty' },
       ];
 
       expect(stages.length).toBe(6);
-      expect(stages[0]?.badge).toBe('32 Tests');
+      expect(stages[0]?.badge).toBe('50 Tests');
       expect(stages[1]?.badge).toBe('≥85% Health');
       expect(stages[4]?.badge).toBe('NIST 800-88');
-      expect(stages[5]?.badge).toBe('1-Yr Warranty');
+      expect(stages[5]?.badge).toBe('6-Mo Warranty');
     });
 
     it('toggles auto-play state smoothly without altering active product selection', () => {

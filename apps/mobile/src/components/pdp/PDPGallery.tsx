@@ -31,7 +31,7 @@ export default function PDPGallery({
       style={[
         styles.container,
         {
-          backgroundColor: isDark ? '#1A1D1C' : '#FFFFFF',
+          backgroundColor: colors.cardBg,
           borderColor: isDark ? 'rgba(255,255,255,0.08)' : colors.borderDefault,
         },
       ]}

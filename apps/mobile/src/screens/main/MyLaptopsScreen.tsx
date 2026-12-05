@@ -13,6 +13,7 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { useUserLaptops, useBookService, useAddresses, useServiceSettings } from '../../hooks/useApi';
+import { CERTIFIED_BENCH_TRUST } from '@laptopmitra/types';
 import { MainStackNavigationProp } from '../../navigation/types';
 import { colors, radius, spacing } from '../../theme/tokens';
 import { useTheme } from '../../theme/ThemeContext';
@@ -129,7 +130,7 @@ export default function MyLaptopsScreen() {
           </View>
         </View>
         <Text style={[styles.diagSubText, { color: themeColors.textMuted }]}>
-          50-Point Hardware Quality Benchmark & Inspection Telemetry
+          {CERTIFIED_BENCH_TRUST.benchCheckCount}-Point Hardware Quality Benchmark & Inspection Telemetry
         </Text>
       </View>
 

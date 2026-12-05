@@ -15,6 +15,7 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
+import { CERTIFIED_BENCH_TRUST } from '@laptopmitra/types';
 import {
   ShoppingCart,
   Trash,
@@ -752,7 +753,9 @@ export default function CartScreen() {
               <View style={[styles.trustSection, { borderTopColor: isDark ? 'rgba(255,255,255,0.08)' : themeColors.borderHairline }]}>
                 <View style={styles.trustItem}>
                   <ShieldCheck size={14} color={colors.verifiedDefault} weight="fill" />
-                  <Text style={[styles.trustText, { color: themeColors.textSecondary }]}>50+ Point Inspected & 256-Bit Encrypted</Text>
+                  <Text style={[styles.trustText, { color: themeColors.textSecondary }]}>
+                    {CERTIFIED_BENCH_TRUST.benchCheckCount}+ Point Inspected & 256-Bit Encrypted
+                  </Text>
                 </View>
                 <View style={styles.trustItem}>
                   <CheckCircle size={14} color={colors.verifiedDefault} weight="fill" />

@@ -80,7 +80,7 @@ export default function CategoryRow({
                 styles.squircleCard,
                 {
                   backgroundColor: isSelected
-                    ? isDark ? 'rgba(255, 107, 43, 0.2)' : '#FFF3ED'
+                    ? colors.accentSubtle
                     : colors.cardBg,
                   borderColor: isSelected ? colors.primary : colors.borderHairline,
                   shadowOpacity: isDark ? 0.35 : 0.08,

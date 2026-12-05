@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { useRoute, useNavigation, RouteProp } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CERTIFIED_BENCH_TRUST } from '@laptopmitra/types';
 import {
   MapPin,
   CheckCircle,
@@ -282,7 +283,7 @@ export default function ProductDetailScreen() {
     const referralText = user?.referralCode
       ? `\nUse my Mitra code *${user.referralCode}* for ₹500 instant discount!`
       : '';
-    const message = `Check out this certified refurbished laptop on LaptopMitra:\n*${product?.name || 'Laptop'}*\n${priceText}\nGrade A+ Inspected with 6-Month Warranty.${referralText}\nhttps://laptopmitra.in/products/${productId}`;
+    const message = `Check out this certified refurbished laptop on LaptopMitra:\n*${product?.name || 'Laptop'}*\n${priceText}\nGrade A+ Inspected with ${CERTIFIED_BENCH_TRUST.warrantyMonths}-Month Warranty.${referralText}\nhttps://laptopmitra.in/products/${productId}`;
     Linking.openURL(`https://wa.me/?text=${encodeURIComponent(message)}`).catch(() => {
       Alert.alert('Unable to open WhatsApp', 'Please ensure WhatsApp is installed on your device.');
     });
@@ -324,7 +325,7 @@ export default function ProductDetailScreen() {
     label: 'WARRANTY COVERAGE',
     value: supportConfig
       ? `${Math.max(1, Math.round(supportConfig.standardWarrantyDays / 30))}-Month Doorstep Warranty`
-      : '6-Month Comprehensive Doorstep Warranty',
+      : `${CERTIFIED_BENCH_TRUST.warrantyMonths}-Month Comprehensive Doorstep Warranty`,
   });
   specItems.push({
     label: 'BENCH SKU ID',
@@ -401,7 +402,7 @@ export default function ProductDetailScreen() {
           style={[
             styles.modeContainer,
             {
-              backgroundColor: isDark ? '#1A1D1C' : '#FFFFFF',
+              backgroundColor: themeColors.cardBg,
               borderColor: isDark ? 'rgba(255,255,255,0.08)' : themeColors.borderDefault,
             },
           ]}
@@ -447,7 +448,7 @@ export default function ProductDetailScreen() {
           description={
             activeProduct.description ||
             activeProduct.shortDescription ||
-            'Engineered for premium performance and reliable everyday productivity. Clean OS installation with original drivers and 50-point diagnostic pass.'
+            `Engineered for premium performance and reliable everyday productivity. Clean OS installation with original drivers and ${CERTIFIED_BENCH_TRUST.benchCheckCount}-point diagnostic pass.`
           }
           specTable={specItems}
         />
@@ -457,8 +458,8 @@ export default function ProductDetailScreen() {
           style={[
             styles.whatsAppShareBtn,
             {
-              backgroundColor: isDark ? '#15241C' : '#F0FDF4',
-              borderColor: isDark ? 'rgba(16,185,129,0.3)' : '#BBF7D0',
+              backgroundColor: themeColors.greenLight,
+              borderColor: themeColors.greenBorder,
             },
           ]}
           onPress={handleWhatsAppShare}
@@ -466,8 +467,10 @@ export default function ProductDetailScreen() {
           accessibilityRole="button"
           accessibilityLabel="Share deal on WhatsApp and earn affiliate cash"
         >
-          <WhatsappLogo size={18} color="#15803D" weight="regular" />
-          <Text style={styles.whatsAppShareText}>Share Deal on WhatsApp (Earn 10% Cash)</Text>
+          <WhatsappLogo size={18} color={themeColors.greenText} weight="regular" />
+          <Text style={[styles.whatsAppShareText, { color: themeColors.greenText }]}>
+            Share Deal on WhatsApp (Earn 10% Cash)
+          </Text>
         </TouchableOpacity>
 
         {/* 9. 36-Month Buyback Assurance Trust Card */}
@@ -475,7 +478,7 @@ export default function ProductDetailScreen() {
           style={[
             styles.buybackCard,
             {
-              backgroundColor: isDark ? '#1A1D1C' : '#FFFFFF',
+              backgroundColor: themeColors.cardBg,
               borderColor: isDark ? 'rgba(255,255,255,0.08)' : themeColors.borderDefault,
             },
           ]}
@@ -514,7 +517,7 @@ export default function ProductDetailScreen() {
           style={[
             styles.deliveryCard,
             {
-              backgroundColor: isDark ? '#1A1D1C' : '#FFFFFF',
+              backgroundColor: themeColors.cardBg,
               borderColor: isDark ? 'rgba(255,255,255,0.08)' : themeColors.borderDefault,
             },
           ]}
@@ -530,7 +533,7 @@ export default function ProductDetailScreen() {
               style={[
                 styles.pincodeInput,
                 {
-                  backgroundColor: isDark ? '#232725' : themeColors.bgCanvas,
+                  backgroundColor: themeColors.surfaceSubtle,
                   color: themeColors.textPrimary,
                   borderColor: isDark ? 'rgba(255,255,255,0.1)' : themeColors.borderDefault,
                 },

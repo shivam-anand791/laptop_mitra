@@ -308,7 +308,7 @@ export default function HeroSpotlightCarousel({
           <View style={styles.specPill}>
             <Ionicons name="ribbon-outline" size={11} color="#60A5FA" />
             <Text style={styles.specPillText} numberOfLines={1}>
-              1-Year Doorstep Warranty
+              6-Month Doorstep Warranty
             </Text>
           </View>
         </View>
