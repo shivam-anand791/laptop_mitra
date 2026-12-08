@@ -17,13 +17,13 @@ import { WishlistItem } from '@laptopmitra/types';
 import { MainStackNavigationProp } from '../../navigation/types';
 import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
-import { colors as staticColors, radius, shadows, spacing, typography } from '../../theme/tokens';
+import { radius, shadows, spacing, typography } from '../../theme/tokens';
 import { useTheme } from '../../theme/ThemeContext';
 
 export default function WishlistScreen() {
   const navigation = useNavigation<MainStackNavigationProp>();
   const insets = useSafeAreaInsets();
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const { isAuthenticated } = useAuth();
   const { data: wishlist, isLoading } = useWishlist();
   const removeItem = useRemoveWishlistItem();
@@ -144,10 +144,24 @@ export default function WishlistScreen() {
     const specs = [meta.processor, meta.ram, meta.storage].filter(Boolean).join(' • ');
 
     return (
-      <View style={styles.wishlistCard}>
+      <View
+        style={[
+          styles.wishlistCard,
+          {
+            backgroundColor: colors.cardBg,
+            borderColor: colors.cardBorder,
+          },
+        ]}
+      >
         {/* Image */}
         <TouchableOpacity
-          style={styles.itemImage}
+          style={[
+            styles.itemImage,
+            {
+              backgroundColor: colors.surfaceSubtle,
+              borderColor: colors.cardBorderLight,
+            },
+          ]}
           onPress={() => navigation.navigate('ProductDetail', { productId: item.productId })}
           activeOpacity={0.8}
         >
@@ -176,19 +190,19 @@ export default function WishlistScreen() {
                 <Badge variant="dispatch" label="In Stock" />
               )}
             </View>
-            <Text style={styles.itemName} numberOfLines={2}>
+            <Text style={[styles.itemName, { color: colors.textPrimary }]} numberOfLines={2}>
               {product?.name ?? 'Laptop Item'}
             </Text>
           </TouchableOpacity>
 
           {specs ? (
-            <Text style={styles.itemSpecs} numberOfLines={1}>
+            <Text style={[styles.itemSpecs, { color: colors.textSecondary }]} numberOfLines={1}>
               {specs}
             </Text>
           ) : null}
 
           {product?.price != null && (
-            <Text style={styles.itemPrice}>{formatPrice(product.price)}</Text>
+            <Text style={[styles.itemPrice, { color: colors.navy }]}>{formatPrice(product.price)}</Text>
           )}
 
           {/* Actions */}
@@ -203,7 +217,13 @@ export default function WishlistScreen() {
               style={{ flex: 1 }}
             />
             <TouchableOpacity
-              style={styles.removeButton}
+              style={[
+                styles.removeButton,
+                {
+                  borderColor: colors.dangerBorder,
+                  backgroundColor: colors.dangerLight,
+                },
+              ]}
               onPress={() => handleRemoveItem(item)}
               hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
             >
@@ -222,7 +242,7 @@ export default function WishlistScreen() {
         <View style={styles.headerLeft}>
           <Text style={[styles.title, { color: colors.textPrimary }]}>My Wishlist</Text>
           <View style={[styles.countPill, { backgroundColor: colors.primary }]}>
-            <Text style={styles.countPillText}>{items.length}</Text>
+            <Text style={[styles.countPillText, { color: colors.textWhite }]}>{items.length}</Text>
           </View>
         </View>
         <TouchableOpacity onPress={handleClearWishlist} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
@@ -248,37 +268,32 @@ export default function WishlistScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.pageBg,
   },
   center: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.pageBg,
     padding: spacing.xxl,
     gap: spacing.sm,
   },
   loadingText: {
     fontSize: 13,
-    color: colors.textSecondary,
     fontWeight: '500',
   },
   emptyIconCircle: {
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: colors.primaryLight,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.xs,
   },
   emptyTitle: {
     ...typography.h2,
-    color: colors.navy,
   },
   emptySubtitle: {
     ...typography.body,
-    color: colors.textSecondary,
     textAlign: 'center',
     lineHeight: 19,
     maxWidth: 280,
@@ -298,23 +313,19 @@ const styles = StyleSheet.create({
   },
   title: {
     ...typography.h2,
-    color: colors.navy,
   },
   countPill: {
-    backgroundColor: colors.primary,
     borderRadius: radius.full,
     paddingHorizontal: 8,
     paddingVertical: 2,
   },
   countPillText: {
-    color: colors.textWhite,
     fontSize: 11,
     fontWeight: '800',
   },
   clearText: {
     fontSize: 13,
     fontWeight: '600',
-    color: colors.danger,
   },
   list: {
     paddingHorizontal: spacing.lg,
@@ -322,11 +333,9 @@ const styles = StyleSheet.create({
   },
   wishlistCard: {
     flexDirection: 'row',
-    backgroundColor: colors.cardBg,
     borderRadius: radius.lg,
     padding: spacing.md,
     borderWidth: 1,
-    borderColor: colors.cardBorder,
     gap: spacing.md,
     ...shadows.sm,
   },
@@ -334,11 +343,9 @@ const styles = StyleSheet.create({
     width: 88,
     height: 88,
     borderRadius: radius.md,
-    backgroundColor: '#F8FAFC',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: colors.cardBorderLight,
     overflow: 'hidden',
   },
   image: {
@@ -363,17 +370,14 @@ const styles = StyleSheet.create({
   itemName: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.textPrimary,
     lineHeight: 18,
   },
   itemSpecs: {
     fontSize: 10,
-    color: colors.textSecondary,
   },
   itemPrice: {
     fontSize: 15,
     fontWeight: '800',
-    color: colors.navy,
     marginTop: 2,
   },
   actions: {
@@ -387,9 +391,7 @@ const styles = StyleSheet.create({
     height: 36,
     borderRadius: radius.sm,
     borderWidth: 1,
-    borderColor: colors.dangerBorder,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.dangerLight,
   },
 });
